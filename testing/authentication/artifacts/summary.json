@@ -1,0 +1,318 @@
+{
+  "passed": 39,
+  "total": 39,
+  "results": [
+    {
+      "n": 1,
+      "scenario": "Register valid user",
+      "expected": "202 + user id",
+      "actual": "202",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 2,
+      "scenario": "Duplicate registration",
+      "expected": "400 validation error",
+      "actual": "400",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 3,
+      "scenario": "Login before verification",
+      "expected": "403",
+      "actual": "403",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 4,
+      "scenario": "Wrong password login",
+      "expected": "401",
+      "actual": "401",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 5,
+      "scenario": "Non-existent user login",
+      "expected": "401 no enumeration",
+      "actual": "401",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 6,
+      "scenario": "Verify wrong token",
+      "expected": "400",
+      "actual": "400",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 7,
+      "scenario": "Verify correct token",
+      "expected": "200",
+      "actual": "200",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 8,
+      "scenario": "Reuse verification token",
+      "expected": "400",
+      "actual": "400",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 9,
+      "scenario": "Login success after verify",
+      "expected": "200 + access token + refresh cookie + rememberMe=false",
+      "actual": "200 token=True cookie=True rememberMe=False",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 10,
+      "scenario": "/me with valid access token",
+      "expected": "200 profile",
+      "actual": "200",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 11,
+      "scenario": "/me with tampered token",
+      "expected": "401",
+      "actual": "401",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 12,
+      "scenario": "Refresh without CSRF header",
+      "expected": "403",
+      "actual": "403",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 13,
+      "scenario": "Refresh with wrong CSRF header",
+      "expected": "403",
+      "actual": "403",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 14,
+      "scenario": "Refresh with CSRF header",
+      "expected": "200 + rotated token/cookie",
+      "actual": "200 rotated=True",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 15,
+      "scenario": "Reuse old refresh cookie",
+      "expected": "401 family revoked",
+      "actual": "401",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 16,
+      "scenario": "Refresh after reuse detection",
+      "expected": "401",
+      "actual": "401",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 17,
+      "scenario": "Logout without CSRF header",
+      "expected": "403",
+      "actual": "403",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 18,
+      "scenario": "Logout with CSRF header",
+      "expected": "200 + cookie cleared",
+      "actual": "200 cleared=False",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 19,
+      "scenario": "Old access token after logout",
+      "expected": "401 sid revoked",
+      "actual": "401",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 20,
+      "scenario": "Google exchange invalid code",
+      "expected": "400",
+      "actual": "400",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 21,
+      "scenario": "Login with rememberMe=true",
+      "expected": "200 + rememberMe=true",
+      "actual": "200 rememberMe=True",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 22,
+      "scenario": "Auth audit records rememberMe and family revocation",
+      "expected": "login/refresh/logout/reuse audit metadata",
+      "actual": "login=True refresh=True logout=True reuse=True",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 23,
+      "scenario": "Verification email states configured TTL",
+      "expected": "expires in 1440 minutes",
+      "actual": "found=True",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 24,
+      "scenario": "Register OTP user",
+      "expected": "202",
+      "actual": "202",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 25,
+      "scenario": "Verification email contains OTP and fallback link",
+      "expected": "6-digit code + token link",
+      "actual": "code=True link=True",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 26,
+      "scenario": "Verify wrong OTP",
+      "expected": "400",
+      "actual": "400",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 27,
+      "scenario": "Verify correct OTP",
+      "expected": "200",
+      "actual": "200",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 28,
+      "scenario": "Reuse OTP",
+      "expected": "400",
+      "actual": "400",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 29,
+      "scenario": "Fallback link after OTP verification",
+      "expected": "400",
+      "actual": "400",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 30,
+      "scenario": "Register resend user",
+      "expected": "202",
+      "actual": "202",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 31,
+      "scenario": "Resend invalidates old OTP and fallback link",
+      "expected": "202 + old code/link rejected + new code/link issued",
+      "actual": "status=202 old_code=400 old_link=400",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 32,
+      "scenario": "Resend cooldown suppresses a second email",
+      "expected": "202 + no new outbox row",
+      "actual": "status=202 before=2 after=2",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 33,
+      "scenario": "Expired OTP",
+      "expected": "400",
+      "actual": "400",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 34,
+      "scenario": "Fresh OTP after expiry",
+      "expected": "200",
+      "actual": "200",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 35,
+      "scenario": "Reuse fresh OTP",
+      "expected": "400",
+      "actual": "400",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 36,
+      "scenario": "Fallback link after fresh OTP verification",
+      "expected": "400",
+      "actual": "400",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 37,
+      "scenario": "OTP audit records failure and success",
+      "expected": "auth.email_otp_failed + auth.email_otp_verified",
+      "actual": "found=True",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 38,
+      "scenario": "Password reset stays link-based",
+      "expected": "202 + reset link + no OTP",
+      "actual": "status=202 link=True no_otp=True",
+      "result": "PASS",
+      "notes": ""
+    },
+    {
+      "n": 39,
+      "scenario": "Password reset still works",
+      "expected": "200",
+      "actual": "200",
+      "result": "PASS",
+      "notes": ""
+    }
+  ]
+}

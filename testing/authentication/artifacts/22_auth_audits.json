@@ -1,0 +1,13 @@
+{
+  "actions": [
+    "auth.email_verified",
+    "auth.login",
+    "auth.refresh",
+    "auth.refresh_reuse_revoked_family",
+    "auth.refresh_reuse_revoked_family",
+    "auth.login",
+    "auth.logout",
+    "auth.login"
+  ],
+  "ok": true
+}

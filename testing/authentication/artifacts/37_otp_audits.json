@@ -1,0 +1,7 @@
+{
+  "actions": [
+    "auth.email_otp_failed",
+    "auth.email_otp_verified"
+  ],
+  "ok": true
+}

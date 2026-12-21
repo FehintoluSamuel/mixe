@@ -1,0 +1,23 @@
+{
+  "status": 400,
+  "body": {
+    "title": "One or more validation errors occurred.",
+    "status": 400,
+    "errors": {
+      "DuplicateUserName": [
+        "Username 'authsec_1797607618@example.com' is already taken."
+      ],
+      "DuplicateEmail": [
+        "Email 'authsec_1797607618@example.com' is already taken."
+      ]
+    }
+  },
+  "headers": {
+    "Connection": "close",
+    "Content-Type": "application/problem+json; charset=utf-8",
+    "Date": "Fri, 18 Dec 2026 15:28:30 GMT",
+    "Server": "Kestrel",
+    "Transfer-Encoding": "chunked"
+  },
+  "cookies": {}
+}

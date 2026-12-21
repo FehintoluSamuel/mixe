@@ -1,0 +1,7 @@
+{
+  "resend_status": 202,
+  "old_otp_status": 400,
+  "old_link_status": 400,
+  "new_code_found": true,
+  "new_link_found": true
+}

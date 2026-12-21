@@ -1,0 +1,97 @@
+name: Auth security tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  auth-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: mixe
+          POSTGRES_USER: mixe
+          POSTGRES_PASSWORD: mixe
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mixe -d mixe"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://localhost:5131
+      ConnectionStrings__Default: Host=localhost;Database=mixe;Username=mixe;Password=mixe;SSL Mode=Disable
+      JWT_KEY: ci-only-mixe-jwt-key-at-least-32-characters
+      JWT_ISSUER: Mixe
+      JWT_AUDIENCE: Mixe.Web
+      WEB_BASE_URL: http://localhost:3000
+      WEB_CORS_ORIGINS: http://localhost:3000
+      EMAIL_VERIFICATION_TTL_MINUTES: 1440
+      PASSWORD_RESET_TTL_MINUTES: 120
+      AUTH_ATTEMPT_LIMIT: 10
+      AUTH_ATTEMPT_WINDOW_MINUTES: 10
+      AUTH_RATE_LIMIT_PERMITS: 200
+      AUTH_RATE_LIMIT_WINDOW_MINUTES: 5
+      AUTH_SENSITIVE_RATE_LIMIT_PERMITS: 200
+      AUTH_SENSITIVE_RATE_LIMIT_WINDOW_MINUTES: 10
+      BREVO_CHECK_CERT_REVOCATION: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Build API
+        run: dotnet build backend/api/Mixe.Api.csproj --configuration Release
+
+      - name: Start API
+        run: |
+          dotnet run --project backend/api/Mixe.Api.csproj --configuration Release --no-build > api.log 2>&1 &
+          echo $! > api.pid
+
+      - name: Wait for API
+        run: |
+          ready=0
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:5131/health/live > /dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat api.log
+            exit 1
+          fi
+
+      - name: Run auth security tests
+        env:
+          BASE_URL: http://localhost:5131
+          AUTH_TEST_DSN: postgresql://mixe:mixe@localhost:5432/mixe?sslmode=disable&channel_binding=disable
+        run: python3 testing/authentication/run_auth_tests.py
+
+      - name: Stop API
+        if: always()
+        run: kill "$(cat api.pid)" 2>/dev/null || true
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auth-test-artifacts
+          path: |
+            testing/authentication/artifacts
+            api.log

@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "body": {
+    "accessToken": "<redacted>",
+    "accessTokenExpiresAtUtc": "2026-12-18T15:43:40.562842+00:00",
+    "refreshTokenExpiresAtUtc": "2026-12-19T15:28:40.562842+00:00",
+    "rememberMe": false
+  },
+  "headers": {
+    "Connection": "close",
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 18 Dec 2026 15:28:42 GMT",
+    "Server": "Kestrel",
+    "Set-Cookie": "<redacted>",
+    "Transfer-Encoding": "chunked"
+  },
+  "cookies": {
+    "mixe_refresh_token": "<redacted>"
+  }
+}

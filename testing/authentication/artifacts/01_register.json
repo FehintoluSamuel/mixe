@@ -1,0 +1,15 @@
+{
+  "status": 202,
+  "body": {
+    "message": "Account created. Check your email to verify your address.",
+    "id": "ec90c10b-5fb8-4b5f-a05e-9cea01fc8dbf"
+  },
+  "headers": {
+    "Connection": "close",
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 18 Dec 2026 15:28:29 GMT",
+    "Server": "Kestrel",
+    "Transfer-Encoding": "chunked"
+  },
+  "cookies": {}
+}

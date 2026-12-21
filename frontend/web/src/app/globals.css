@@ -1,0 +1,111 @@
+/* Global Tailwind theme tokens for the Mixe web app. */
+@import "tailwindcss";
+
+:root {
+  --background: #f6f1e8;
+  --foreground: #1f1a17;
+  --paper: #fbf8f2;
+  --ink: #1f1a17;
+  --muted: #6a625a;
+  --line: #d8d0c4;
+  --brand: #0f766e;
+  --brand-2: #c96b3c;
+  --brand-3: #d8a44d;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background:
+    radial-gradient(900px 500px at 10% -10%, #dcefeb 0%, transparent 60%),
+    radial-gradient(700px 420px at 100% 0%, #f3ddcf 0%, transparent 55%),
+    var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+.panel {
+  background: rgba(251, 248, 242, 0.92);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: 0 20px 60px rgba(31, 26, 23, 0.06);
+  backdrop-filter: blur(8px);
+}
+
+.brand-strip {
+  background:
+    linear-gradient(135deg, rgba(15, 118, 110, 0.96), rgba(31, 26, 23, 0.92)),
+    linear-gradient(90deg, var(--brand), var(--brand-2));
+}
+
+.field {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: #fffdfa;
+  border-radius: 14px;
+  padding: 0.8rem 0.95rem;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.field:focus {
+  border-color: #7aa7a2;
+  box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.08);
+}
+
+.btn-primary {
+  border-radius: 999px;
+  background: var(--ink);
+  color: white;
+  padding: 0.8rem 1.2rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  padding: 0.8rem 1.2rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.image-scroll-viewport {
+  scrollbar-width: none;
+}
+
+.image-scroll-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes image-loop {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}

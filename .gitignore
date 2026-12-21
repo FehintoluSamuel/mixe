@@ -1,0 +1,42 @@
+# env/secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# dependencies/build
+**/node_modules/
+**/.next/
+**/out/
+**/dist/
+**/build/
+**/.turbo/
+**/.vercel/
+
+# python
+**/__pycache__/
+**/.venv/
+**/venv/
+
+# dotnet
+**/bin/
+**/obj/
+
+# logs/temp
+*.log
+/tmp/
+**/.DS_Store
+.DS_Store
+
+# local tooling/editor
+.opencode/
+.vscode/
+.idea/
+
+# misc local
+skills.md
+mixe-lint*.log
+
+# local MCP/tool config (machine-specific paths)
+opencode.json

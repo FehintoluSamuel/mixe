@@ -1,0 +1,18 @@
+{
+  "status": 401,
+  "body": {
+    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.2",
+    "title": "Unauthorized",
+    "status": 401,
+    "traceId": "00-1ef44021ff7630f88477201ff8d5566e-4b66ddaba1032c46-00"
+  },
+  "headers": {
+    "Connection": "close",
+    "Content-Type": "application/problem+json; charset=utf-8",
+    "Date": "Fri, 18 Dec 2026 15:28:47 GMT",
+    "Server": "Kestrel",
+    "Set-Cookie": "<redacted>",
+    "Transfer-Encoding": "chunked"
+  },
+  "cookies": {}
+}

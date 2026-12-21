@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "body": {
+    "id": "ec90c10b-5fb8-4b5f-a05e-9cea01fc8dbf",
+    "email": "authsec_1797607618@example.com",
+    "name": "Auth Sec",
+    "role": "Customer"
+  },
+  "headers": {
+    "Connection": "close",
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 18 Dec 2026 15:28:40 GMT",
+    "Server": "Kestrel",
+    "Transfer-Encoding": "chunked"
+  },
+  "cookies": {
+    "mixe_refresh_token": "<redacted>"
+  }
+}

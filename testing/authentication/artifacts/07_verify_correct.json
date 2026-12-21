@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "message": "Email verified."
+  },
+  "headers": {
+    "Connection": "close",
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 18 Dec 2026 15:28:37 GMT",
+    "Server": "Kestrel",
+    "Transfer-Encoding": "chunked"
+  },
+  "cookies": {}
+}

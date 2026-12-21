@@ -1,0 +1,26 @@
+{
+  "status": 200,
+  "body": {
+    "accessToken": "<redacted>",
+    "accessTokenExpiresAtUtc": "2026-12-18T15:43:51.155319+00:00",
+    "refreshTokenExpiresAtUtc": "2027-01-17T15:28:51.155319+00:00",
+    "rememberMe": true,
+    "user": {
+      "id": "ec90c10b-5fb8-4b5f-a05e-9cea01fc8dbf",
+      "email": "authsec_1797607618@example.com",
+      "displayName": "Auth Sec",
+      "role": "Customer"
+    }
+  },
+  "headers": {
+    "Connection": "close",
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 18 Dec 2026 15:28:51 GMT",
+    "Server": "Kestrel",
+    "Set-Cookie": "<redacted>",
+    "Transfer-Encoding": "chunked"
+  },
+  "cookies": {
+    "mixe_refresh_token": "<redacted>"
+  }
+}

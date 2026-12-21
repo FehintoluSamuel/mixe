@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: mixe
+      POSTGRES_USER: mixe
+      POSTGRES_PASSWORD: mixe
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mixe -d mixe"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ../backend/api
+    env_file: ../.env
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: Host=db;Database=mixe;Username=mixe;Password=mixe
+      CV_SERVICE_URL: http://cv:8001
+    ports: ["8080:8080"]
+    depends_on:
+      db:
+        condition: service_healthy
+      cv:
+        condition: service_started
+
+  cv:
+    build: ../backend/cv
+    env_file: ../.env
+    ports: ["8001:8001"]
+
+volumes:
+  pgdata:

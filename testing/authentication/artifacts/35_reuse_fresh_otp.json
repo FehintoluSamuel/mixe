@@ -1,0 +1,14 @@
+{
+  "status": 400,
+  "body": {
+    "message": "Invalid or expired verification code."
+  },
+  "headers": {
+    "Connection": "close",
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 18 Dec 2026 15:29:39 GMT",
+    "Server": "Kestrel",
+    "Transfer-Encoding": "chunked"
+  },
+  "cookies": {}
+}
