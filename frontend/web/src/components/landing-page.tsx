@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { API_BASE_URL, getJson, postJson } from "@/lib/api";
 
 const MOBILE_DESIGN_WIDTH = 390;
+const DESKTOP_DESIGN_WIDTH = 1280;
 
 const FAQ_ITEMS = [
   {
@@ -32,8 +34,8 @@ const FAQ_ITEMS = [
   },
 ];
 
-function useViewportWidth() {
-  const [width, setWidth] = useState(MOBILE_DESIGN_WIDTH);
+function useViewportWidth(defaultWidth = MOBILE_DESIGN_WIDTH) {
+  const [width, setWidth] = useState(defaultWidth);
 
   useEffect(() => {
     const update = () => setWidth(window.innerWidth);
@@ -133,10 +135,90 @@ function ArrowDown() {
   return <img src={"/assets/icons/landing-page/mobile-menu-icon.svg"} alt="" className="h-[13px] w-[16px]" />;
 }
 
+type AuthMode = "login" | "register";
+type AuthSession = { accessToken: string; accessTokenExpiresAtUtc: string; refreshTokenExpiresAtUtc: string; user?: { id: string; email: string; displayName: string; role: string } };
+
+
+function MixeWordmark() {
+  return (
+    <div className="relative h-[34.83px] w-[111px] shrink-0">
+      <div className="absolute left-0 top-[6.58px] h-[22.66px] w-[24.34px] rounded-[2.595px] border-[1.526px] border-[#040404]" />
+      <div className="absolute left-[6.29px] top-[13.3px] h-[22.66px] w-[24.34px] rounded-[2.595px] border-[1.526px] border-[#040404]" />
+      <span className="absolute left-[35.88px] top-[6.58px] whitespace-nowrap font-[family-name:var(--font-playfair-display)] text-[30.529px] font-normal italic leading-[normal] tracking-[0] text-[#000000]">
+        mixe
+        <span className="font-[family-name:var(--font-noto-sans)] font-medium not-italic">.</span>
+      </span>
+    </div>
+  );
+}
 function DesktopLanding() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const viewportWidth = useViewportWidth(DESKTOP_DESIGN_WIDTH);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const [contentHeight, setContentHeight] = useState(0);
+  const scale = Math.min(viewportWidth / DESKTOP_DESIGN_WIDTH, 1);
+  const [authModal, setAuthModal] = useState<AuthMode | null>(null);
+  const [displayName, setDisplayName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authMsg, setAuthMsg] = useState<{ tone: "ok" | "error" | "info"; text: string } | null>(null);
+
+  useEffect(() => {
+    const node = contentRef.current;
+    if (!node) return;
+    const update = () => setContentHeight(node.scrollHeight);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    window.addEventListener("load", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("load", update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!authModal) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setAuthModal(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [authModal]);
+
+  async function submitAuth(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const mode = authModal ?? "register";
+    setAuthBusy(true);
+    setAuthMsg({ tone: "info", text: mode === "login" ? "Logging in..." : "Creating account..." });
+    try {
+      const isRegister = mode === "register";
+      const path = isRegister ? "/api/v1/auth/register" : "/api/v1/auth/login";
+      const body = isRegister ? { displayName, email, password } : { email, password, rememberMe: false };
+      const result = await postJson<AuthSession>(path, body);
+      if (result.ok && isRegister) {
+        setAuthMsg({ tone: "ok", text: "Account created. Check your email to verify, then log in." });
+        setAuthModal("login");
+      } else if (result.ok) {
+        setAuthMsg({ tone: "ok", text: "Logged in." });
+      } else {
+        const s = result.status;
+        const text = !isRegister && s === 401 ? "Login failed: wrong email/password, or account does not exist."
+          : !isRegister && s === 403 ? "Login blocked: email is not verified yet."
+          : s === 400 ? "Request rejected. Check the details and try again."
+          : s === 429 ? "Too many attempts. Wait a bit and try again."
+          : `Request failed (HTTP ${s}).`;
+        setAuthMsg({ tone: "error", text });
+      }
+    } catch (err) {
+      setAuthMsg({ tone: "error", text: `Network/CORS error: ${err instanceof Error ? err.message : "Unexpected error"}.` });
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
   return (
-    <div className="mx-auto w-[1280px] min-w-[1280px]">
+    <div className="mx-auto w-full overflow-x-hidden" style={{ height: contentHeight ? `${contentHeight * scale}px` : undefined }}>
+      <div ref={contentRef} className="mx-auto w-[1280px] min-w-[1280px] origin-top-left" style={{ zoom: scale }}>
       <section className="flex h-[831px] flex-col items-start self-stretch p-0">
           <div className="relative h-[106px] shrink-0 self-stretch overflow-hidden bg-white">
             <div className="absolute left-[54px] top-[29px] inline-flex w-max flex-col items-start p-0">
@@ -160,10 +242,10 @@ function DesktopLanding() {
               </div>
             </div>
             <div className="absolute left-[878px] top-[29px] flex h-max w-[334px] flex-row items-center gap-[14px] p-0">
-              <button className="flex h-[48px] w-[150px] shrink-0 flex-row items-center justify-center rounded-[10px] border border-[#C3C8CB] px-[20px] py-0">
+              <button type="button" onClick={() => { setAuthMsg(null); setAuthModal("login"); }} className="flex h-[48px] w-[150px] shrink-0 cursor-pointer flex-row items-center justify-center rounded-[10px] border border-[#C3C8CB] px-[20px] py-0">
                 <span className="font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#17181B]">Log in</span>
               </button>
-              <button className="flex h-[48px] w-[170px] shrink-0 flex-row items-center justify-center rounded-[10px] bg-[#2B2C31] px-[20px] py-0">
+              <button type="button" onClick={() => { setAuthMsg(null); setAuthModal("register"); }} className="flex h-[48px] w-[170px] shrink-0 cursor-pointer flex-row items-center justify-center rounded-[10px] bg-[#2B2C31] px-[20px] py-0">
                 <span className="font-[family-name:var(--font-onest)] text-[14px] font-semibold text-white">Start Mixing</span>
               </button>
             </div>
@@ -632,6 +714,132 @@ function DesktopLanding() {
             </div>
           </div>
         </footer>
+
+      {authModal && (
+        <div className="fixed inset-0 z-[100] overflow-y-auto bg-[rgba(43,44,49,0.78)] px-4 py-6" onMouseDown={(e) => { if (e.target === e.currentTarget) setAuthModal(null); }}>
+          <div className="mx-auto flex min-h-full w-full max-w-[624px] items-start justify-center sm:items-center">
+            <div className="w-[624px] max-w-full rounded-[16px] bg-white [box-shadow:-1px_1px_16.9px_1px_rgba(0,0,0,0.03)]">
+              <div className="px-[20px] pb-[40px] pt-[17.6px] sm:px-0 sm:pb-[48px] sm:pt-0">
+                <div className="flex w-full items-center justify-between sm:ml-[44px] sm:mt-[49px] sm:w-[536px]">
+                  <MixeWordmark />
+                  <button type="button" aria-label="Close" onClick={() => setAuthModal(null)} className="flex h-[48px] w-[48px] shrink-0 cursor-pointer items-center justify-center rounded-full border-[0.5px] border-[#76787C] bg-transparent">
+                    <img src="/assets/icons/auth/close-button.svg" alt="" className="h-[32px] w-[32px]" />
+                  </button>
+                </div>
+
+                <div className="mt-[29px] flex w-full flex-col sm:ml-[44px] sm:w-[536px]">
+                  <span className="font-[family-name:var(--font-onest)] text-[12px] font-extralight uppercase leading-[36px] tracking-[1px] text-[#000000]">Start Free</span>
+                  <div className="mt-0 flex w-full flex-col gap-[26px]">
+                    <div className="flex w-full flex-col gap-[14px]">
+                      <h2 className="w-full whitespace-nowrap font-[family-name:var(--font-instrument-serif)] text-[32px] font-normal leading-[1.1] tracking-[0] text-[#000000] sm:h-[51px] sm:text-[48px] sm:leading-[51px]">
+                        {authModal === "register" ? "Good style is just a good mix." : "Step back into your wardrobe."}
+                      </h2>
+                      <p className={`w-full font-[family-name:var(--font-onest)] text-[16px] font-normal tracking-[0] text-[#76787C] ${authModal === "register" ? "leading-[26px] sm:h-[52px]" : "leading-[26px] sm:h-[26px]"}`}>
+                        {authModal === "register"
+                          ? "Mix colours for your undertone, preview the fit on you, and walk out knowing it works."
+                          : "Log in to pick up your saved looks, client previews and colour notes."}
+                      </p>
+                    </div>
+
+                    <div className="flex w-full flex-col gap-[16px] sm:h-[63px] sm:flex-row sm:items-center sm:gap-[28px]">
+                      <a href={`${API_BASE_URL}/api/v1/auth/google/login`} className="flex h-[63px] w-full items-center justify-center rounded-[10px] border-[0.5px] border-[#76787C] sm:w-[254px]">
+                        <div className="flex items-center gap-[9px]">
+                          <img src="/assets/icons/auth/google.svg" alt="" className="h-[24px] w-[24px]" />
+                          <span className="font-[family-name:var(--font-onest)] text-[16px] font-normal leading-[30px] text-[#2B2C31]">Continue with Google</span>
+                        </div>
+                      </a>
+                      <button type="button" onClick={() => setAuthMsg({ tone: "info", text: "Apple sign-in is not available yet." })} className="flex h-[63px] w-full cursor-pointer items-center justify-center rounded-[10px] border-[0.5px] border-[#76787C] bg-transparent sm:w-[254px]">
+                        <div className="flex items-center gap-[9px]">
+                          <img src="/assets/icons/auth/apple.svg" alt="" className="h-[24px] w-[24px]" />
+                          <span className="font-[family-name:var(--font-onest)] text-[16px] font-normal leading-[30px] text-[#2B2C31]">Continue with Apple</span>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className={`flex w-full items-center gap-[15px] sm:ml-[46px] sm:w-[532.014px] ${authModal === "register" ? "mt-[13px]" : "mt-[39px]"}`}>
+                  <div className="h-px w-[246.014px] max-w-full flex-1 bg-[#C3C8CB]" />
+                  <span className="font-[family-name:var(--font-onest)] text-[10px] font-normal leading-[26px] text-[#76787C]">or</span>
+                  <div className="h-px w-[246.014px] max-w-full flex-1 bg-[#C3C8CB]" />
+                </div>
+
+                <form className="w-full" onSubmit={submitAuth}>
+                  {authModal === "register" ? (
+                    <div className="sm:mt-0">
+                      <div className="mt-0 flex w-full flex-col gap-[6px] sm:ml-[48px] sm:w-[537px]">
+                        <label htmlFor="landing-displayName" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Full Name</label>
+                        <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
+                          <input id="landing-displayName" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="Amara John" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required autoComplete="name" />
+                        </div>
+                      </div>
+                      <div className="mt-[21px] flex w-full flex-col gap-[6px] sm:ml-[46px] sm:w-[537px]">
+                        <label htmlFor="landing-email" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Email Address</label>
+                        <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
+                          <input id="landing-email" type="email" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+                        </div>
+                      </div>
+                      <div className="mt-[21px] flex w-full flex-col gap-[6px] sm:ml-[48px] sm:w-[537px]">
+                        <label htmlFor="landing-password" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Password</label>
+                        <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
+                          <input id="landing-password" type="password" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="new-password" />
+                        </div>
+                      </div>
+                      <div className="mt-[39px] sm:ml-[48px] sm:w-[539px]">
+                        <button type="submit" disabled={authBusy} className="flex h-[80px] w-full cursor-pointer items-start rounded-[10px] bg-[#2B2C31] pb-[23px] pl-[20px] pr-[29px] pt-[25px] disabled:opacity-60">
+                          <div className="flex h-[32px] w-full max-w-[490px] items-center justify-between">
+                            <span className="font-[family-name:var(--font-onest)] text-[16px] font-semibold leading-[30px] text-[#FFFFFF]">{authBusy ? "Please wait..." : "Create my account"}</span>
+                            <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[32px] w-[32px]" />
+                          </div>
+                        </button>
+                        <p className="mt-[30px] w-full text-center font-[family-name:var(--font-onest)] text-[14px] leading-[30px] tracking-[0] sm:ml-[157px] sm:w-[214px]">
+                          <span className="font-normal text-[#17181B]">Already have an account? </span>
+                          <button type="button" onClick={() => { setAuthMsg(null); setAuthModal("login"); }} className="cursor-pointer bg-transparent p-0 font-medium text-[#17181B] underline [text-decoration-skip-ink:none]">Log in</button>
+                        </p>
+                        <p className="mt-[13px] w-full text-center font-[family-name:var(--font-onest)] text-[14px] font-light leading-[30px] tracking-[0] text-[#76787C] sm:-ml-[2px] sm:w-[537px]">By continuing you agree to our considered approach to your data. We never sell it.</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="sm:mt-0">
+                      <div className="mt-[1px] flex w-full flex-col gap-[6px] sm:ml-[48px] sm:w-[537px]">
+                        <label htmlFor="landing-email-login" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Email Address</label>
+                        <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
+                          <input id="landing-email-login" type="email" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+                        </div>
+                      </div>
+                      <div className="mt-[21px] flex w-full flex-col gap-[6px] sm:ml-[48px] sm:w-[537px]">
+                        <label htmlFor="landing-password-login" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Password</label>
+                        <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
+                          <input id="landing-password-login" type="password" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+                        </div>
+                      </div>
+                      <div className="mt-[24px] flex w-full justify-end sm:ml-[48px] sm:w-[537px]">
+                        <button type="button" onClick={() => setAuthMsg({ tone: "info", text: "Use the auth page for password reset." })} className="cursor-pointer bg-transparent p-0 font-[family-name:var(--font-onest)] text-[14px] font-medium leading-[30px] text-[#17181B] underline [text-decoration-skip-ink:none]">Forgot password?</button>
+                      </div>
+                      <div className="mt-[28px] sm:ml-[48px] sm:w-[539px]">
+                        <button type="submit" disabled={authBusy} className="flex h-[80px] w-full cursor-pointer items-start rounded-[10px] bg-[#2B2C31] pb-[23px] pl-[20px] pr-[29px] pt-[25px] disabled:opacity-60">
+                          <div className="flex h-[32px] w-full max-w-[490px] items-center justify-between">
+                            <span className="font-[family-name:var(--font-onest)] text-[16px] font-semibold leading-[30px] text-[#FFFFFF]">{authBusy ? "Please wait..." : "Log in"}</span>
+                            <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[32px] w-[32px]" />
+                          </div>
+                        </button>
+                        <p className="mt-[30px] w-full text-center font-[family-name:var(--font-onest)] text-[14px] leading-[30px] tracking-[0] text-[#17181B] sm:ml-[134px] sm:w-[271px]">
+                          <span className="font-normal">Don&apos;t have an account? </span>
+                          <button type="button" onClick={() => { setAuthMsg(null); setAuthModal("register"); }} className="cursor-pointer bg-transparent p-0 font-semibold underline [text-decoration-skip-ink:none]">Create account</button>
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </form>
+                {authMsg && (
+                  <p className={`mt-4 w-full font-[family-name:var(--font-onest)] text-[14px] leading-[22px] sm:ml-[48px] sm:w-[537px] ${authMsg.tone === "error" ? "text-[#B42318]" : authMsg.tone === "ok" ? "text-[#027A48]" : "text-[#475467]"}`} role="status" aria-live="polite">{authMsg.text}</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      </div>
     </div>
   );
 }
@@ -1341,6 +1549,7 @@ function MobileLanding() {
         </div>
       </footer>
       </div>
+
     </div>
   );
 }
@@ -1348,7 +1557,7 @@ function MobileLanding() {
 export default function LandingPage() {
   return (
     <main className="w-full overflow-x-hidden bg-white text-[#1A1A1A]">
-      <div className="mx-auto hidden w-[1280px] lg:block">
+      <div className="hidden w-full lg:block">
         <DesktopLanding />
       </div>
       <MobileLanding />
