@@ -1,13 +1,8 @@
 "use client";
 
-/**
- * Temporary auth test console for the Mixe API.
- *
- * This page exists only to exercise the backend auth flows while product UI is
- * not built yet. It keeps tokens in memory and relies on the refresh cookie.
- */
+import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import { API_BASE_URL, getJson, postEmpty, postJson } from "@/lib/api";
+import { API_BASE_URL, getJson, postJson } from "@/lib/api";
 
 type AuthUser = { id: string; email: string; displayName: string; role: string };
 
@@ -20,26 +15,22 @@ type AuthSession = {
 
 type Message = { tone: "ok" | "error" | "info"; text: string };
 
-/** Formats unknown API payloads for the debug panel. */
 function pretty(value: unknown): string {
   return typeof value === "string" ? value : JSON.stringify(value, null, 2);
 }
 
-/** Converts thrown errors into a user-visible message. */
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Unexpected error.";
 }
 
-/** Maps common auth failures to clear UI feedback. */
 function authFailureMessage(status: number, mode: "login" | "register"): string {
   if (mode === "login" && status === 401) return "Login failed: wrong email/password, or account does not exist.";
   if (mode === "login" && status === 403) return "Login blocked: email is not verified yet.";
-  if (status === 400) return "Request rejected. Check the API response details.";
+  if (status === 400) return "Request rejected. Check the details and try again.";
   if (status === 429) return "Too many attempts. Wait a bit and try again.";
-  return `Request failed (HTTP ${status}). See API response.`;
+  return `Request failed (HTTP ${status}).`;
 }
 
-/** Normalizes /me response to the session user shape. */
 function toUser(data: unknown): AuthUser | null {
   if (!data || typeof data !== "object") return null;
   const v = data as Record<string, unknown>;
@@ -50,22 +41,27 @@ function toUser(data: unknown): AuthUser | null {
   return id || email ? { id, email, displayName, role } : null;
 }
 
-/** Temporary auth screen with register/login/verify/reset/google controls. */
+function MixeLogo() {
+  return (
+    <div className="relative h-[34.83px] w-[111px] shrink-0">
+      <div className="absolute left-0 top-[6.58px] h-[22.66px] w-[24.34px] rounded-[2.595px] border-[1.526px] border-[#040404]" />
+      <div className="absolute left-[6.29px] top-[13.3px] h-[22.66px] w-[24.34px] rounded-[2.595px] border-[1.526px] border-[#040404]" />
+      <span className="absolute left-[35.88px] top-[6.58px] whitespace-nowrap font-[family-name:var(--font-playfair-display)] text-[30.529px] font-normal italic leading-[normal] tracking-[0] text-[#000000]">
+        mixe
+        <span className="font-[family-name:var(--font-noto-sans)] font-medium not-italic">.</span>
+      </span>
+    </div>
+  );
+}
+
 export default function AuthPage() {
-  const [mode, setMode] = useState<"login" | "register">("login");
-  const [displayName, setDisplayName] = useState("Mixe Tester");
+  const [mode, setMode] = useState<"login" | "register">("register");
+  const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(false);
-  const [resetToken, setResetToken] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [session, setSession] = useState<AuthSession | null>(null);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<Message>({
-    tone: "info",
-    text: "Register first, verify email, then log in. (Google needs configured credentials.)",
-  });
-  const [output, setOutput] = useState("No API calls yet.");
+  const [message, setMessage] = useState<Message | null>(null);
+  const [session, setSession] = useState<AuthSession | null>(null);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -80,21 +76,19 @@ export default function AuthPage() {
         return;
       }
       if (!code) return;
-
       void (async () => {
         setBusy(true);
         setMessage({ tone: "info", text: "Exchanging Google sign-in code..." });
         try {
           const result = await postJson<AuthSession>("/api/v1/auth/google/exchange", { code });
-          setOutput(pretty({ status: result.status, body: result.data }));
           if (result.ok) {
             setSession(result.data as AuthSession);
             setMessage({ tone: "ok", text: "Google sign-in complete." });
           } else {
             setMessage({ tone: "error", text: "Google code exchange failed." });
           }
-        } catch (error) {
-          setMessage({ tone: "error", text: `Network error: ${errorMessage(error)}` });
+        } catch (err) {
+          setMessage({ tone: "error", text: `Network error: ${errorMessage(err)}` });
         } finally {
           setBusy(false);
           window.history.replaceState({}, "", window.location.pathname);
@@ -108,208 +102,225 @@ export default function AuthPage() {
     setMessage({ tone: "info", text: `${label}...` });
     try {
       await fn();
-    } catch (error) {
-      setOutput(pretty({ error: errorMessage(error) }));
-      setMessage({
-        tone: "error",
-        text: `Network/CORS error: ${errorMessage(error)}. Is the API running at ${API_BASE_URL}?`,
-      });
+    } catch (err) {
+      setMessage({ tone: "error", text: `Network/CORS error: ${errorMessage(err)}. Is the API running at ${API_BASE_URL}?` });
     } finally {
       setBusy(false);
     }
   }
 
-  async function handleAuth(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     await run(mode === "login" ? "Logging in" : "Creating account", async () => {
       const path = mode === "login" ? "/api/v1/auth/login" : "/api/v1/auth/register";
-      const body =
-        mode === "login" ? { email, password, rememberMe } : { displayName, email, password };
+      const body = mode === "login" ? { email, password, rememberMe: false } : { displayName, email, password };
       const result = await postJson<AuthSession>(path, body);
-      setOutput(pretty({ status: result.status, body: result.data }));
       if (result.ok && mode === "login") {
-        setSession(result.data as AuthSession);
-        setMessage({ tone: "ok", text: "Logged in. Access token stored in memory." });
+        const next = result.data as AuthSession;
+        let user = next.user;
+        if (!user) {
+          const me = await getJson("/api/v1/auth/me", next.accessToken);
+          user = toUser(me.data) ?? undefined;
+        }
+        setSession({ ...next, user });
+        setMessage({ tone: "ok", text: "Logged in." });
         return;
       }
       if (result.ok) {
-        setMessage({ tone: "ok", text: "Registered. Verify your email, then log in." });
+        setMessage({ tone: "ok", text: "Account created. Check your email to verify, then log in." });
+        setMode("login");
         return;
       }
       setMessage({ tone: "error", text: authFailureMessage(result.status, mode) });
     });
   }
 
-  async function handleMe() {
-    if (!session?.accessToken) {
-      setMessage({ tone: "error", text: "Log in first so there is an access token." });
+  async function handleForgotPassword() {
+    if (!email) {
+      setMessage({ tone: "error", text: "Enter your email address first." });
       return;
     }
-    await run("Loading profile", async () => {
-      const result = await getJson("/api/v1/auth/me", session.accessToken);
-      setOutput(pretty({ status: result.status, body: result.data }));
-      setMessage({ tone: result.ok ? "ok" : "error", text: result.ok ? "Loaded /me." : `/me failed (${result.status}).` });
-    });
-  }
-
-  async function handleRefresh() {
-    await run("Refreshing session", async () => {
-      const result = await postEmpty<AuthSession>("/api/v1/auth/refresh", true);
-      const next = result.data as AuthSession;
-      if (result.ok) {
-        let user = session?.user ?? next.user;
-        if (!user) {
-          const me = await getJson("/api/v1/auth/me", next.accessToken);
-          user = toUser(me.data) ?? undefined;
-        }
-        setSession({ ...next, user });
-        setOutput(pretty({ status: result.status, body: result.data }));
-        setMessage({ tone: "ok", text: "Session refreshed." });
-      } else {
-        setOutput(pretty({ status: result.status, body: result.data }));
-        setMessage({ tone: "error", text: `Refresh failed (${result.status}). Log in again.` });
-      }
-    });
-  }
-
-  async function handleLogout() {
-    await run("Logging out", async () => {
-      const result = await postEmpty("/api/v1/auth/logout", true);
-      setOutput(pretty({ status: result.status, body: result.data }));
-      if (result.ok) {
-        setSession(null);
-        setMessage({ tone: "ok", text: "Logged out." });
-      } else {
-        setMessage({ tone: "error", text: `Logout failed (${result.status}).` });
-      }
-    });
-  }
-
-  async function handleResendVerification() {
-    await run("Requesting verification email", async () => {
-      const result = await postJson("/api/v1/auth/resend-verification", { email });
-      setOutput(pretty({ status: result.status, body: result.data }));
-      setMessage({ tone: result.ok ? "ok" : "error", text: result.ok ? "Verification request accepted (check email/outbox)." : `Request failed (${result.status}).` });
-    });
-  }
-
-  async function handleForgotPassword() {
     await run("Requesting password reset", async () => {
       const result = await postJson("/api/v1/auth/forgot-password", { email });
-      setOutput(pretty({ status: result.status, body: result.data }));
-      setMessage({ tone: result.ok ? "ok" : "error", text: result.ok ? "Reset request accepted (check email/outbox)." : `Request failed (${result.status}).` });
+      setMessage({ tone: result.ok ? "ok" : "error", text: result.ok ? "Reset request accepted. Check your email." : `Request failed (${result.status}).` });
     });
   }
 
-  async function handleResetPassword() {
-    await run("Resetting password", async () => {
-      const result = await postJson("/api/v1/auth/reset-password", { email, token: resetToken, newPassword });
-      setOutput(pretty({ status: result.status, body: result.data }));
-      setMessage({ tone: result.ok ? "ok" : "error", text: result.ok ? "Password reset complete. Log in with the new password." : `Reset failed (${result.status}).` });
-    });
-  }
+  const isRegister = mode === "register";
 
   return (
-    <main className="min-h-full px-4 py-8 sm:px-6">
-      <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[1.1fr_.9fr]">
-        <section className="panel overflow-hidden">
-          <div className="brand-strip px-6 py-8 text-white sm:px-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.35em] text-white/70">Huebox / Mixe</p>
-            <h1 className="mt-4 max-w-xl font-[family-name:var(--font-display)] text-4xl leading-tight sm:text-5xl">
-              Color confidence starts with a secure sign-in.
-            </h1>
-            <p className="mt-4 max-w-lg text-sm leading-7 text-white/78 sm:text-base">
-              Temporary auth console for backend testing. Real product screens come later.
-            </p>
-          </div>
-
-          <div className="p-6 sm:p-8">
-            <div className="mb-2 flex gap-2">
-              {(["login", "register"] as const).map((value) => (
-                <button key={value} type="button" onClick={() => setMode(value)}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition ${mode === value ? "bg-[var(--ink)] text-white" : "bg-[var(--paper)] text-[var(--ink)] ring-1 ring-[var(--line)]"}`}>
-                  {value === "login" ? "Log in" : "Create account"}
-                </button>
-              ))}
+    <main className="min-h-full bg-[#F8F7F5] px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mx-auto flex min-h-[calc(100vh-3rem)] w-full max-w-[624px] items-start justify-center sm:items-center">
+        <div
+          className="w-full overflow-hidden rounded-[16px] bg-white"
+          style={{ boxShadow: "-1px 1px 16.9px 1px rgba(0, 0, 0, 0.03)" }}
+        >
+          <div className="px-5 pb-8 pt-6 sm:px-[44px] sm:pb-[49px] sm:pt-[49px]">
+            <div className="flex items-center justify-between gap-4">
+              <MixeLogo />
+              <Link
+                href="/"
+                aria-label="Close"
+                className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-full border-[0.5px] border-[#76787C]"
+              >
+                <img src="/assets/icons/auth/close-button.svg" alt="" className="h-[32px] w-[32px]" />
+              </Link>
             </div>
-            <p className="mb-6 text-sm text-[var(--muted)]">
-              {mode === "login" ? "Use your existing account." : "Enter your details to create a new account."}
-            </p>
 
-            <form className="grid gap-4" onSubmit={handleAuth}>
-              {mode === "register" && (
-                <label className="grid gap-2 text-sm font-medium">
-                  Display name
-                  <input className="field" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required />
-                </label>
-              )}
-              <label className="grid gap-2 text-sm font-medium">
-                Email
-                <input className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-              </label>
-              <label className="grid gap-2 text-sm font-medium">
-                Password
-                <input className="field" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-              </label>
-              {mode === "login" && (
-                <label className="flex items-center gap-3 text-sm text-[var(--muted)]">
-                  <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
-                  Remember this device
-                </label>
-              )}
-              <div className="flex flex-wrap gap-3 pt-2">
-                <button className="btn-primary disabled:opacity-60" type="submit" disabled={busy}>
-                  {busy ? "Please wait..." : mode === "login" ? "Log in" : "Register"}
-                </button>
-                <a className="btn-secondary" href={`${API_BASE_URL}/api/v1/auth/google/login`}>Continue with Google</a>
+            <div className="mt-[29px] flex w-full max-w-[536px] flex-col items-start p-0">
+              <span className="w-full font-[family-name:var(--font-onest)] text-[12px] font-extralight uppercase leading-[36px] tracking-[1px] text-[#000000]">Start Free</span>
+
+              <div className="mt-0 flex w-full flex-col items-start gap-[26px] p-0">
+                <div className="flex w-full flex-col items-start gap-[14px] p-0">
+                  <h1 className="w-full font-[family-name:var(--font-instrument-serif)] text-[40px] font-normal leading-[1.1] tracking-[0] text-[#000000] sm:text-[48px] sm:leading-[51px]">
+                    {isRegister ? "Good style is just a good mix." : "Step back into your wardrobe."}
+                  </h1>
+                  <p className="w-full font-[family-name:var(--font-onest)] text-[16px] font-normal leading-[26px] tracking-[0] text-[#76787C]">
+                    {isRegister
+                      ? "Mix colours for your undertone, preview the fit on you, and walk out \nknowing it works."
+                      : "Log in to pick up your saved looks, client previews and colour notes."}
+                  </p>
+                </div>
+
+                <div className="flex w-full flex-col gap-[16px] sm:flex-row sm:items-center sm:gap-[28px]">
+                  <a
+                    href={`${API_BASE_URL}/api/v1/auth/google/login`}
+                    className="flex h-[63px] w-full items-center justify-center rounded-[10px] border-[0.5px] border-[#76787C] sm:w-[254px]"
+                  >
+                    <div className="flex items-center gap-[9px]">
+                      <img src="/assets/icons/auth/google.svg" alt="" className="h-[24px] w-[24px]" />
+                      <span className="font-[family-name:var(--font-onest)] text-[16px] font-normal leading-[30px] text-[#2B2C31]">Continue with Google</span>
+                    </div>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setMessage({ tone: "info", text: "Apple sign-in is not available yet." })}
+                    className="flex h-[63px] w-full cursor-pointer items-center justify-center rounded-[10px] border-[0.5px] border-[#76787C] bg-transparent sm:w-[254px]"
+                  >
+                    <div className="flex items-center gap-[9px]">
+                      <img src="/assets/icons/auth/apple.svg" alt="" className="h-[24px] w-[24px]" />
+                      <span className="font-[family-name:var(--font-onest)] text-[16px] font-normal leading-[30px] text-[#2B2C31]">Continue with Apple</span>
+                    </div>
+                  </button>
+                </div>
               </div>
+            </div>
+
+            <div className="mt-[39px] flex w-full max-w-[536px] items-center gap-[15px]">
+              <div className="h-px flex-1 bg-[#C3C8CB]" />
+              <span className="font-[family-name:var(--font-onest)] text-[10px] font-normal leading-[26px] text-[#76787C]">or</span>
+              <div className="h-px flex-1 bg-[#C3C8CB]" />
+            </div>
+
+            <form className="mt-[24px] flex w-full max-w-[539px] flex-col" onSubmit={handleSubmit}>
+              {isRegister && (
+                <div className="flex w-full flex-col gap-[6px]">
+                  <label htmlFor="displayName" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Full Name</label>
+                  <div className="flex h-[63px] w-full items-center rounded-[10px] border-[0.5px] border-[#76787C] px-[17px]">
+                    <input
+                      id="displayName"
+                      className="h-[30px] w-full bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]"
+                      placeholder="Amara John"
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      required={isRegister}
+                      autoComplete="name"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className={`flex w-full flex-col gap-[6px] ${isRegister ? "mt-[21px]" : "mt-0"}`}>
+                <label htmlFor="email" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Email Address</label>
+                <div className="flex h-[63px] w-full items-center rounded-[10px] border-[0.5px] border-[#76787C] px-[17px]">
+                  <input
+                    id="email"
+                    type="email"
+                    className="h-[30px] w-full bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]"
+                    placeholder="amarajohn@gmail.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    autoComplete="email"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-[21px] flex w-full flex-col gap-[6px]">
+                <label htmlFor="password" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Password</label>
+                <div className="flex h-[63px] w-full items-center rounded-[10px] border-[0.5px] border-[#76787C] px-[17px]">
+                  <input
+                    id="password"
+                    type="password"
+                    className="h-[30px] w-full bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]"
+                    placeholder="At least 8 characters"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    autoComplete={isRegister ? "new-password" : "current-password"}
+                  />
+                </div>
+              </div>
+
+              {!isRegister && (
+                <div className="mt-[10px] flex justify-end">
+                  <button type="button" onClick={handleForgotPassword} className="cursor-pointer bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[30px] text-[#76787C] underline">
+                    Forgot password?
+                  </button>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={busy}
+                className="mt-[39px] flex h-[80px] w-full cursor-pointer items-center rounded-[10px] bg-[#2B2C31] px-[20px] disabled:opacity-60"
+              >
+                <div className="flex w-full items-center justify-between">
+                  <span className="font-[family-name:var(--font-onest)] text-[16px] font-semibold leading-[30px] text-[#FFFFFF]">
+                    {busy ? "Please wait..." : isRegister ? "Create my account" : "Log In"}
+                  </span>
+                  <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[32px] w-[32px]" />
+                </div>
+              </button>
             </form>
 
-            <div className="mt-8 grid gap-4 border-t border-[var(--line)] pt-6 sm:grid-cols-2">
-              <div className="grid gap-3">
-                <p className="text-sm font-semibold">Email actions</p>
-                <button className="btn-secondary" type="button" onClick={handleResendVerification} disabled={busy}>Resend verification</button>
-                <button className="btn-secondary" type="button" onClick={handleForgotPassword} disabled={busy}>Forgot password</button>
-              </div>
-              <div className="grid gap-3">
-                <p className="text-sm font-semibold">Reset password</p>
-                <input className="field" placeholder="Reset token from email fragment" value={resetToken} onChange={(e) => setResetToken(e.target.value)} />
-                <input className="field" type="password" placeholder="New password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
-                <button className="btn-secondary" type="button" onClick={handleResetPassword} disabled={busy}>Apply reset</button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="panel p-6 sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[var(--muted)]">Session</p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button className="btn-secondary" type="button" onClick={handleMe} disabled={busy}>GET /me</button>
-            <button className="btn-secondary" type="button" onClick={handleRefresh} disabled={busy}>Refresh</button>
-            <button className="btn-secondary" type="button" onClick={handleLogout} disabled={busy}>Logout</button>
-          </div>
-
-          <div className={`mt-6 rounded-2xl px-4 py-3 text-sm ${message.tone === "ok" ? "bg-[#e8f3ee] text-[#1f5a45]" : message.tone === "error" ? "bg-[#fdeceb] text-[#8a2f2a]" : "bg-[var(--paper)] text-[var(--muted)]"}`}>
-            {message.text}
-          </div>
-
-          <div className="mt-6 grid gap-3 text-sm">
-            <div className="rounded-2xl bg-[var(--paper)] p-4 ring-1 ring-[var(--line)]">
-              <p className="font-semibold text-[var(--ink)]">Current user</p>
-              <p className="mt-2 text-[var(--muted)]">
-                {session?.user ? `${session.user.displayName || "User"} (${session.user.role || "—"})` : session ? "Session active (refresh does not return profile)." : "No active session"}
+            <div className="mt-[30px] flex w-full max-w-[539px] flex-col items-center gap-[13px]">
+              <p className="text-center font-[family-name:var(--font-onest)] text-[14px] leading-[30px] text-[#17181B]">
+                <span className="font-normal">{isRegister ? "Already have an account? " : "Don't have an account? "}</span>
+                <button
+                  type="button"
+                  onClick={() => { setMode(isRegister ? "login" : "register"); setMessage(null); }}
+                  className="cursor-pointer bg-transparent font-medium underline"
+                >
+                  {isRegister ? "Log in" : "Sign up"}
+                </button>
               </p>
-              <p className="mt-1 break-all text-xs text-[var(--muted)]">{session?.user?.email ?? "—"}</p>
+              <p className="w-full font-[family-name:var(--font-onest)] text-[14px] font-light leading-[30px] text-[#76787C]">
+                By continuing you agree to our considered approach to your data. We never sell it.
+              </p>
             </div>
-            <div className="rounded-2xl bg-[#111111] p-4 text-[#f4efe8]">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/55">API response</p>
-              <pre className="mt-3 overflow-auto whitespace-pre-wrap text-xs leading-6">{output}</pre>
-            </div>
-            <p className="text-xs leading-6 text-[var(--muted)]">
-              API: <span className="font-mono">{API_BASE_URL}</span>. Access token stays in memory only; refresh uses the HttpOnly cookie.
-            </p>
+
+            {message && (
+              <div
+                className={`mt-5 rounded-[10px] px-4 py-3 font-[family-name:var(--font-onest)] text-[13px] leading-[20px] ${
+                  message.tone === "ok"
+                    ? "bg-[#E8F3EE] text-[#1F5A45]"
+                    : message.tone === "error"
+                      ? "bg-[#FDECEB] text-[#8A2F2A]"
+                      : "bg-[#F8F7F5] text-[#76787C]"
+                }`}
+              >
+                {message.text}
+              </div>
+            )}
+
+            {session?.user && (
+              <p className="mt-3 font-[family-name:var(--font-onest)] text-[12px] leading-[20px] text-[#76787C]">
+                Signed in as {session.user.displayName || session.user.email}
+              </p>
+            )}
           </div>
-        </section>
+        </div>
       </div>
     </main>
   );
