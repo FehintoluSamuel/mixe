@@ -60,8 +60,13 @@ const notoSans = Noto_Sans({
 
 /** Browser metadata for the Huebox-branded Mixe product. */
 export const metadata: Metadata = {
+  metadataBase: new URL("https://mixe-ng.com"),
   title: "Mixe - Huebox",
   description: "Color-aware outfit matching from your wardrobe.",
+  openGraph: {
+    url: "https://mixe-ng.com",
+    siteName: "Mixe",
+  },
 };
 
 /** Wraps every page in the shared document shell. */

@@ -69,6 +69,8 @@ export default function AuthPage() {
 
   useEffect(() => {
     queueMicrotask(() => {
+      const queryMode = new URLSearchParams(window.location.search).get("mode");
+      if (queryMode === "register" || queryMode === "login") setMode(queryMode);
       const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
       const code = hash.get("code");
       const error = hash.get("error");

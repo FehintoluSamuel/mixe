@@ -1,8 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 
 const MOBILE_DESIGN_WIDTH = 390;
+
+const FAQ_ITEMS = [
+  {
+    q: "What is mixe?",
+    a: ["Mixe is a style studio that shows you how colours and pieces look on you before you", "commit to them. Start with what you already own, add something new, and see the full", "look come together on your body and skin tone."],
+  },
+  {
+    q: "How does mixe use my skin tone?",
+    a: ["You choose a skin tone from our range and mixe previews each garment against it. We", "also share short notes on what works, such as whether a shade stands out against your", "skin or blends in. The notes are guidance to help you choose, not rules you have to follow."],
+  },
+  {
+    q: "Does mixe work for native and traditional wear?",
+    a: ["Yes. Mixe works with any style, including native and traditional wear. Start with the", "pieces you already own and see how colours and fabrics come together against your skin", "tone before you commit."],
+  },
+  {
+    q: "I'm a designer or tailor — how does mixe help me with clients?",
+    a: ["Build a look and send a preview to your clients so they can see the colours and pieces", "together and approve the direction before any fabric is cut."],
+  },
+  {
+    q: "Can I share a look with a friend before I buy?",
+    a: ["Yes. Save a look and share it with a friend to get their feedback and approval before", "you commit to buying anything."],
+  },
+  {
+    q: "When can I try mixe, and what does it cost?",
+    a: ["Mixe is rolling out soon. Join the list to get early access and pricing details as soon", "as they're available."],
+  },
+];
 
 function useViewportWidth() {
   const [width, setWidth] = useState(MOBILE_DESIGN_WIDTH);
@@ -106,6 +134,7 @@ function ArrowDown() {
 }
 
 function DesktopLanding() {
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
   return (
     <div className="mx-auto w-[1280px] min-w-[1280px]">
       <section className="flex h-[831px] flex-col items-start self-stretch p-0">
@@ -151,7 +180,7 @@ function DesktopLanding() {
               </div>
               <div className="absolute left-[53px] top-[613px] flex h-max w-[334px] flex-row items-center gap-[14px] p-0">
                 <button className="flex h-[48px] w-[150px] shrink-0 flex-row items-center justify-center rounded-[10px] border border-[#C3C8CB] px-[20px] py-0">
-                  <span className="font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#17181B]">See how it works</span>
+                  <span className="whitespace-nowrap font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#17181B]">See how it works</span>
                 </button>
                 <button className="flex h-[48px] w-[170px] shrink-0 flex-row items-center justify-center rounded-[10px] bg-[#2B2C31] px-[20px] py-0">
                   <span className="font-[family-name:var(--font-onest)] text-[14px] font-semibold text-white">Build my pallete</span>
@@ -242,7 +271,7 @@ function DesktopLanding() {
               </div>
             </div>
             <button className="flex h-[56px] w-[232px] flex-row items-center justify-center gap-[22px] rounded-[10px] bg-[#2B2C31] px-[33px] py-0">
-              <span className="font-[family-name:var(--font-onest)] text-[14px] font-semibold text-white">Discover your style</span>
+              <span className="whitespace-nowrap font-[family-name:var(--font-onest)] text-[14px] font-semibold text-white">Discover your style</span>
               <img src={"/assets/icons/landing-page/nav-next-arrow.svg"} alt="" className="h-[19px] w-[19px] rotate-180" />
             </button>
           </div>
@@ -477,32 +506,28 @@ function DesktopLanding() {
 
             <div className="flex h-max w-[699px] shrink-0 flex-col items-start gap-[52px] p-0">
               <div className="flex flex-col items-start self-stretch border-t border-[#E5E3E0] p-0">
-                {[
-                  { q: "What is mixe?", open: true, a: ["Mixe is a style studio that shows you how colours and pieces look on you before you", "commit to them. Start with what you already own, add something new, and see the full", "look come together on your body and skin tone."] },
-                  { q: "How does mixe use my skin tone?", open: true, a: ["You choose a skin tone from our range and mixe previews each garment against it. We", "also share short notes on what works, such as whether a shade stands out against your", "skin or blends in. The notes are guidance to help you choose, not rules you have to follow."] },
-                  { q: "Does mixe work for native and traditional wear?", open: false },
-                  { q: "I'm a designer or tailor — how does mixe help me with clients?", open: false },
-                  { q: "Can I share a look with a friend before I buy?", open: false },
-                  { q: "When can I try mixe, and what does it cost?", open: false },
-                ].map((item, i) => (
-                  <div key={i} className="flex flex-col items-start self-stretch border-b border-[#E5E3E0] bg-white p-0">
-                    <div className="flex h-max flex-row items-center justify-between self-stretch px-[16px] py-[18px]">
-                      <span className="font-[family-name:var(--font-dm-sans)] text-[13.5px] font-medium leading-[18.56px] text-[#17181B]">{item.q}</span>
-                      <div className={`flex h-[24px] w-[24px] flex-col items-center justify-start rounded-[33554400px] px-0 py-[5px] ${item.open ? "border border-[#17181B] bg-[#17181B]" : "border border-[#E5E3E0] bg-[#F8F7F5]"}`}>
-                        <img src={item.open ? "/assets/icons/landing-page/faq-open-icon.svg" : "/assets/icons/landing-page/faq-closed-icon.svg"} alt="" className="h-[12px] w-[12px]" />
-                      </div>
-                    </div>
-                    {item.open && item.a && (
-                      <div className="flex flex-col items-start self-stretch overflow-hidden p-0">
-                        <div className="flex w-[570px] max-w-[570px] flex-col items-start px-[16px] pb-[20px] pt-0">
-                          <p className="font-[family-name:var(--font-dm-sans)] text-[13px] font-normal leading-[21.13px] text-[#76787C]">
-                            {item.a.map((line, j) => <span key={j} className="block">{line}</span>)}
-                          </p>
+                {FAQ_ITEMS.map((item, i) => {
+                  const isOpen = openFaq === i;
+                  return (
+                    <div key={i} className="flex flex-col items-start self-stretch border-b border-[#E5E3E0] bg-white p-0">
+                      <button type="button" aria-expanded={isOpen} onClick={() => setOpenFaq(isOpen ? null : i)} className="flex h-max w-full cursor-pointer flex-row items-center justify-between self-stretch px-[16px] py-[18px] text-left">
+                        <span className="font-[family-name:var(--font-dm-sans)] text-[13.5px] font-medium leading-[18.56px] text-[#17181B]">{item.q}</span>
+                        <div className={`flex h-[24px] w-[24px] shrink-0 flex-col items-center justify-start rounded-[33554400px] px-0 py-[5px] ${isOpen ? "border border-[#17181B] bg-[#17181B]" : "border border-[#E5E3E0] bg-[#F8F7F5]"}`}>
+                          <img src={isOpen ? "/assets/icons/landing-page/faq-open-icon.svg" : "/assets/icons/landing-page/faq-closed-icon.svg"} alt="" className="h-[12px] w-[12px]" />
                         </div>
-                      </div>
-                    )}
-                  </div>
-                ))}
+                      </button>
+                      {isOpen && (
+                        <div className="flex flex-col items-start self-stretch overflow-hidden p-0">
+                          <div className="flex w-[570px] max-w-[570px] flex-col items-start px-[16px] pb-[20px] pt-0">
+                            <p className="font-[family-name:var(--font-dm-sans)] text-[13px] font-normal leading-[21.13px] text-[#76787C]">
+                              {item.a.map((line, j) => <span key={j} className="block">{line}</span>)}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
               <div className="flex h-max flex-row flex-wrap content-center items-center gap-x-[354.16px] gap-y-[12px] self-stretch px-[16px] py-0">
                 <span className="font-[family-name:var(--font-dm-sans)] text-[11px] font-normal leading-[17px] text-[#76787C]">Still wondering about something?</span>
@@ -611,18 +636,61 @@ function DesktopLanding() {
   );
 }
 
+const MOBILE_MENU_ITEMS = [
+  { label: "Home", width: 56 },
+  { label: "Product", width: 57 },
+  { label: "Blog", width: 57 },
+  { label: "Pricing", width: 56 },
+  { label: "Log in", width: 52, href: "/auth?mode=login" },
+  { label: "Sign up", width: 56, href: "/auth?mode=register" },
+];
+
 function MobileHero() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const viewportWidth = useViewportWidth();
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnOutside = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (menuRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
+      setMenuOpen(false);
+    };
+    const closeOnKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutside);
+    document.addEventListener("keydown", closeOnKey);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutside);
+      document.removeEventListener("keydown", closeOnKey);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    queueMicrotask(() => setMenuOpen(false));
+  }, [viewportWidth]);
+
   return (
     <section className="relative h-[844px] w-[390px] overflow-hidden bg-[#FFF]">
       <div className="absolute left-[28px] top-[27px] flex h-max w-[334px] flex-row items-center justify-between gap-[220px] p-0">
         <div className="h-[25.732px] w-[82px] origin-top-left scale-[0.738]">
           <LogoMark />
         </div>
-        <div className="flex h-[32px] w-[32px] shrink-0 flex-row items-center justify-center overflow-hidden p-0">
+        <button
+          ref={triggerRef}
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((v) => !v)}
+          className="flex h-[32px] w-[32px] shrink-0 cursor-pointer flex-row items-center justify-center overflow-hidden p-0"
+        >
           <div className="relative h-[18.16px] w-[24.747px]">
             <img src={"/assets/icons/landing-page/newsletter-arrow.svg"} alt="" className="absolute -left-[1px] -top-[1px] h-[20.16px] w-[26.747px]" />
           </div>
-        </div>
+        </button>
       </div>
 
       <span className="absolute left-[calc(50%_-_236px)] top-[152px] flex h-[124.551px] w-[472.518px] flex-col justify-center text-center font-[family-name:var(--font-onest)] text-[121.158px] font-semibold uppercase leading-[34.894px] tracking-[-0.08em] text-[#2B2C31]">Colors</span>
@@ -652,9 +720,55 @@ function MobileHero() {
       </div>
 
       <div className="absolute left-[28px] top-[735px] flex h-max w-[334px] flex-row items-center justify-start gap-[14px] p-0">
-        <button className="flex h-[48px] w-[160px] shrink-0 items-center justify-center rounded-[10px] border border-[#C3C8CB] px-[20px] py-0 font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#17181B]">See how it works</button>
+        <button className="flex h-[48px] w-[160px] shrink-0 items-center justify-center whitespace-nowrap rounded-[10px] border border-[#C3C8CB] px-[20px] py-0 font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#17181B]">See how it works</button>
         <button className="flex h-[48px] w-[160px] shrink-0 items-center justify-center rounded-[10px] bg-[#2B2C31] px-[20px] py-0 font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#FFF]">Build my pallete</button>
       </div>
+
+      {menuOpen && (
+        <div
+          ref={menuRef}
+          className="absolute right-[32px] top-[59px] z-20 overflow-hidden rounded-[11px] bg-[#FFFFFF]"
+          style={{
+            width: "163px",
+            height: `${16 + MOBILE_MENU_ITEMS.length * 38 + 16}px`,
+            boxShadow: "-7px 10px 16.8px 0px rgba(0, 0, 0, 0.1)",
+          }}
+        >
+          <div className="absolute left-[16px] top-[16px] flex w-[73px] flex-col items-start p-0">
+            {MOBILE_MENU_ITEMS.map(({ label, width, href }) =>
+              href ? (
+                <Link
+                  key={label}
+                  href={href}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex h-[38px] w-[73px] cursor-pointer flex-row items-center justify-center rounded-none bg-transparent p-[10px] text-left no-underline"
+                >
+                  <span
+                    className="whitespace-nowrap font-[family-name:var(--font-onest)] text-[14px] font-medium leading-[18px] text-[#000000]"
+                    style={{ width: `${width}px` }}
+                  >
+                    {label}
+                  </span>
+                </Link>
+              ) : (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex h-[38px] w-[73px] cursor-pointer flex-row items-center justify-center rounded-none border-0 bg-transparent p-[10px] text-left"
+                >
+                  <span
+                    className="whitespace-nowrap font-[family-name:var(--font-onest)] text-[14px] font-medium leading-[18px] text-[#000000]"
+                    style={{ width: `${width}px` }}
+                  >
+                    {label}
+                  </span>
+                </button>
+              ),
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -760,6 +874,7 @@ function MobileColorCards() {
 
 function MobileLanding() {
   const viewportWidth = useViewportWidth();
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
   const steps = [
     { img: "/assets/images/landing-page/how-it-works-read-your-tone.jpg", n: "01", t: "Read your tone", d: "Choose from skin shades, or upload a selfie and tap your cheek to let Mixe sample your skin." },
     { img: "/assets/images/landing-page/how-it-works-get-your-palette.png", n: "02", t: "Get your palette", d: "Instantly see colors for your top, bottom, shoes and accessories, tuned to your skin depth and undertone." },
@@ -1097,69 +1212,30 @@ function MobileLanding() {
 
         <div className="absolute left-[19px] top-[289px] flex w-[352px] flex-col items-start gap-[52px] p-0">
           <div className="flex w-[352px] flex-col items-start border-t border-[#E5E3E0] p-0">
-            <div className="flex w-[352px] flex-col items-start border-b border-[#E5E3E0] bg-white p-0">
-              <div className="flex w-[352px] items-center justify-between px-[16px] py-[18px]">
-                <div className="flex h-[18.56px] w-[88.33px] items-start">
-                  <span className="w-[89.13px] font-[family-name:var(--font-dm-sans)] text-[12px] font-medium leading-[18.56px] text-[#17181B]">What is mixe?</span>
+            {FAQ_ITEMS.map((item, i) => {
+              const isOpen = openFaq === i;
+              return (
+                <div key={i} className={`flex w-[352px] flex-col items-start border-b p-0 ${isOpen ? "border-[#E5E3E0] bg-white" : "border-[#E5DED2]"}`}>
+                  <button type="button" aria-expanded={isOpen} onClick={() => setOpenFaq(isOpen ? null : i)} className="flex w-[352px] cursor-pointer items-center justify-between gap-[12px] px-[16px] py-[18px] text-left">
+                    <div className="flex min-w-0 flex-1 items-start">
+                      <span className={`font-[family-name:var(--font-dm-sans)] font-medium leading-[18.56px] text-[#17181B] ${i === 1 ? "text-[13.5px]" : "text-[12px]"}`}>{item.q}</span>
+                    </div>
+                    <div className={`flex aspect-square h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full border ${isOpen ? "border-[#17181B] bg-[#17181B]" : "border-[#E5E3E0] bg-[#F8F7F5]"}`}>
+                      {isOpen ? (
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6H9.5" stroke="#F8F7F5" strokeWidth="0.75" strokeLinecap="round" /></svg>
+                      ) : (
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6H9.5" stroke="#76787C" strokeWidth="0.75" strokeLinecap="round" /><path d="M6 2.5V9.5" stroke="#76787C" strokeWidth="0.75" strokeLinecap="round" /></svg>
+                      )}
+                    </div>
+                  </button>
+                  {isOpen && (
+                    <div className="w-[352px] px-[16px] pb-[20px]">
+                      <p className="w-[320px] font-[family-name:var(--font-dm-sans)] text-[10px] font-normal leading-[21.13px] text-[#76787C]">{item.a.join("")}</p>
+                    </div>
+                  )}
                 </div>
-                <div className="flex aspect-square h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full border border-[#17181B] bg-[#17181B]">
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6H9.5" stroke="#F8F7F5" strokeWidth="0.75" strokeLinecap="round" /></svg>
-                </div>
-              </div>
-              <div className="w-[352px] px-[16px] pb-[20px]">
-                <p className="w-[320px] font-[family-name:var(--font-dm-sans)] text-[10px] font-normal leading-[21.13px] text-[#76787C]">Mixe is a style studio that shows you how colours and pieces look on you before you commit to them. Start with what you already own, add something new, and see the full look come together on your body and skin tone.</p>
-              </div>
-            </div>
-
-            <div className="flex w-[352px] flex-col items-start border-b border-[#E5E3E0] bg-white p-0">
-              <div className="flex w-[352px] items-center justify-between px-[16px] py-[18px]">
-                <div className="flex h-[18.56px] w-[213.78px] items-start">
-                  <span className="w-[214.17px] font-[family-name:var(--font-dm-sans)] text-[13.5px] font-medium leading-[18.56px] text-[#17181B]">How does mixe use my skin tone?</span>
-                </div>
-                <div className="flex aspect-square h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full border border-[#17181B] bg-[#17181B]">
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6H9.5" stroke="#F8F7F5" strokeWidth="0.75" strokeLinecap="round" /></svg>
-                </div>
-              </div>
-              <div className="w-[345px] px-[16px] pb-[20px]">
-                <p className="w-[329px] font-[family-name:var(--font-dm-sans)] text-[10px] font-normal leading-[21.13px] text-[#76787C]">You choose a skin tone from our range and mixe previews each garment against it. We also share short notes on what works, such as whether a shade stands out against your skin or blends in. The notes are guidance to help you choose, not rules you have to follow.</p>
-              </div>
-            </div>
-
-            <div className="flex w-[352px] items-center justify-between border-b border-[#E5DED2] px-[16px] py-[18px]">
-              <div className="flex h-[18.56px] w-[301.75px] items-start">
-                <span className="w-[302.12px] font-[family-name:var(--font-dm-sans)] text-[12px] font-medium leading-[18.56px] text-[#17181B]">Does mixe work for native and traditional wear?</span>
-              </div>
-              <div className="flex aspect-square h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full border border-[#E5E3E0] bg-[#F8F7F5]">
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6H9.5" stroke="#76787C" strokeWidth="0.75" strokeLinecap="round" /><path d="M6 2.5V9.5" stroke="#76787C" strokeWidth="0.75" strokeLinecap="round" /></svg>
-              </div>
-            </div>
-
-            <div className="flex w-[352px] items-start justify-between border-b border-[#E5DED2] px-[16px] py-[18px]">
-              <div className="flex h-[18.56px] w-[301.75px] items-start">
-                <span className="w-[302.12px] font-[family-name:var(--font-dm-sans)] text-[12px] font-medium leading-[18.56px] text-[#17181B]">I&apos;m a designer or tailor — how does mixe help me with clients?</span>
-              </div>
-              <div className="mt-[0px] flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full border border-[#E5E3E0] bg-[#F8F7F5]">
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6H9.5" stroke="#76787C" strokeWidth="0.75" strokeLinecap="round" /><path d="M6 2.5V9.5" stroke="#76787C" strokeWidth="0.75" strokeLinecap="round" /></svg>
-              </div>
-            </div>
-
-            <div className="flex w-[352px] items-center justify-between border-b border-[#E5DED2] px-[16px] py-[18px]">
-              <div className="flex h-[18.56px] w-[301.75px] items-start">
-                <span className="w-[302.12px] font-[family-name:var(--font-dm-sans)] text-[12px] font-medium leading-[18.56px] text-[#17181B]">Can I share a look with a friend before I buy?</span>
-              </div>
-              <div className="flex aspect-square h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full border border-[#E5E3E0] bg-[#F8F7F5]">
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6H9.5" stroke="#76787C" strokeWidth="0.75" strokeLinecap="round" /><path d="M6 2.5V9.5" stroke="#76787C" strokeWidth="0.75" strokeLinecap="round" /></svg>
-              </div>
-            </div>
-
-            <div className="flex w-[352px] items-center justify-between border-b border-[#E5DED2] px-[16px] py-[18px]">
-              <div className="flex h-[18.56px] w-[301.75px] items-start">
-                <span className="w-[302.12px] font-[family-name:var(--font-dm-sans)] text-[12px] font-medium leading-[18.56px] text-[#17181B]">When can I try mixe, and what does it cost?</span>
-              </div>
-              <div className="flex aspect-square h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full border border-[#E5E3E0] bg-[#F8F7F5]">
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6H9.5" stroke="#76787C" strokeWidth="0.75" strokeLinecap="round" /><path d="M6 2.5V9.5" stroke="#76787C" strokeWidth="0.75" strokeLinecap="round" /></svg>
-              </div>
-            </div>
+              );
+            })}
           </div>
 
           <div className="flex w-[352px] items-center gap-[12px] px-[16px]">
