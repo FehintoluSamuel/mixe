@@ -160,25 +160,25 @@ export default function AuthPage() {
               <span className="font-[family-name:var(--font-onest)] text-[12px] font-extralight uppercase leading-[36px] tracking-[1px] text-[#000000]">Start Free</span>
               <div className="mt-0 flex w-full flex-col gap-[26px]">
                 <div className="flex w-full flex-col gap-[14px]">
-                  <h1 className="w-full font-[family-name:var(--font-instrument-serif)] text-[40px] font-normal leading-[1.1] tracking-[0] text-[#000000] sm:h-[51px] sm:text-[48px] sm:leading-[51px]">
+                  <h1 className="w-full whitespace-nowrap font-[family-name:var(--font-instrument-serif)] text-[32px] font-normal leading-[1.1] tracking-[0] text-[#000000] sm:h-[51px] sm:text-[48px] sm:leading-[51px]">
                     {isRegister ? "Good style is just a good mix." : "Step back into your wardrobe."}
                   </h1>
                   <p className={`w-full font-[family-name:var(--font-onest)] text-[16px] font-normal tracking-[0] text-[#76787C] ${isRegister ? "leading-[26px] sm:h-[52px]" : "leading-[26px] sm:h-[26px]"}`}>
                     {isRegister
-                      ? (<><span className="block">Mix colours for your undertone, preview the fit on you, and walk out </span><span className="block">knowing it works.</span></>)
+                      ? "Mix colours for your undertone, preview the fit on you, and walk out knowing it works."
                       : "Log in to pick up your saved looks, client previews and colour notes."}
                   </p>
                 </div>
 
                 <div className="flex w-full flex-col gap-[16px] sm:h-[63px] sm:flex-row sm:items-center sm:gap-[28px]">
-                  <a href={`${API_BASE_URL}/api/v1/auth/google/login`} className="flex h-[63px] w-full items-center rounded-[10px] border-[0.5px] border-[#76787C] sm:w-[254px]">
-                    <div className="ml-[30px] flex items-center gap-[9px]">
+                  <a href={`${API_BASE_URL}/api/v1/auth/google/login`} className="flex h-[63px] w-full items-center justify-center rounded-[10px] border-[0.5px] border-[#76787C] sm:w-[254px]">
+                    <div className="flex items-center gap-[9px]">
                       <img src="/assets/icons/auth/google.svg" alt="" className="h-[24px] w-[24px]" />
                       <span className="font-[family-name:var(--font-onest)] text-[16px] font-normal leading-[30px] text-[#2B2C31]">Continue with Google</span>
                     </div>
                   </a>
-                  <button type="button" onClick={() => setMessage({ tone: "info", text: "Apple sign-in is not available yet." })} className="flex h-[63px] w-full cursor-pointer items-center rounded-[10px] border-[0.5px] border-[#76787C] bg-transparent sm:w-[254px]">
-                    <div className="ml-[35px] flex items-center gap-[9px]">
+                  <button type="button" onClick={() => setMessage({ tone: "info", text: "Apple sign-in is not available yet." })} className="flex h-[63px] w-full cursor-pointer items-center justify-center rounded-[10px] border-[0.5px] border-[#76787C] bg-transparent sm:w-[254px]">
+                    <div className="flex items-center gap-[9px]">
                       <img src="/assets/icons/auth/apple.svg" alt="" className="h-[24px] w-[24px]" />
                       <span className="font-[family-name:var(--font-onest)] text-[16px] font-normal leading-[30px] text-[#2B2C31]">Continue with Apple</span>
                     </div>
