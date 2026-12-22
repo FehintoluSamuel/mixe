@@ -145,9 +145,9 @@ export default function AuthPage() {
   const isRegister = mode === "register";
 
   return (
-    <main className="min-h-full overflow-x-auto bg-[#F8F7F5] px-4 py-6 sm:px-6 sm:py-10">
+    <main className="min-h-full overflow-x-auto bg-white px-4 py-6 sm:bg-[#F8F7F5] sm:px-6 sm:py-10">
       <div className="mx-auto flex min-h-[calc(100vh-3rem)] w-full min-w-0 max-w-[624px] items-start justify-center sm:items-center">
-        <div className="w-[624px] max-w-full overflow-hidden rounded-[16px] bg-white" style={{ boxShadow: "-1px 1px 16.9px 1px rgba(0, 0, 0, 0.03)" }}>
+        <div className="w-[624px] max-w-full bg-white sm:overflow-hidden sm:rounded-[16px] sm:[box-shadow:-1px_1px_16.9px_1px_rgba(0,0,0,0.03)]">
           <div className="px-[20px] pb-[40px] pt-[32px] sm:px-0 sm:pb-0 sm:pt-0">
             <div className="flex w-full items-center justify-between sm:ml-[44px] sm:mt-[49px] sm:w-[536px]">
               <MixeLogo />
@@ -158,8 +158,8 @@ export default function AuthPage() {
 
             <div className="mt-[29px] flex w-full flex-col sm:ml-[44px] sm:w-[536px]">
               <span className="font-[family-name:var(--font-onest)] text-[12px] font-extralight uppercase leading-[36px] tracking-[1px] text-[#000000]">Start Free</span>
-              <div className={`mt-0 flex w-full flex-col gap-[26px]`}>
-                <div className={`flex w-full flex-col gap-[14px] ${isRegister ? "" : ""}`}>
+              <div className="mt-0 flex w-full flex-col gap-[26px]">
+                <div className="flex w-full flex-col gap-[14px]">
                   <h1 className="w-full font-[family-name:var(--font-instrument-serif)] text-[40px] font-normal leading-[1.1] tracking-[0] text-[#000000] sm:h-[51px] sm:text-[48px] sm:leading-[51px]">
                     {isRegister ? "Good style is just a good mix." : "Step back into your wardrobe."}
                   </h1>
@@ -195,33 +195,33 @@ export default function AuthPage() {
 
             <form className="w-full" onSubmit={handleSubmit}>
               {isRegister ? (
-                <div className="sm:ml-[48px] sm:mt-0 sm:w-[537px]">
-                  <div className="mt-0 flex w-full flex-col gap-[6px] sm:ml-[2px] sm:w-[537px]">
+                <div className="sm:mt-0">
+                  <div className="mt-0 flex w-full flex-col gap-[6px] sm:ml-[48px] sm:w-[537px]">
                     <label htmlFor="displayName" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Full Name</label>
-                    <div className="flex h-[63px] w-full items-center rounded-[10px] border-[0.5px] border-[#76787C] px-[17px]">
+                    <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
                       <input id="displayName" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="Amara John" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required={isRegister} autoComplete="name" />
                     </div>
                   </div>
-                  <div className="mt-[21px] flex w-full flex-col gap-[6px] sm:ml-0 sm:w-[537px]">
+                  <div className="mt-[21px] flex w-full flex-col gap-[6px] sm:ml-[46px] sm:w-[537px]">
                     <label htmlFor="email" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Email Address</label>
-                    <div className="flex h-[63px] w-full items-center rounded-[10px] border-[0.5px] border-[#76787C] px-[17px]">
+                    <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
                       <input id="email" type="email" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
                     </div>
                   </div>
-                  <div className="mt-[21px] flex w-full flex-col gap-[6px] sm:ml-[2px] sm:w-[537px]">
+                  <div className="mt-[21px] flex w-full flex-col gap-[6px] sm:ml-[48px] sm:w-[537px]">
                     <label htmlFor="password" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Password</label>
-                    <div className="flex h-[63px] w-full items-center rounded-[10px] border-[0.5px] border-[#76787C] px-[17px]">
+                    <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
                       <input id="password" type="password" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete={isRegister ? "new-password" : "current-password"} />
                     </div>
                   </div>
-                  <div className="mt-[39px] sm:ml-[2px] sm:w-[539px]">
-                    <button type="submit" disabled={busy} className="flex h-[80px] w-full cursor-pointer items-center rounded-[10px] bg-[#2B2C31] px-[20px] disabled:opacity-60">
-                      <div className="flex w-full items-center justify-between">
+                  <div className="mt-[39px] sm:ml-[48px] sm:w-[539px]">
+                    <button type="submit" disabled={busy} className="flex h-[80px] w-full cursor-pointer items-start rounded-[10px] bg-[#2B2C31] pb-[23px] pl-[20px] pr-[29px] pt-[25px] disabled:opacity-60">
+                      <div className="flex h-[32px] w-full max-w-[490px] items-center justify-between">
                         <span className="font-[family-name:var(--font-onest)] text-[16px] font-semibold leading-[30px] text-[#FFFFFF]">{busy ? "Please wait..." : "Create my account"}</span>
                         <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[32px] w-[32px]" />
                       </div>
                     </button>
-                    <p className="mt-[30px] w-full font-[family-name:var(--font-onest)] text-[14px] leading-[30px] text-[#17181B] sm:ml-[161px] sm:w-[214px]">
+                    <p className="mt-[30px] w-full font-[family-name:var(--font-onest)] text-[14px] leading-[30px] text-[#17181B] sm:ml-[157px] sm:w-[214px]">
                       <span className="font-normal">Already have an account? </span>
                       <button type="button" onClick={() => { setMode("login"); setMessage(null); }} className="cursor-pointer bg-transparent font-medium underline">Log in</button>
                     </p>
@@ -235,13 +235,13 @@ export default function AuthPage() {
                   <div className="flex w-full flex-col gap-[21px]">
                     <div className="flex w-full flex-col gap-[6px]">
                       <label htmlFor="email" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Email Address</label>
-                      <div className="flex h-[63px] w-full items-center rounded-[10px] border-[0.5px] border-[#76787C] px-[17px]">
+                      <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
                         <input id="email" type="email" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
                       </div>
                     </div>
                     <div className="flex w-full flex-col gap-[6px]">
                       <label htmlFor="password" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Password</label>
-                      <div className="flex h-[63px] w-full items-center rounded-[10px] border-[0.5px] border-[#76787C] px-[17px]">
+                      <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
                         <input id="password" type="password" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
                       </div>
                       <div className="flex w-full justify-end">
@@ -250,8 +250,8 @@ export default function AuthPage() {
                     </div>
                   </div>
                   <div className="mt-[30px] flex w-full flex-col gap-[30px]">
-                    <button type="submit" disabled={busy} className="flex h-[80px] w-full cursor-pointer items-center rounded-[10px] bg-[#2B2C31] px-[20px] disabled:opacity-60">
-                      <div className="flex w-full items-center justify-between">
+                    <button type="submit" disabled={busy} className="flex h-[80px] w-full cursor-pointer items-start rounded-[10px] bg-[#2B2C31] pb-[23px] pl-[20px] pr-[29px] pt-[25px] disabled:opacity-60">
+                      <div className="flex h-[32px] w-full max-w-[490px] items-center justify-between">
                         <span className="font-[family-name:var(--font-onest)] text-[16px] font-semibold leading-[30px] text-[#FFFFFF]">{busy ? "Please wait..." : "Log In"}</span>
                         <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[32px] w-[32px]" />
                       </div>
