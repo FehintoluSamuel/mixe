@@ -17,7 +17,20 @@ function MixeLogo() {
   );
 }
 
+function useViewportWidth(fallback = 390) {
+  const [width, setWidth] = useState(fallback);
+  useEffect(() => {
+    const update = () => setWidth(window.innerWidth);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  return width;
+}
+
 export default function ResetPasswordPage() {
+  const viewportWidth = useViewportWidth();
+  const mobileScale = Math.min(viewportWidth / 390, 1);
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -87,10 +100,10 @@ export default function ResetPasswordPage() {
   const showSuccess = hasToken && ok === true;
 
   return (
-    <main className="min-h-screen overflow-x-auto bg-white px-4 py-6 sm:bg-[#F2F1EF] sm:px-6 sm:py-10">
-      <div className="mx-auto flex min-h-[calc(100vh-3rem)] w-full min-w-0 max-w-[624px] items-start justify-center max-sm:[zoom:0.75] sm:items-center">
-        <div className="w-full max-w-[624px] bg-white sm:overflow-hidden sm:rounded-[16px] sm:shadow-[-1px_1px_16.9px_1px_rgba(0,0,0,0.03)]">
-          <div className="bg-white px-[20px] pb-[40px] pt-[17.6px] sm:px-[44px] sm:pb-[49px] sm:pt-[49px]">
+    <main className="min-h-screen overflow-x-clip bg-white sm:bg-[#F2F1EF] sm:px-6 sm:py-10">
+      <div className="mx-auto flex min-h-screen w-full items-start justify-center sm:min-h-[calc(100vh-3rem)] sm:items-center">
+        <div className="w-full bg-white sm:w-[624px] sm:max-w-full sm:overflow-hidden sm:rounded-[16px] sm:shadow-[-1px_1px_16.9px_1px_rgba(0,0,0,0.03)]">
+          <div className="mx-auto w-[390px] bg-white px-[20px] pb-[40px] pt-[17.6px] max-sm:origin-top sm:w-auto sm:px-[44px] sm:pb-[49px] sm:pt-[49px]" style={viewportWidth < 640 ? { zoom: mobileScale } : undefined}>
             <div className="flex items-center justify-between gap-4">
               <MixeLogo />
               <Link

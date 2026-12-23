@@ -217,40 +217,40 @@ function DesktopLanding() {
   }
 
   return (
-    <div className="mx-auto w-full overflow-x-hidden" style={{ height: contentHeight ? `${contentHeight * scale}px` : undefined }}>
+    <div className="mx-auto w-full overflow-x-clip" style={{ height: contentHeight ? `${contentHeight * scale}px` : undefined }}>
       <div ref={contentRef} className="mx-auto w-[1280px] min-w-[1280px] origin-top-left" style={{ zoom: scale }}>
-      <section className="flex h-[831px] flex-col items-start self-stretch p-0">
-          <div className="relative h-[106px] shrink-0 self-stretch overflow-hidden bg-white">
-            <div className="absolute left-[54px] top-[29px] inline-flex w-max flex-col items-start p-0">
-              <LogoMark />
-            </div>
-            <div className="absolute left-[433px] top-[29px] flex h-max w-[413px] flex-row items-center justify-center px-[44px] py-0">
-              <div className="flex h-[40px] w-[99.719px] shrink-0 flex-row items-center justify-center rounded-[9999px] p-[0_12px]">
-                <span className="w-max text-center font-[family-name:var(--font-noto-sans)] text-[14px] font-normal leading-[22px] text-[#1A1A1ABF]">Products</span>
-                <div className="relative flex h-[12px] w-[16px] shrink-0 flex-col items-start"><ArrowDown /></div>
-              </div>
-              <div className="flex w-max items-start pl-[8px]">
-                <div className="flex h-[40px] w-[101.063px] flex-row items-center justify-center rounded-[9999px] p-[0_12px]">
-                  <span className="w-max text-center font-[family-name:var(--font-noto-sans)] text-[14px] font-normal leading-[22px] text-[#1A1A1ABF]">Blog</span>
-                  <div className="relative flex h-[12px] w-[16px] shrink-0 flex-col items-start"><ArrowDown /></div>
-                </div>
-              </div>
-              <div className="flex w-max items-start pl-[8px]">
-                <div className="flex h-[40px] w-[69.375px] flex-row items-center justify-center rounded-[9999px] p-[0_12px]">
-                  <span className="w-max text-center font-[family-name:var(--font-noto-sans)] text-[14px] font-normal leading-[22px] text-[#1A1A1ABF]">Pricing</span>
-                </div>
-              </div>
-            </div>
-            <div className="absolute left-[878px] top-[29px] flex h-max w-[334px] flex-row items-center gap-[14px] p-0">
-              <button type="button" onClick={() => { setAuthMsg(null); setAuthModal("login"); }} className="flex h-[48px] w-[150px] shrink-0 cursor-pointer flex-row items-center justify-center rounded-[10px] border border-[#C3C8CB] px-[20px] py-0">
-                <span className="font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#17181B]">Log in</span>
-              </button>
-              <button type="button" onClick={() => { setAuthMsg(null); setAuthModal("register"); }} className="flex h-[48px] w-[170px] shrink-0 cursor-pointer flex-row items-center justify-center rounded-[10px] bg-[#2B2C31] px-[20px] py-0">
-                <span className="font-[family-name:var(--font-onest)] text-[14px] font-semibold text-white">Start Mixing</span>
-              </button>
+      <div className="fixed left-1/2 top-0 z-50 h-[106px] w-[1280px] origin-top -translate-x-1/2 bg-white" style={{ zoom: scale }}>
+        <div className="absolute left-[54px] top-[29px] inline-flex w-max flex-col items-start p-0">
+          <LogoMark />
+        </div>
+        <div className="absolute left-[433px] top-[29px] flex h-max w-[413px] flex-row items-center justify-center px-[44px] py-0">
+          <div className="flex h-[40px] w-[99.719px] shrink-0 flex-row items-center justify-center rounded-[9999px] p-[0_12px]">
+            <span className="w-max text-center font-[family-name:var(--font-noto-sans)] text-[14px] font-normal leading-[22px] text-[#1A1A1ABF]">Products</span>
+            <div className="relative flex h-[12px] w-[16px] shrink-0 flex-col items-start"><ArrowDown /></div>
+          </div>
+          <div className="flex w-max items-start pl-[8px]">
+            <div className="flex h-[40px] w-[101.063px] flex-row items-center justify-center rounded-[9999px] p-[0_12px]">
+              <span className="w-max text-center font-[family-name:var(--font-noto-sans)] text-[14px] font-normal leading-[22px] text-[#1A1A1ABF]">Blog</span>
+              <div className="relative flex h-[12px] w-[16px] shrink-0 flex-col items-start"><ArrowDown /></div>
             </div>
           </div>
-
+          <div className="flex w-max items-start pl-[8px]">
+            <div className="flex h-[40px] w-[69.375px] flex-row items-center justify-center rounded-[9999px] p-[0_12px]">
+              <span className="w-max text-center font-[family-name:var(--font-noto-sans)] text-[14px] font-normal leading-[22px] text-[#1A1A1ABF]">Pricing</span>
+            </div>
+          </div>
+        </div>
+        <div className="absolute left-[878px] top-[29px] flex h-max w-[334px] flex-row items-center gap-[14px] p-0">
+          <button type="button" onClick={() => { setAuthMsg(null); setAuthModal("login"); }} className="flex h-[48px] w-[150px] shrink-0 cursor-pointer flex-row items-center justify-center rounded-[10px] border border-[#C3C8CB] px-[20px] py-0">
+            <span className="font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#17181B]">Log in</span>
+          </button>
+          <button type="button" onClick={() => { setAuthMsg(null); setAuthModal("register"); }} className="flex h-[48px] w-[170px] shrink-0 cursor-pointer flex-row items-center justify-center rounded-[10px] bg-[#2B2C31] px-[20px] py-0">
+            <span className="font-[family-name:var(--font-onest)] text-[14px] font-semibold text-white">Start Mixing</span>
+          </button>
+        </div>
+      </div>
+      <div className="h-[106px] w-[1280px] bg-white" />
+      <section className="flex h-[725px] flex-col items-start self-stretch p-0">
           <div className="relative h-[725px] shrink-0 self-stretch overflow-hidden bg-white">
             <div className="absolute inset-0 h-[725px] w-[1280px] overflow-hidden">
               <div className="absolute left-[692px] top-[666px] h-[11px] w-[102px]">
@@ -854,129 +854,40 @@ const MOBILE_MENU_ITEMS = [
 ];
 
 function MobileHero() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const viewportWidth = useViewportWidth();
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const closeOnOutside = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (menuRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
-      setMenuOpen(false);
-    };
-    const closeOnKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    document.addEventListener("pointerdown", closeOnOutside);
-    document.addEventListener("keydown", closeOnKey);
-    return () => {
-      document.removeEventListener("pointerdown", closeOnOutside);
-      document.removeEventListener("keydown", closeOnKey);
-    };
-  }, [menuOpen]);
-
-  useEffect(() => {
-    queueMicrotask(() => setMenuOpen(false));
-  }, [viewportWidth]);
-
   return (
-    <section className="relative h-[844px] w-[390px] overflow-hidden bg-[#FFF]">
-      <div className="absolute left-[28px] top-[27px] flex h-max w-[334px] flex-row items-center justify-between gap-[220px] p-0">
-        <div className="h-[25.732px] w-[82px] origin-top-left scale-[0.738]">
-          <LogoMark />
-        </div>
-        <button
-          ref={triggerRef}
-          type="button"
-          aria-label="Toggle navigation menu"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((v) => !v)}
-          className="flex h-[32px] w-[32px] shrink-0 cursor-pointer flex-row items-center justify-center overflow-hidden p-0"
-        >
-          <div className="relative h-[18.16px] w-[24.747px]">
-            <img src={"/assets/icons/landing-page/newsletter-arrow.svg"} alt="" className="absolute -left-[1px] -top-[1px] h-[20.16px] w-[26.747px]" />
-          </div>
-        </button>
-      </div>
-
-      <span className="absolute left-[calc(50%_-_236px)] top-[152px] flex h-[124.551px] w-[472.518px] flex-col justify-center text-center font-[family-name:var(--font-onest)] text-[121.158px] font-semibold uppercase leading-[34.894px] tracking-[-0.08em] text-[#2B2C31]">Colors</span>
+    <section className="relative h-[758px] w-[390px] overflow-hidden bg-[#FFF]">
+      <span className="absolute left-[calc(50%_-_236px)] top-[66px] flex h-[124.551px] w-[472.518px] flex-col justify-center text-center font-[family-name:var(--font-onest)] text-[121.158px] font-semibold uppercase leading-[34.894px] tracking-[-0.08em] text-[#2B2C31]">Colors</span>
 
       <div
-        className="absolute left-[195px] top-[460px] h-[73px] w-[174px] bg-no-repeat"
+        className="absolute left-[195px] top-[374px] h-[73px] w-[174px] bg-no-repeat"
         style={{
           backgroundImage: "url('/assets/images/landing-page/hero-side-accent.png')",
           backgroundSize: "129.235% 100%",
           backgroundPosition: "-0.431px 0",
         }}
       />
-      <img src={"/assets/images/landing-page/hero-main-figure.png"} alt="" className="absolute -left-[20px] top-[171px] h-[494px] w-[410px] bg-cover bg-center object-cover" />
+      <img src={"/assets/images/landing-page/hero-main-figure.png"} alt="" className="absolute -left-[20px] top-[85px] h-[494px] w-[410px] bg-cover bg-center object-cover" />
 
-      <div className="absolute left-[210px] top-[639px] flex h-max w-[152px] flex-col items-end justify-start gap-[2px] p-0">
+      <div className="absolute left-[210px] top-[553px] flex h-max w-[152px] flex-col items-end justify-start gap-[2px] p-0">
         <span className="h-[50px] w-[152px] text-right font-[family-name:var(--font-onest)] text-[12px] font-thin uppercase leading-[25px] tracking-[1px] text-[#000] [text-wrap-style:balance]">matching your exact skin tones</span>
         <div className="relative h-0 w-[87.023px]">
           <img src={"/assets/icons/landing-page/hero-underline-short.svg"} alt="" className="absolute -top-[1px] left-0 h-px w-[87.023px]" />
         </div>
       </div>
 
-      <div className="absolute left-[28px] top-[112px] flex h-max w-[213px] flex-col items-start justify-start gap-[5px] p-0">
+      <div className="absolute left-[28px] top-[26px] flex h-max w-[213px] flex-col items-start justify-start gap-[5px] p-0">
         <span className="h-[36px] w-[151px] font-[family-name:var(--font-onest)] text-[10px] font-thin uppercase leading-[17px] tracking-[1px] text-[#000] [text-wrap-style:balance]">Find your colors with Mixe</span>
         <div className="relative h-0 w-[107px]">
           <img src={"/assets/icons/landing-page/hero-underline-long.svg"} alt="" className="absolute -top-[1px] left-0 h-px w-[107px]" />
         </div>
       </div>
 
-      <div className="absolute left-[28px] top-[735px] flex h-max w-[334px] flex-row items-center justify-start gap-[14px] p-0">
+      <div className="absolute left-[28px] top-[649px] flex h-max w-[334px] flex-row items-center justify-start gap-[14px] p-0">
         <button className="flex h-[48px] w-[160px] shrink-0 items-center justify-center whitespace-nowrap rounded-[10px] border border-[#C3C8CB] px-[20px] py-0 font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#17181B]">See how it works</button>
         <button className="flex h-[48px] w-[160px] shrink-0 items-center justify-center rounded-[10px] bg-[#2B2C31] px-[20px] py-0 font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#FFF]">Build my pallete</button>
       </div>
 
-      {menuOpen && (
-        <div
-          ref={menuRef}
-          className="absolute right-[32px] top-[59px] z-20 overflow-hidden rounded-[11px] bg-[#FFFFFF]"
-          style={{
-            width: "163px",
-            height: `${16 + MOBILE_MENU_ITEMS.length * 38 + 16}px`,
-            boxShadow: "-7px 10px 16.8px 0px rgba(0, 0, 0, 0.1)",
-          }}
-        >
-          <div className="absolute left-[16px] top-[16px] flex w-[73px] flex-col items-start p-0">
-            {MOBILE_MENU_ITEMS.map(({ label, width, href }) =>
-              href ? (
-                <Link
-                  key={label}
-                  href={href}
-                  onClick={() => setMenuOpen(false)}
-                  className="flex h-[38px] w-[73px] cursor-pointer flex-row items-center justify-center rounded-none bg-transparent p-[10px] text-left no-underline"
-                >
-                  <span
-                    className="whitespace-nowrap font-[family-name:var(--font-onest)] text-[14px] font-medium leading-[18px] text-[#000000]"
-                    style={{ width: `${width}px` }}
-                  >
-                    {label}
-                  </span>
-                </Link>
-              ) : (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex h-[38px] w-[73px] cursor-pointer flex-row items-center justify-center rounded-none border-0 bg-transparent p-[10px] text-left"
-                >
-                  <span
-                    className="whitespace-nowrap font-[family-name:var(--font-onest)] text-[14px] font-medium leading-[18px] text-[#000000]"
-                    style={{ width: `${width}px` }}
-                  >
-                    {label}
-                  </span>
-                </button>
-              ),
-            )}
-          </div>
-        </div>
-      )}
+
     </section>
   );
 }
@@ -1083,14 +994,97 @@ function MobileColorCards() {
 function MobileLanding() {
   const viewportWidth = useViewportWidth();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const mobileScale = viewportWidth / MOBILE_DESIGN_WIDTH;
   const steps = [
     { img: "/assets/images/landing-page/how-it-works-read-your-tone.jpg", n: "01", t: "Read your tone", d: "Choose from skin shades, or upload a selfie and tap your cheek to let Mixe sample your skin." },
     { img: "/assets/images/landing-page/how-it-works-get-your-palette.png", n: "02", t: "Get your palette", d: "Instantly see colors for your top, bottom, shoes and accessories, tuned to your skin depth and undertone." },
     { img: "/assets/images/landing-page/how-it-works-mix-match-wear.png", n: "03", t: "Mix, match and wear", d: "Swap any piece to see the whole outfit update live, shuffle for ideas, then copy your palette and share" },
   ];
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnOutside = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (menuRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
+      setMenuOpen(false);
+    };
+    const closeOnKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutside);
+    document.addEventListener("keydown", closeOnKey);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutside);
+      document.removeEventListener("keydown", closeOnKey);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    queueMicrotask(() => setMenuOpen(false));
+  }, [viewportWidth]);
+
   return (
     <div className="w-full bg-white lg:hidden">
-      <div className="mx-auto bg-white" style={{ width: `${MOBILE_DESIGN_WIDTH}px`, zoom: viewportWidth / MOBILE_DESIGN_WIDTH }}>
+      <div className="mx-auto bg-white" style={{ width: `${MOBILE_DESIGN_WIDTH}px`, zoom: mobileScale }}>
+      <div className="fixed left-1/2 top-0 z-50 h-[86px] w-[390px] origin-top -translate-x-1/2 bg-white" style={{ zoom: mobileScale }}>
+        <div className="absolute left-[28px] top-[27px] flex h-max w-[334px] flex-row items-center justify-between gap-[220px] p-0">
+          <div className="h-[25.732px] w-[82px] origin-top-left scale-[0.738]">
+            <LogoMark />
+          </div>
+          <button
+            ref={triggerRef}
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+            className="flex h-[32px] w-[32px] shrink-0 cursor-pointer flex-row items-center justify-center overflow-hidden p-0"
+          >
+            <div className="relative h-[18.16px] w-[24.747px]">
+              <img src={"/assets/icons/landing-page/newsletter-arrow.svg"} alt="" className="absolute -left-[1px] -top-[1px] h-[20.16px] w-[26.747px]" />
+            </div>
+          </button>
+        </div>
+
+        {menuOpen && (
+          <div
+            ref={menuRef}
+            className="absolute right-[32px] top-[59px] z-20 overflow-hidden rounded-[11px] bg-[#FFFFFF]"
+            style={{
+              width: "163px",
+              height: `${16 + MOBILE_MENU_ITEMS.length * 38 + 16}px`,
+              boxShadow: "-7px 10px 16.8px 0px rgba(0, 0, 0, 0.1)",
+            }}
+          >
+            <div className="absolute left-[16px] top-[16px] flex w-[73px] flex-col items-start p-0">
+              {MOBILE_MENU_ITEMS.map(({ label, width, href }) =>
+                href ? (
+                  <Link
+                    key={label}
+                    href={href}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex h-[38px] w-[73px] cursor-pointer flex-row items-center justify-center rounded-none bg-transparent p-[10px] text-left no-underline"
+                  >
+                    <span className="whitespace-nowrap font-[family-name:var(--font-onest)] text-[14px] font-medium leading-[18px] text-[#000000]" style={{ width: `${width}px` }}>{label}</span>
+                  </Link>
+                ) : (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex h-[38px] w-[73px] cursor-pointer flex-row items-center justify-center rounded-none border-0 bg-transparent p-[10px] text-left"
+                  >
+                    <span className="whitespace-nowrap font-[family-name:var(--font-onest)] text-[14px] font-medium leading-[18px] text-[#000000]" style={{ width: `${width}px` }}>{label}</span>
+                  </button>
+                ),
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="h-[86px] w-[390px] bg-white" />
       <MobileHero />
 
       <MobileColorCards />
