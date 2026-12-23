@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type 
 import Link from "next/link";
 import { postJson } from "@/lib/api";
 import { AuthFormSkeleton, LogoLoader, MixeLogo } from "@/components/auth-loading";
-import { AuthFeedback, AuthPending } from "@/components/auth-feedback";
-import { failureNotice, networkFailureNotice, type AuthNotice } from "@/lib/auth-feedback";
+import { AuthFeedback } from "@/components/auth-feedback";
+import { failureNotice, invalidEmailNotice, isValidEmail, networkFailureNotice, type AuthNotice } from "@/lib/auth-feedback";
 
 const CODE_LENGTH = 6;
 
@@ -75,7 +75,7 @@ export default function VerifyEmailPage() {
   }, [emailFromLink, linkMode]);
 
   const codeValue = code.join("");
-  const canSubmit = email.trim().length > 0 && /^\d{6}$/.test(codeValue) && !busy && !linkMode;
+  const canSubmit = isValidEmail(email) && /^\d{6}$/.test(codeValue) && !busy && !linkMode;
   const emailDisplay = email.trim() || "your email";
   const ok = notice?.tone === "success";
 
@@ -124,8 +124,12 @@ export default function VerifyEmailPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!email.trim() || !/^\d{6}$/.test(codeValue)) {
-      setNotice({ tone: "error", title: "Enter your email and code", detail: "Provide your email and the six-digit code to continue." });
+    if (!isValidEmail(email)) {
+      setNotice(invalidEmailNotice());
+      return;
+    }
+    if (!/^\d{6}$/.test(codeValue)) {
+      setNotice({ tone: "error", title: "Enter the six-digit code", detail: "Check your inbox for the verification code." });
       return;
     }
 
@@ -146,7 +150,11 @@ export default function VerifyEmailPage() {
   }
 
   async function handleResend() {
-    if (!email.trim() || busy || resendSeconds > 0) {
+    if (!isValidEmail(email)) {
+      setNotice(invalidEmailNotice());
+      return;
+    }
+    if (busy || resendSeconds > 0) {
       return;
     }
 
@@ -303,10 +311,8 @@ export default function VerifyEmailPage() {
               </div>
 
               <div id="verify-status" className="mt-[14px] sm:mt-[18px]">
-                {linkMode && notice ? (
+                {(linkMode || busy) && notice ? (
                   <LogoLoader label={notice.title} />
-                ) : busy && notice ? (
-                  <AuthPending label={notice.title} />
                 ) : notice ? (
                   <AuthFeedback notice={notice} />
                 ) : null}

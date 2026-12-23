@@ -5,7 +5,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { API_BASE_URL, getJson, postJson } from "@/lib/api";
 import { AuthFormSkeleton, LogoLoader, MixeLogo } from "@/components/auth-loading";
 import { AuthFeedback } from "@/components/auth-feedback";
-import { failureNotice, networkFailureNotice, type AuthNotice } from "@/lib/auth-feedback";
+import { failureNotice, invalidEmailNotice, isValidEmail, networkFailureNotice, type AuthNotice } from "@/lib/auth-feedback";
 
 type AuthUser = { id: string; email: string; displayName: string; role: string };
 
@@ -32,6 +32,7 @@ export default function AuthPage() {
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [exchangingCode, setExchangingCode] = useState(false);
   const [notice, setNotice] = useState<AuthNotice | null>(null);
@@ -91,9 +92,13 @@ export default function AuthPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!isValidEmail(email)) {
+      setNotice(invalidEmailNotice());
+      return;
+    }
     await run(mode === "login" ? "Logging in…" : "Creating account…", async () => {
       const path = mode === "login" ? "/api/v1/auth/login" : "/api/v1/auth/register";
-      const body = mode === "login" ? { email, password, rememberMe: false } : { displayName, email, password };
+      const body = mode === "login" ? { email: email.trim(), password, rememberMe: false } : { displayName: displayName.trim(), email: email.trim(), password };
       const result = await postJson<AuthSession>(path, body);
       if (result.ok && mode === "login") {
         const next = result.data as AuthSession;
@@ -120,8 +125,8 @@ export default function AuthPage() {
   }
 
   async function handleForgotPassword() {
-    if (!email.trim()) {
-      setNotice({ tone: "error", title: "Enter your email address", detail: "We need it to send a reset link." });
+    if (!isValidEmail(email)) {
+      setNotice(invalidEmailNotice());
       return;
     }
     await run("Sending reset link…", async () => {
@@ -214,7 +219,10 @@ export default function AuthPage() {
                   <div className="mt-[15px] flex w-full flex-col gap-[4px] sm:mt-[21px] sm:gap-[6px] sm:ml-[48px] sm:w-[537px]">
                     <label htmlFor="password" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Password</label>
                     <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 focus-within:border-[#17181B] focus-within:shadow-[0_0_0_3px_rgba(43,44,49,0.06)] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
-                      <input id="password" type="password" className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete={isRegister ? "new-password" : "current-password"} />
+                      <input id="password" type={showPassword ? "text" : "password"} className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete={isRegister ? "new-password" : "current-password"} />
+                      <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className="ux-press ml-auto flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 sm:h-[32px] sm:w-[32px]">
+                        <img src={showPassword ? "/assets/icons/auth/visible-off.svg" : "/assets/icons/auth/visible.svg"} alt="" className="h-[16px] w-[16px] sm:h-[19px] sm:w-[19px]" />
+                      </button>
                     </div>
                   </div>
                   <div className="mt-[26px] sm:ml-[48px] sm:mt-[39px] sm:w-[539px]">
@@ -245,7 +253,10 @@ export default function AuthPage() {
                     <div className="flex w-full flex-col gap-[4px] sm:gap-[6px]">
                       <label htmlFor="password" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Password</label>
                       <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 focus-within:border-[#17181B] focus-within:shadow-[0_0_0_3px_rgba(43,44,49,0.06)] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
-                        <input id="password" type="password" className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+                        <input id="password" type={showPassword ? "text" : "password"} className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+                        <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className="ux-press ml-auto flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 sm:h-[32px] sm:w-[32px]">
+                          <img src={showPassword ? "/assets/icons/auth/visible-off.svg" : "/assets/icons/auth/visible.svg"} alt="" className="h-[16px] w-[16px] sm:h-[19px] sm:w-[19px]" />
+                        </button>
                       </div>
                       <div className="flex w-full justify-end">
                         <button type="button" onClick={handleForgotPassword} className="cursor-pointer bg-transparent font-[family-name:var(--font-onest)] text-[11px] font-normal leading-[22px] text-[#76787C] underline transition-colors hover:text-[#17181B] sm:text-[12px] sm:leading-[30px]">Forgot password?</button>

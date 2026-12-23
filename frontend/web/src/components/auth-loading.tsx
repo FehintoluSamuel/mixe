@@ -16,7 +16,7 @@ export function MixeLogo({ className = "" }: { className?: string }) {
 export function LogoLoader({ label }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-[10px] py-[6px]" role="status" aria-live="polite">
-      <div className="origin-top-left scale-[0.75] motion-safe:animate-pulse sm:scale-100">
+      <div className="origin-top-left scale-[0.75] animate-pulse sm:scale-100">
         <MixeLogo />
       </div>
       {label ? (

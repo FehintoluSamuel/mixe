@@ -3,9 +3,9 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { postJson } from "@/lib/api";
-import { MixeLogo } from "@/components/auth-loading";
-import { AuthFeedback, AuthPending } from "@/components/auth-feedback";
-import { failureNotice, networkFailureNotice, type AuthNotice } from "@/lib/auth-feedback";
+import { LogoLoader, MixeLogo } from "@/components/auth-loading";
+import { AuthFeedback } from "@/components/auth-feedback";
+import { failureNotice, invalidEmailNotice, isValidEmail, networkFailureNotice, type AuthNotice } from "@/lib/auth-feedback";
 
 export default function ResetPasswordPage() {
   const [email, setEmail] = useState("");
@@ -14,8 +14,8 @@ export default function ResetPasswordPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!email.trim()) {
-      setNotice({ tone: "error", title: "Enter your email address", detail: "We need it to send a reset link." });
+    if (!isValidEmail(email)) {
+      setNotice(invalidEmailNotice());
       return;
     }
 
@@ -118,7 +118,7 @@ export default function ResetPasswordPage() {
 
                   <div id="reset-status" className="mt-[14px] sm:mt-[18px]">
                     {busy && notice ? (
-                      <AuthPending label={notice.title} />
+                      <LogoLoader label={notice.title} />
                     ) : notice ? (
                       <AuthFeedback notice={notice} />
                     ) : null}
@@ -126,7 +126,7 @@ export default function ResetPasswordPage() {
 
                   <button
                     type="submit"
-                    disabled={!email.trim() || busy}
+                    disabled={busy}
                     className="ux-press group mt-[16px] flex h-[58px] w-full items-center justify-between rounded-[8px] bg-black px-[14px] font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] tracking-[0] text-white transition-colors hover:bg-[#17181B] hover:shadow-[0_6px_18px_rgba(0,0,0,0.12)] disabled:cursor-not-allowed disabled:bg-black disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 motion-safe:hover:-translate-y-px sm:mt-[22px] sm:h-[80px] sm:rounded-[10px] sm:px-[20px] sm:text-[16px] sm:leading-[30px]"
                   >
                     <span key={busy ? "busy" : "idle"} className="ux-fade">{busy ? "Please wait..." : "Send reset link"}</span>

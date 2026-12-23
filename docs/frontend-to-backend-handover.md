@@ -16,23 +16,47 @@ Scope: currently **frontend only** (`frontend/web`). This file records what the 
 - Response handling: reads body as text, tries `JSON.parse`, else returns raw text or `null`. Client wraps every response as `{ ok: response.ok, status, data }`.
 - **Expected error format:** client does not depend on a specific error envelope; it surfaces `status` and the parsed `data` directly to the UI. Please return consistent JSON error bodies with a human-readable message field.
 
-## Auth endpoints currently called by the frontend
-| Method | Path | Body / notes |
-|---|---|---|
-| POST | `/api/v1/auth/login` | `{ email, password, rememberMe }` → `AuthSession` |
-| POST | `/api/v1/auth/register` | `{ displayName, email, password }` → `AuthSession` |
-| GET | `/api/v1/auth/me` | `Authorization: Bearer <accessToken>` |
-| POST | `/api/v1/auth/refresh` | no body, CSRF header → `AuthSession` (refresh cookie) |
-| POST | `/api/v1/auth/logout` | no body, CSRF header |
-| POST | `/api/v1/auth/resend-verification` | `{ email }` |
-| POST | `/api/v1/auth/forgot-password` | `{ email }` |
-| POST | `/api/v1/auth/reset-password` | `{ email, token, newPassword }` |
-| POST | `/api/v1/auth/verify-email` | `{ email, token }` |
-| POST | `/api/v1/auth/verify-email-otp` | `{ email, code }` |
-| POST | `/api/v1/auth/google/exchange` | `{ code }` → `AuthSession` |
-| GET (top-level link) | `/api/v1/auth/google/login` | full URL `${API_BASE_URL}/api/v1/auth/google/login` |
+## Authentication (frontend contract)
 
-`AuthSession` shape expected by `frontend/web/src/app/auth/page.tsx`:
+### Frontend routes
+| Route | Purpose |
+|---|---|
+| `/auth` | Sign in / create account (mode via `?mode=login` or `?mode=register`; default register). Also exchanges Google callback `#code=...` when landed on directly. |
+| `/auth/callback` | Compatibility route; preserves `search` + `hash` and redirects to `/auth` for Google exchange. |
+| `/verify-email` | OTP verification (and legacy link-token handoff via `#email=...&token=...`). |
+| `/reset-password` | Forgot-password step: collects email and requests a reset link. |
+| `/change-password` | New-password step: landed on from emailed reset link (`#email=...&token=...`). |
+
+### Shared frontend behavior
+- All API calls: browser -> `${NEXT_PUBLIC_API_BASE_URL}${path}`, `credentials: "include"`, no Next.js proxy.
+- JSON POSTs send `Content-Type: application/json`; CSRF-protected calls also send `X-Requested-With: XMLHttpRequest`.
+- Frontend wraps responses as `{ ok, status, data }` where `data` is parsed JSON, raw text, or `null`.
+- On network/CORS failure the client throws; UI shows a friendly "couldn't reach server / offline" message (no raw localhost/CORS text).
+- Loading UX: pulsating Mixe logo (`LogoLoader`, always animated on all devices) for prominent/auth-flow waits; inline form actions also surface the same loader during submit.
+- Frontend validates before calling the API:
+  - Email: required, trimmed, max 254 chars, no `..`, exactly one `@`, local part <= 64 chars and valid chars, domain labels alphanumeric/hyphen with at least one dot/TLD (format check only; existence is backend's job).
+  - Register/login password: required (non-empty on submit).
+  - Reset/change new password: required in both fields, min 8 chars, confirm must match.
+  - Verify OTP: 6 digits.
+
+### Endpoint contracts (what frontend sends / expects)
+
+| Method | Path | Frontend sends | Frontend expects / behavior |
+|---|---|---|---|
+| POST | `/api/v1/auth/register` | `{ displayName: string, email: string, password: string }` (emails trimmed; displayName trimmed) | `200/202` success: UI shows "Account created. Check your email..." and switches to login. Non-2xx: JSON/text error surfaced by status mapping. **No session is assumed on register.** |
+| POST | `/api/v1/auth/login` | `{ email: string, password: string, rememberMe: false }` | `200` + `AuthSession` JSON. Frontend stores session in memory, calls `/me` if `user` missing, shows signed-in state. |
+| GET | `/api/v1/auth/me` | `Authorization: Bearer <accessToken>` | `200` + user object. Frontend normalizes `id/Id`, `email/Email`, `displayName/name/Name`, `role/Role`. |
+| POST | `/api/v1/auth/refresh` | no body, `X-Requested-With: XMLHttpRequest`, cookie credentials | `200` + `AuthSession` (not currently wired into UI flow, but client/helper exists). |
+| POST | `/api/v1/auth/logout` | no body, `X-Requested-With: XMLHttpRequest`, cookie credentials | success/failure by status (helper exists). |
+| POST | `/api/v1/auth/forgot-password` | `{ email: string }` | `202/200` success: UI shows "Check your email" / reset-link-sent state (enumeration-safe). |
+| POST | `/api/v1/auth/reset-password` | `{ email: string, token: string, newPassword: string }` | `200` success: UI shows "Password Changed!" then link to `/auth`. `400/404` etc: show actionable error (invalid/expired token). |
+| POST | `/api/v1/auth/verify-email` | `{ email: string, token: string }` | `200` success: verified state. Used by `/verify-email` when opened via link hash. |
+| POST | `/api/v1/auth/verify-email-otp` | `{ email: string, code: string }` (6 digits) | `200` success: verified state with "Log in" CTA. |
+| POST | `/api/v1/auth/resend-verification` | `{ email: string }` | `200/202` success: "New code sent", starts 60s client cooldown. |
+| POST | `/api/v1/auth/google/exchange` | `{ code: string }` | `200` + `AuthSession`. |
+| GET (browser navigation) | `/api/v1/auth/google/login` | top-level link to `${API_BASE_URL}/api/v1/auth/google/login` | Backend starts OAuth and redirects to frontend callback with `#code=...` or `#error=...`. |
+
+`AuthSession` shape expected by frontend:
 ```ts
 type AuthUser = { id: string; email: string; displayName: string; role: string };
 type AuthSession = {
@@ -42,7 +66,11 @@ type AuthSession = {
   user?: AuthUser;
 };
 ```
-`/me` is normalized loosely (accepts `id`/`Id`, `email`/`Email`, `displayName`/`name`/`Name`, `role`/`Role`).
+
+### Error contract (expected)
+- Frontend reads `detail`, `message`, `error`, `title`, or first `errors[]` value when present; otherwise falls back to status-based copy.
+- Please return consistent JSON error bodies with a human-readable message field.
+- Status handling currently mapped in UI: `400` invalid input, `401` bad credentials/session required, `403` not verified/not allowed, `404` not found/invalid link, `409` conflict (e.g. account exists), `422` validation, `429` rate limited, `5xx` server error.
 
 ## CORS, cookies & OAuth requirements (backend-side)
 - `WEB_CORS_ORIGINS=https://mixe-ng.com` (policy uses `.AllowCredentials()`, `AllowAnyHeader()`, `AllowAnyMethod()`).
@@ -53,14 +81,73 @@ type AuthSession = {
 - Refresh/logout require CSRF header `X-Requested-With: XMLHttpRequest` (preflighted cross-origin); `AllowAnyHeader()`/`AllowAnyMethod()` must permit it.
 - Email links built from `WEB_BASE_URL`: `/change-password#email=...&token=...` and `/verify-email#email=...&token=...` (these frontend routes exist). See "Password reset flow" below for the required change from `/reset-password#...`.
 
-## Password reset flow (frontend design — backend coordination required)
-The intended end-to-end flow is two separate frontend pages:
-1. **Forgot password → `/reset-password`** (email only): user enters their email and submits `POST /api/v1/auth/forgot-password` with `{ email }`. Backend always returns 202 to avoid account enumeration; frontend shows a "Check your email" success state.
-2. **Reset link in email → `/change-password`** (new + confirm password): the emailed link lands on `/change-password#email=...&token=...`. The frontend reads `email` and `token` from the URL hash, clears the hash via `history.replaceState`, and submits `POST /api/v1/auth/reset-password` with `{ email, token, newPassword }`. On success it shows a "Password Changed!" state and links to `/auth`; on failure it surfaces the backend error (e.g. invalid/expired token).
+## User flow (end-to-end)
 
-**Backend action needed:** `AuthController.ForgotPassword` currently builds the reset URL as `{WEB_BASE_URL}/reset-password#email=...&token=...` (`backend/api/Controllers/AuthController.cs:287-289`). Change the path to `/change-password#email=...&token=...` so the emailed link lands on the change-password page. Keep the `#email=...&token=...` hash format and keep the `POST /api/v1/auth/reset-password` contract `{ email, token, newPassword }` unchanged. No new `/api/v1/auth/change-password` endpoint is needed or called by the frontend.
+```text
+[Landing /auth entry]
+   |
+   +--> [Create account] (/auth?mode=register)
+   |      user enters: Full Name, Email, Password
+   |      frontend validates email format + required fields
+   |      POST /api/v1/auth/register {displayName,email,password}
+   |        -> 2xx: "Account created, check your email" + switch to Log in
+   |        -> 4xx/5xx/network: mapped inline error
+   |
+   +--> [Log in] (/auth?mode=login)
+   |      user enters: Email, Password
+   |      frontend validates email format
+   |      POST /api/v1/auth/login {email,password,rememberMe:false}
+   |        -> 200 AuthSession: store session (memory), GET /me if needed -> signed in
+   |        -> 401: "Incorrect email or password"
+   |        -> 403: "Email not verified yet"
+   |        -> other/network: mapped inline error
+   |
+   +--> [Continue with Google]
+   |      browser -> GET {API_BASE_URL}/api/v1/auth/google/login
+   |      backend Google OAuth -> redirect to /auth/callback#code=... (or #error=...)
+   |      /auth/callback preserves hash -> /auth
+   |      /auth reads #code -> POST /api/v1/auth/google/exchange {code}
+   |        -> 200 AuthSession: signed in
+   |        -> error: mapped inline error
+   |
+   +--> [Forgot password?] (from login) / direct /reset-password
+   |      user enters email
+   |      frontend validates email format
+   |      POST /api/v1/auth/forgot-password {email}
+   |        -> 202/200: "Check your email" success state (no enumeration)
+   |      email contains reset link:
+   |        {WEB_BASE_URL}/change-password#email=...&token=...
+   |
+   +--> [Change password] (/change-password from email link)
+   |      frontend reads #email/#token, clears hash from URL
+   |      missing/invalid hash -> "Reset link is invalid" + "Request a new link"
+   |      user enters New password + Confirm new password (eye toggle)
+   |      frontend validates: required, min 8, match
+   |      POST /api/v1/auth/reset-password {email,token,newPassword}
+   |        -> 200: "Password Changed!" + Continue/Back to sign in -> /auth
+   |        -> 400/404: invalid/expired token error
+   |
+   +--> [Verify email] (/verify-email)
+          link mode: #email/#token present
+            POST /api/v1/auth/verify-email {email,token} -> verified / error
+          OTP mode (default/manual):
+            user enters email + 6-digit code
+            frontend validates email format + 6 digits
+            POST /api/v1/auth/verify-email-otp {email,code}
+              -> 200: verified + "Log in" CTA
+            "Resend" -> POST /api/v1/auth/resend-verification {email} (60s cooldown)
+```
 
-Client-side validation on `/change-password`: both fields required, `newPassword` at least 8 characters, `newPassword === confirmNewPassword`. Missing `email`/`token` in the hash renders an "Reset link is invalid" state with a "Request a new link" action back to `/reset-password`.
+## Password reset flow (backend coordination required)
+- Frontend split is intentional: `/reset-password` = request link (email only); `/change-password` = set new password (from email link).
+- **Backend action needed:** change reset link path in `AuthController.ForgotPassword` from `/reset-password#email=...&token=...` to `/change-password#email=...&token=...` (`backend/api/Controllers/AuthController.cs:287-289`). Keep hash params and `POST /api/v1/auth/reset-password` body `{ email, token, newPassword }` unchanged.
+- No new `/api/v1/auth/change-password` endpoint is needed.
+
+## Register name contract (backend coordination required)
+- Current frontend UI: single **Full Name** field, sends `displayName` (matches current `RegisterRequest`).
+- Product requirement: collect **First Name** and **Last Name**.
+- **Backend action needed (confirm before frontend switches):** preferred contract is `POST /api/v1/auth/register { firstName, lastName, email, password }` (or equivalent). Also confirm whether `displayName` should remain accepted/derived for backward compatibility and what the max lengths/required rules are.
+- Once backend confirms field names, frontend will split the form into First/Last Name and send the agreed payload (can temporarily include `displayName = firstName + " " + lastName` for compatibility if needed).
 
 ## Known gaps / coordination needed
 - **Google sign-in `Error 400: redirect_uri_mismatch` (backend/config):** frontend starts Google auth by linking the browser to `${API_BASE_URL}/api/v1/auth/google/login` and exchanges the returned hash `code` via `POST /api/v1/auth/google/exchange` (`frontend/web/src/app/auth/page.tsx`). The 400 comes from Google when the OAuth client/redirect URI config does not match. Backend/ops must ensure the Google OAuth client has the exact authorized redirect URI `https://<api-host>/api/v1/auth/google/callback` (and the API env points to that client), and that `GOOGLE_FRONTEND_CALLBACK_URL=https://mixe-ng.com/auth/callback` matches the deployed frontend callback route. No frontend code change required for this error.

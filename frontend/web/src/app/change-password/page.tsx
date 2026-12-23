@@ -3,8 +3,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { postJson } from "@/lib/api";
-import { MixeLogo } from "@/components/auth-loading";
-import { AuthFeedback, AuthPending } from "@/components/auth-feedback";
+import { LogoLoader, MixeLogo } from "@/components/auth-loading";
+import { AuthFeedback } from "@/components/auth-feedback";
 import { failureNotice, networkFailureNotice, type AuthNotice } from "@/lib/auth-feedback";
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -225,7 +225,7 @@ export default function ChangePasswordPage() {
 
                   <div id="change-password-status" className="mt-[14px] sm:mt-[18px]">
                     {busy && notice ? (
-                      <AuthPending label={notice.title} />
+                      <LogoLoader label={notice.title} />
                     ) : notice ? (
                       <AuthFeedback notice={notice} />
                     ) : null}

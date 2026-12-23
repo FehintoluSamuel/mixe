@@ -42,6 +42,26 @@ export function extractServerMessage(data: unknown): string | null {
   return null;
 }
 
+export function isValidEmail(value: string): boolean {
+  const email = value.trim();
+  if (!email || email.length > 254 || email.includes("..")) return false;
+  const at = email.indexOf("@");
+  if (at <= 0 || at !== email.lastIndexOf("@")) return false;
+  const local = email.slice(0, at);
+  const domain = email.slice(at + 1);
+  if (local.length > 64 || local.startsWith(".") || local.endsWith(".")) return false;
+  if (!/^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+$/.test(local)) return false;
+  return /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/.test(domain);
+}
+
+export function invalidEmailNotice(): AuthNotice {
+  return {
+    tone: "error",
+    title: "Enter a valid email address",
+    detail: "Check for typos — it should look like amarajohn@gmail.com.",
+  };
+}
+
 export function networkFailureNotice(error: unknown): AuthNotice {
   const offline = typeof navigator !== "undefined" && navigator.onLine === false;
   return {
