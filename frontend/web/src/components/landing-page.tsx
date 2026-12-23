@@ -1383,16 +1383,16 @@ function MobileLanding() {
         </div>
       </section>
 
-      <section className="relative mx-auto h-[1605px] w-[390px] max-w-full overflow-hidden bg-white">
-        <div className="absolute left-[29px] top-[33px] flex w-[332px] flex-col items-start gap-[11px] p-0">
-          <div className="flex w-[332px] flex-col items-start p-0">
+      <section className="relative mx-auto h-[1560px] w-[390px] max-w-full overflow-hidden bg-white">
+        <div className="absolute left-[29px] top-[33px] flex w-[332px] flex-col items-start gap-[11px]">
+          <div className="flex w-[332px] flex-col items-start">
             <h2 className="w-[332px] font-[family-name:var(--font-onest)] text-[24px] font-normal leading-[48px] tracking-[-1px] text-[#1A1A1A]">
               Getting started with <span className="font-[family-name:var(--font-playfair-display)] text-[24px] font-medium italic leading-[48px] tracking-[-1px]">Mixe</span>
             </h2>
           </div>
           <div className="flex h-[19.38px] w-[179.11px] items-center">
-            <span className="w-[160.12px] whitespace-nowrap text-center font-[family-name:var(--font-onest)] text-[12.5px] font-medium leading-[19.38px] text-[#22201C] underline decoration-solid [text-underline-position:from-font]">Discover your style</span>
-            <div className="ml-[4.99px] flex h-[14px] w-[14px] items-center justify-center">
+            <span className="w-[160.12px] whitespace-nowrap font-[family-name:var(--font-onest)] text-[12.5px] font-medium leading-[19.38px] text-[#22201C] underline decoration-solid [text-underline-position:from-font]">Discover your style</span>
+            <div className="ml-[4.99px] flex h-[14px] w-[14px] shrink-0 items-center justify-center">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                 <path d="M4.08 9.91L9.91 4.08" stroke="#22201C" strokeWidth="0.875" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M4.67 4.08H9.92V9.33" stroke="#22201C" strokeWidth="0.875" strokeLinecap="round" strokeLinejoin="round" />
@@ -1400,15 +1400,15 @@ function MobileLanding() {
             </div>
           </div>
           <div className="flex h-[127px] w-[332px] flex-col items-start gap-[2.9px] rounded-[16px] border border-[#E5DED2] bg-[rgba(253,252,249,0.7)] pb-[18.74px] pl-[16px] pr-[16px] pt-[15px]">
-            <div className="flex w-[298px] flex-col items-start p-0">
+            <div className="flex w-[298px] flex-col items-start">
               <p className="w-[298px] font-[family-name:var(--font-onest)] text-[11px] font-medium leading-[17px] text-[#22201C]">Not sure where to start?</p>
             </div>
             <div className="flex w-[215px] flex-col items-start pb-[0.815px]">
               <p className="w-[238px] font-[family-name:var(--font-onest)] text-[11px] font-normal leading-[17.88px] text-[#716A60]">Begin with three pieces you already own. mixe will take it from there.</p>
             </div>
-            <div className="mt-[2.9px] flex h-[26.15px] w-[115.69px] items-start pt-[8.1px]">
-              <span className="w-[100.15px] whitespace-nowrap text-center font-[family-name:var(--font-onest)] text-[11px] font-medium leading-[17px] text-[#22201C] underline decoration-solid [text-underline-position:from-font]">Discover your style</span>
-              <div className="ml-[3.54px] mt-[3.52px] flex h-[12px] w-[12px] items-center justify-center">
+            <div className="flex h-[26.15px] w-[115.69px] items-start pt-[8.1px]">
+              <span className="w-[100.15px] whitespace-nowrap font-[family-name:var(--font-onest)] text-[11px] font-medium leading-[17px] text-[#22201C] underline decoration-solid [text-underline-position:from-font]">Discover your style</span>
+              <div className="ml-[3.54px] mt-[3.52px] flex h-[12px] w-[12px] shrink-0 items-center justify-center">
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
                   <path d="M3.5 8.5L8.5 3.5" stroke="#22201C" strokeWidth="0.75" strokeLinecap="round" strokeLinejoin="round" />
                   <path d="M4 3.5H8.5V8" stroke="#22201C" strokeWidth="0.75" strokeLinecap="round" strokeLinejoin="round" />
@@ -1418,17 +1418,17 @@ function MobileLanding() {
           </div>
         </div>
 
-        <div className="absolute left-[19px] top-[289px] flex w-[352px] flex-col items-start gap-[52px] p-0">
-          <div className="flex w-[352px] flex-col items-start border-t border-[#E5E3E0] p-0">
+        <div className="absolute left-[19px] top-[289px] flex w-[352px] flex-col items-start gap-[52px]">
+          <div className="flex w-[352px] flex-col items-start border-t border-[#E5E3E0]">
             {FAQ_ITEMS.map((item, i) => {
               const isOpen = openFaq === i;
               return (
-                <div key={i} className={`flex w-[352px] flex-col items-start border-b p-0 ${isOpen ? "border-[#E5E3E0] bg-white" : "border-[#E5DED2]"}`}>
-                  <button type="button" aria-expanded={isOpen} onClick={() => setOpenFaq(isOpen ? null : i)} className="flex w-[352px] cursor-pointer items-center justify-between gap-[12px] px-[16px] py-[18px] text-left">
-                    <div className="flex min-w-0 flex-1 items-start">
-                      <span className={`font-[family-name:var(--font-dm-sans)] font-medium leading-[18.56px] text-[#17181B] ${i === 1 ? "text-[13.5px]" : "text-[12px]"}`}>{item.q}</span>
+                <div key={i} className="flex w-[352px] flex-col items-start border-b border-[#E5E3E0] bg-white">
+                  <button type="button" aria-expanded={isOpen} onClick={() => setOpenFaq(isOpen ? null : i)} className="flex w-[352px] cursor-pointer items-center justify-between px-[16px] py-[18px] text-left">
+                    <div className={`flex ${i === 0 ? "w-[88.33px]" : i === 1 ? "w-[213.78px]" : "w-[301.75px]"} items-start`}>
+                      <span className={`font-[family-name:var(--font-dm-sans)] ${i === 1 ? "text-[13.5px]" : "text-[12px]"} font-medium leading-[18.56px] text-[#17181B]`}>{item.q}</span>
                     </div>
-                    <div className={`flex aspect-square h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full border ${isOpen ? "border-[#17181B] bg-[#17181B]" : "border-[#E5E3E0] bg-[#F8F7F5]"}`}>
+                    <div className={`flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full border ${isOpen ? "border-[#17181B] bg-[#17181B]" : "border-[#E5E3E0] bg-[#F8F7F5]"}`}>
                       {isOpen ? (
                         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6H9.5" stroke="#F8F7F5" strokeWidth="0.75" strokeLinecap="round" /></svg>
                       ) : (
@@ -1437,8 +1437,8 @@ function MobileLanding() {
                     </div>
                   </button>
                   {isOpen && (
-                    <div className="w-[352px] px-[16px] pb-[20px]">
-                      <p className="w-[320px] font-[family-name:var(--font-dm-sans)] text-[10px] font-normal leading-[21.13px] text-[#76787C]">{item.a.join("")}</p>
+                    <div className={`flex w-[352px] flex-col items-start px-[16px] pb-[20px] ${i === 1 ? "max-w-[345px]" : ""}`}>
+                      <p className={`${i === 1 ? "w-[329px]" : "w-[320px]"} font-[family-name:var(--font-dm-sans)] text-[10px] font-normal leading-[21.13px] text-[#76787C]`}>{item.a.join(" ")}</p>
                     </div>
                   )}
                 </div>
@@ -1446,7 +1446,7 @@ function MobileLanding() {
             })}
           </div>
 
-          <div className="flex w-[352px] items-center gap-[12px] px-[16px]">
+          <div className="flex w-[352px] flex-col items-start gap-[12px] px-[16px]">
             <div className="flex w-[171px] flex-col items-start">
               <span className="font-[family-name:var(--font-dm-sans)] text-[11px] font-normal leading-[17px] text-[#76787C]">Still wondering about something?</span>
             </div>
@@ -1460,7 +1460,7 @@ function MobileLanding() {
           </div>
         </div>
 
-        <div className="absolute left-[25px] top-[1026px] h-[510px] w-[340px] overflow-hidden rounded-[32px] border border-[rgba(218,218,222,0.6)] bg-[#F7F7F7]">
+        <div className="absolute left-[25px] top-[980px] h-[510px] w-[340px] overflow-hidden rounded-[32px] border border-[rgba(218,218,222,0.6)] bg-[#F7F7F7]">
           <img src={"/assets/images/landing-page/mobile-cta-preview.png"} alt="" className="absolute left-[13px] top-[255px] h-[255px] w-[312px] max-w-none" />
           <div className="absolute left-[34px] top-[45px] flex w-[270px] flex-col items-start gap-[6px]">
             <h2 className="w-[270px] text-center font-[family-name:var(--font-onest)] text-[20px] font-normal leading-[41px] tracking-[-1px] text-[#1A1A1A]">
