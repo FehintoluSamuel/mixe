@@ -80,6 +80,19 @@ public sealed class AuthController : ControllerBase
             return RateLimited();
         }
 
+        var displayName = request.ResolvedDisplayName();
+        if (string.IsNullOrWhiteSpace(displayName))
+        {
+            return ValidationProblem(new ValidationProblemDetails(new Dictionary<string, string[]>
+            {
+                ["DisplayName"] = new[] { "First name and last name, or displayName, is required." }
+            })
+            {
+                Title = "Invalid registration details.",
+                Detail = "First name and last name, or displayName, is required."
+            });
+        }
+
         var cancellationToken = HttpContext.RequestAborted;
 
         var user = new UserEntity
@@ -87,7 +100,7 @@ public sealed class AuthController : ControllerBase
             Id = Guid.NewGuid(),
             UserName = request.Email,
             Email = request.Email,
-            DisplayName = request.DisplayName,
+            DisplayName = displayName,
             Role = UserRole.Customer
         };
 
@@ -284,7 +297,7 @@ public sealed class AuthController : ControllerBase
                 ExpiresAtUtc = now.AddMinutes(_sessionOptions.Value.PasswordResetTtlMinutes)
             });
 
-            var resetUrl = $"{_sessionOptions.Value.WebBaseUrl}/reset-password"
+            var resetUrl = $"{_sessionOptions.Value.WebBaseUrl}/change-password"
                 + $"#email={Uri.EscapeDataString(request.Email)}"
                 + $"&token={Uri.EscapeDataString(rawToken)}";
 
@@ -815,7 +828,7 @@ public sealed class AuthController : ControllerBase
         await transaction.CommitAsync(cancellationToken);
 
         return redirect
-            ? Redirect($"{_sessionOptions.Value.WebBaseUrl}/email-verified")
+            ? Redirect($"{_sessionOptions.Value.WebBaseUrl}/verify-email?status=verified&email={Uri.EscapeDataString(email)}")
             : Ok(new { message = "Email verified." });
     }
 
@@ -838,7 +851,7 @@ public sealed class AuthController : ControllerBase
 
     private IActionResult InvalidVerification(bool redirect) =>
         redirect
-            ? Redirect($"{_sessionOptions.Value.WebBaseUrl}/email-verified#error=invalid-token")
+            ? Redirect($"{_sessionOptions.Value.WebBaseUrl}/verify-email?status=invalid")
             : BadRequest(new { message = "Invalid or expired verification token." });
 
     private IActionResult InvalidOtp() =>

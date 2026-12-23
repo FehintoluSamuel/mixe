@@ -4,14 +4,27 @@ namespace Mixe.Api.DTOs;
 
 /// <summary>
 /// Registration payload for a new local Mixe account.
+/// Accepts either firstName+lastName (preferred) or legacy displayName.
 /// </summary>
-/// <param name="Email">Unique login email.</param>
-/// <param name="Password">Password that satisfies Identity policy.</param>
-/// <param name="DisplayName">Name shown in the UI.</param>
 public sealed record RegisterRequest(
     [param: EmailAddress, Required] string Email,
     [param: Required, MinLength(8)] string Password,
-    [param: Required, MaxLength(200)] string DisplayName);
+    [param: MaxLength(100)] string? FirstName = null,
+    [param: MaxLength(100)] string? LastName = null,
+    [param: MaxLength(200)] string? DisplayName = null)
+{
+    public string ResolvedDisplayName()
+    {
+        var first = FirstName?.Trim();
+        var last = LastName?.Trim();
+        if (!string.IsNullOrWhiteSpace(first) || !string.IsNullOrWhiteSpace(last))
+        {
+            return string.Join(" ", new[] { first, last }.Where(part => !string.IsNullOrWhiteSpace(part)));
+        }
+
+        return DisplayName?.Trim() ?? string.Empty;
+    }
+}
 
 /// <summary>
 /// Email verification payload for API clients.
