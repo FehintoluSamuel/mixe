@@ -45,7 +45,7 @@ Scope: currently **frontend only** (`frontend/web`). This file records what the 
 |---|---|---|---|
 | POST | `/api/v1/auth/register` | `{ displayName: string, email: string, password: string }` (emails trimmed; displayName trimmed) | `200/202` success: UI shows "Account created. Check your email..." and switches to login. Non-2xx: JSON/text error surfaced by status mapping. **No session is assumed on register.** |
 | POST | `/api/v1/auth/login` | `{ email: string, password: string, rememberMe: false }` | `200` + `AuthSession` JSON. Frontend stores session in memory, calls `/me` if `user` missing, shows signed-in state. |
-| GET | `/api/v1/auth/me` | `Authorization: Bearer <accessToken>` | `200` + user object. Frontend normalizes `id/Id`, `email/Email`, `displayName/name/Name`, `role/Role`. |
+| GET | `/api/v1/auth/me` | `Authorization: Bearer <accessToken>` | `200` + user object (`id`, `email`, `displayName`, `avatarUrl`, `role`). Frontend normalizes `id/Id`, `email/Email`, `displayName/name/Name`, `role/Role`. |
 | POST | `/api/v1/auth/refresh` | no body, `X-Requested-With: XMLHttpRequest`, cookie credentials | `200` + `AuthSession` (not currently wired into UI flow, but client/helper exists). |
 | POST | `/api/v1/auth/logout` | no body, `X-Requested-With: XMLHttpRequest`, cookie credentials | success/failure by status (helper exists). |
 | POST | `/api/v1/auth/forgot-password` | `{ email: string }` | `202/200` success: UI shows "Check your email" / reset-link-sent state (enumeration-safe). |
@@ -58,7 +58,7 @@ Scope: currently **frontend only** (`frontend/web`). This file records what the 
 
 `AuthSession` shape expected by frontend:
 ```ts
-type AuthUser = { id: string; email: string; displayName: string; role: string };
+type AuthUser = { id: string; email: string; displayName: string; role: string; avatarUrl?: string | null };
 type AuthSession = {
   accessToken: string;
   accessTokenExpiresAtUtc: string;

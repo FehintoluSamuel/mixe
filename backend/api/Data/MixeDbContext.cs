@@ -99,6 +99,7 @@ public sealed class MixeDbContext : IdentityDbContext<UserEntity, IdentityRole<G
             entity.HasIndex(x => x.NormalizedUserName).IsUnique();
             entity.Property(x => x.Email).HasMaxLength(320);
             entity.Property(x => x.DisplayName).HasMaxLength(200);
+            entity.Property(x => x.AvatarUrl).HasMaxLength(2048);
         });
 
         modelBuilder.Entity<IdentityRole<Guid>>().ToTable("roles");

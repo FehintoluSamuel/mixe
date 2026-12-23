@@ -439,7 +439,7 @@ public sealed class AuthController : ControllerBase
             accessTokenExpiresAtUtc = tokens.AccessTokenExpiresAtUtc,
             refreshTokenExpiresAtUtc = tokens.RefreshTokenExpiresAtUtc,
             rememberMe = tokens.RememberMe,
-            user = new { user.Id, user.Email, user.DisplayName, role = user.Role.ToString() }
+            user = new { user.Id, user.Email, user.DisplayName, user.AvatarUrl, role = user.Role.ToString() }
         });
     }
 
@@ -494,13 +494,28 @@ public sealed class AuthController : ControllerBase
     /// </summary>
     [HttpGet("me")]
     [Authorize]
-    public IActionResult Me() => Ok(new
+    public async Task<IActionResult> Me(CancellationToken cancellationToken)
     {
-        Id = User.FindFirstValue(ClaimTypes.NameIdentifier),
-        Email = User.FindFirstValue(ClaimTypes.Email),
-        Name = User.FindFirstValue(ClaimTypes.Name),
-        Role = User.FindFirstValue(ClaimTypes.Role)
-    });
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!Guid.TryParse(userId, out var id))
+        {
+            return Unauthorized();
+        }
+
+        var user = await _users.Users
+            .Where(item => item.Id == id)
+            .Select(item => new
+            {
+                item.Id,
+                item.Email,
+                item.DisplayName,
+                item.AvatarUrl,
+                Role = item.Role.ToString()
+            })
+            .SingleOrDefaultAsync(cancellationToken);
+
+        return user is null ? Unauthorized() : Ok(user);
+    }
 
     /// <summary>
     /// Starts the Google OIDC challenge.
@@ -545,6 +560,13 @@ public sealed class AuthController : ControllerBase
             return Redirect(GoogleErrorRedirect("Google did not provide an email address."));
         }
 
+        var pictureUrl = info.Principal.FindFirst("urn:google:picture")?.Value;
+        if (!Uri.TryCreate(pictureUrl, UriKind.Absolute, out var pictureUri) ||
+            pictureUri.Scheme != Uri.UriSchemeHttps)
+        {
+            pictureUrl = null;
+        }
+
         var signInResult = await _signIn.ExternalLoginSignInAsync(
             info.LoginProvider,
             info.ProviderKey,
@@ -564,6 +586,7 @@ public sealed class AuthController : ControllerBase
                     Email = email,
                     UserName = email,
                     DisplayName = displayName,
+                    AvatarUrl = pictureUrl,
                     EmailConfirmed = true,
                     Role = UserRole.Customer
                 };
@@ -603,6 +626,16 @@ public sealed class AuthController : ControllerBase
         if (!user.IsActive)
         {
             return Redirect(GoogleErrorRedirect("This account is disabled."));
+        }
+
+        if (pictureUrl is not null && !string.Equals(user.AvatarUrl, pictureUrl, StringComparison.Ordinal))
+        {
+            user.AvatarUrl = pictureUrl;
+            var updateResult = await _users.UpdateAsync(user);
+            if (!updateResult.Succeeded)
+            {
+                return Redirect(GoogleErrorRedirect("Could not update the local account."));
+            }
         }
 
         await HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
@@ -672,7 +705,7 @@ public sealed class AuthController : ControllerBase
             accessTokenExpiresAtUtc = tokens.AccessTokenExpiresAtUtc,
             refreshTokenExpiresAtUtc = tokens.RefreshTokenExpiresAtUtc,
             rememberMe = tokens.RememberMe,
-            user = new { user.Id, user.Email, user.DisplayName, role = user.Role.ToString() }
+            user = new { user.Id, user.Email, user.DisplayName, user.AvatarUrl, role = user.Role.ToString() }
         });
     }
 

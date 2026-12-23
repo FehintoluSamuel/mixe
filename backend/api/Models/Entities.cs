@@ -42,6 +42,10 @@ public sealed class UserEntity : IdentityUser<Guid>, IAuditedEntity
     [PersonalData]
     public string DisplayName { get; set; } = string.Empty;
 
+    /// <summary>Profile image URL from an external identity provider, when available.</summary>
+    [PersonalData]
+    public string? AvatarUrl { get; set; }
+
     /// <summary>Application role mirrored as an Identity role claim.</summary>
     public UserRole Role { get; set; } = UserRole.Customer;
 
