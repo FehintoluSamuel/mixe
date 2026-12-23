@@ -16,7 +16,7 @@ export function MixeLogo({ className = "" }: { className?: string }) {
 export function LogoLoader({ label }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-[10px] py-[6px]" role="status" aria-live="polite">
-      <div className="origin-top-left scale-[0.75] animate-pulse sm:scale-100">
+      <div className="origin-top-left scale-[0.75] motion-safe:animate-pulse sm:scale-100">
         <MixeLogo />
       </div>
       {label ? (
@@ -29,7 +29,7 @@ export function LogoLoader({ label }: { label?: string }) {
 }
 
 function SkeletonLine({ className = "" }: { className?: string }) {
-  return <div className={`animate-pulse rounded-[8px] bg-[#F2F1EF] sm:rounded-[10px] ${className}`} aria-hidden="true" />;
+  return <div className={`rounded-[8px] bg-[#F2F1EF] motion-safe:animate-pulse sm:rounded-[10px] ${className}`} aria-hidden="true" />;
 }
 
 export function AuthFormSkeleton({ fields = 2, code = false }: { fields?: number; code?: boolean }) {

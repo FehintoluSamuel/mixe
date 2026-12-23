@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type 
 import Link from "next/link";
 import { postJson } from "@/lib/api";
 import { AuthFormSkeleton, LogoLoader, MixeLogo } from "@/components/auth-loading";
+import { AuthFeedback, AuthPending } from "@/components/auth-feedback";
+import { failureNotice, networkFailureNotice, type AuthNotice } from "@/lib/auth-feedback";
 
 const CODE_LENGTH = 6;
 
@@ -11,8 +13,7 @@ export default function VerifyEmailPage() {
   const [email, setEmail] = useState("");
   const [emailFromLink, setEmailFromLink] = useState(false);
   const [code, setCode] = useState<string[]>(Array(CODE_LENGTH).fill(""));
-  const [status, setStatus] = useState("");
-  const [ok, setOk] = useState<boolean | null>(null);
+  const [notice, setNotice] = useState<AuthNotice | null>(null);
   const [busy, setBusy] = useState(false);
   const [linkMode, setLinkMode] = useState(false);
   const [resendSeconds, setResendSeconds] = useState(0);
@@ -32,26 +33,25 @@ export default function VerifyEmailPage() {
       window.history.replaceState({}, "", window.location.pathname);
 
       if (!hashEmail || !token) {
-        setStatus(
-          hashEmail
-            ? "Enter the six-digit code we sent to your email."
-            : "Enter your email and the six-digit code from your verification message.",
-        );
         return;
       }
 
       setLinkMode(true);
-      setStatus("Verifying your email…");
+      setNotice({ tone: "info", title: "Verifying your email…" });
 
       void (async () => {
-        const result = await postJson("/api/v1/auth/verify-email", { email: hashEmail, token });
-        setOk(result.ok);
-        setLinkMode(false);
-        setStatus(
-          result.ok
-            ? "Your email is verified. You can log in now."
-            : "This verification link is invalid or has expired. Enter the code from your email instead.",
-        );
+        try {
+          const result = await postJson("/api/v1/auth/verify-email", { email: hashEmail, token });
+          setNotice(
+            result.ok
+              ? { tone: "success", title: "Email verified", detail: "You can log in now." }
+              : failureNotice(result.status, "verify-link", result.data),
+          );
+        } catch (err) {
+          setNotice(networkFailureNotice(err));
+        } finally {
+          setLinkMode(false);
+        }
       })();
     });
   }, []);
@@ -77,6 +77,7 @@ export default function VerifyEmailPage() {
   const codeValue = code.join("");
   const canSubmit = email.trim().length > 0 && /^\d{6}$/.test(codeValue) && !busy && !linkMode;
   const emailDisplay = email.trim() || "your email";
+  const ok = notice?.tone === "success";
 
   function focusIndex(index: number) {
     inputsRef.current[index]?.focus();
@@ -124,20 +125,24 @@ export default function VerifyEmailPage() {
     event.preventDefault();
 
     if (!email.trim() || !/^\d{6}$/.test(codeValue)) {
-      setOk(false);
-      setStatus("Enter your email and the six-digit code to continue.");
+      setNotice({ tone: "error", title: "Enter your email and code", detail: "Provide your email and the six-digit code to continue." });
       return;
     }
 
     setBusy(true);
-    const result = await postJson("/api/v1/auth/verify-email-otp", { email: email.trim(), code: codeValue });
-    setBusy(false);
-    setOk(result.ok);
-    setStatus(
-      result.ok
-        ? "Your email is verified. You can log in now."
-        : "We couldn’t verify that code. Check the digits or request a new one.",
-    );
+    setNotice({ tone: "info", title: "Verifying your code…" });
+    try {
+      const result = await postJson("/api/v1/auth/verify-email-otp", { email: email.trim(), code: codeValue });
+      setNotice(
+        result.ok
+          ? { tone: "success", title: "Email verified", detail: "You can log in now." }
+          : failureNotice(result.status, "verify-otp", result.data),
+      );
+    } catch (err) {
+      setNotice(networkFailureNotice(err));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function handleResend() {
@@ -146,19 +151,21 @@ export default function VerifyEmailPage() {
     }
 
     setBusy(true);
-    const result = await postJson("/api/v1/auth/resend-verification", { email: email.trim() });
-    setBusy(false);
-    setOk(null);
-    setStatus(
-      result.ok
-        ? "A new verification code is on its way."
-        : "We couldn’t send a new code right now. Please try again shortly.",
-    );
-
-    if (result.ok) {
-      setResendSeconds(60);
-      setCode(Array(CODE_LENGTH).fill(""));
-      focusIndex(0);
+    setNotice({ tone: "info", title: "Sending a new code…" });
+    try {
+      const result = await postJson("/api/v1/auth/resend-verification", { email: email.trim() });
+      if (result.ok) {
+        setNotice({ tone: "success", title: "New code sent", detail: "Check your inbox for the verification code." });
+        setResendSeconds(60);
+        setCode(Array(CODE_LENGTH).fill(""));
+        focusIndex(0);
+      } else {
+        setNotice(failureNotice(result.status, "resend-verification", result.data));
+      }
+    } catch (err) {
+      setNotice(networkFailureNotice(err));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -176,13 +183,13 @@ export default function VerifyEmailPage() {
               <Link
                 href="/auth"
                 aria-label="Close and return to sign in"
-                className="flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full border-[0.5px] border-[#76787C] transition-colors hover:border-[#17181B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 sm:h-[48px] sm:w-[48px]"
+                className="ux-press flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full border-[0.5px] border-[#76787C] transition-colors hover:border-[#17181B] hover:shadow-[0_2px_10px_rgba(0,0,0,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 sm:h-[48px] sm:w-[48px]"
               >
                 <img src="/assets/icons/auth/close-button.svg" alt="" className="h-[24px] w-[24px] sm:h-[32px] sm:w-[32px]" />
               </Link>
             </div>
 
-            <div className="mt-[22px] max-w-[460px] sm:mt-[32px]">
+            <div className="ux-enter mt-[22px] max-w-[460px] sm:mt-[32px]" style={{ animationDelay: "60ms" }}>
               <p className="font-[family-name:var(--font-onest)] text-[10px] font-light uppercase leading-[16px] tracking-[1px] text-[#17181B] sm:text-[12px] sm:leading-[20px]">
                 One last step
               </p>
@@ -205,7 +212,7 @@ export default function VerifyEmailPage() {
                 <AuthFormSkeleton fields={1} code />
               </div>
             ) : (
-            <form className="mt-[20px] sm:mt-[28px]" onSubmit={handleSubmit} noValidate>
+            <form className="ux-enter mt-[20px] sm:mt-[28px]" style={{ animationDelay: "120ms" }} onSubmit={handleSubmit} noValidate>
               <div className="flex flex-col gap-[14px] sm:gap-[20px]">
                 <div className="flex flex-col gap-[5px] sm:gap-[6px]">
                   <div className="flex items-center justify-between gap-4">
@@ -227,8 +234,8 @@ export default function VerifyEmailPage() {
                       value={email}
                       onChange={(event) => {
                         setEmail(event.target.value);
-                        if (ok === false) {
-                          setOk(null);
+                        if (notice?.tone === "error") {
+                          setNotice(null);
                         }
                       }}
                       placeholder="amarajohn@gmail.com"
@@ -266,7 +273,7 @@ export default function VerifyEmailPage() {
                           onKeyDown={(event) => handleCodeKeyDown(index, event)}
                           onPaste={handleCodePaste}
                           disabled={linkMode || ok === true}
-                          className={`h-[44px] w-full rounded-[8px] border bg-white text-center font-[family-name:var(--font-onest)] text-[17px] font-medium leading-none text-[#17181B] outline-none transition-colors duration-150 focus:border-[#17181B] focus-visible:ring-2 focus-visible:ring-[#2B2C31]/10 disabled:cursor-not-allowed disabled:bg-[#FAFAF9] disabled:text-[#76787C] sm:h-[74px] sm:rounded-[10px] sm:text-[24px] ${isFilled ? "border-[#17181B]" : "border-[#9A9DA2]"}`}
+                          className={`h-[44px] w-full rounded-[8px] border bg-white text-center font-[family-name:var(--font-onest)] text-[17px] font-medium leading-none text-[#17181B] outline-none transition-colors duration-150 focus:border-[#17181B] focus-visible:ring-2 focus-visible:ring-[#2B2C31]/10 disabled:cursor-not-allowed disabled:bg-[#FAFAF9] disabled:text-[#76787C] sm:h-[74px] sm:rounded-[10px] sm:text-[24px] ${isFilled ? "ux-pop border-[#17181B]" : "border-[#9A9DA2]"}`}
                           aria-label={`Digit ${index + 1} of 6`}
                         />
                       );
@@ -283,7 +290,7 @@ export default function VerifyEmailPage() {
                   type="button"
                   onClick={handleResend}
                   disabled={busy || linkMode || ok === true || !email.trim() || resendSeconds > 0}
-                  className="shrink-0 text-right font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] tracking-[0] text-[#17181B] underline decoration-[#C8CACC] underline-offset-4 transition-colors hover:decoration-[#17181B] disabled:cursor-not-allowed disabled:text-[#8A8D91] disabled:no-underline disabled:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 sm:text-[14px] sm:leading-[24px]"
+                  className="ux-press shrink-0 text-right font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] tracking-[0] text-[#17181B] underline decoration-[#C8CACC] underline-offset-4 transition-colors hover:decoration-[#17181B] disabled:cursor-not-allowed disabled:text-[#8A8D91] disabled:no-underline disabled:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 sm:text-[14px] sm:leading-[24px]"
                 >
                   {resendSeconds > 0 ? (
                     <span aria-live="polite">
@@ -295,40 +302,24 @@ export default function VerifyEmailPage() {
                 </button>
               </div>
 
-              <div
-                id="verify-status"
-                className={`mt-[14px] min-h-[18px] font-[family-name:var(--font-onest)] text-[11px] leading-[18px] sm:mt-[18px] sm:min-h-[24px] sm:text-[13px] sm:leading-[22px] ${
-                  ok === false ? "text-[#8A2F2A]" : ok === true ? "text-[#2F6A4F]" : "text-[#5F6368]"
-                }`}
-                aria-live="polite"
-                role="status"
-              >
-                {busy || linkMode ? (
-                  <LogoLoader label={status} />
-                ) : status ? (
-                  <span className="inline-flex items-start gap-[8px] sm:gap-[10px]">
-                    {ok === true ? (
-                      <span aria-hidden="true" className="mt-[3px] inline-flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full border border-[#2F6A4F] text-[10px] leading-none text-[#2F6A4F]">
-                        ✓
-                      </span>
-                    ) : ok === false ? (
-                      <span aria-hidden="true" className="mt-[3px] inline-flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full border border-[#8A2F2A] text-[10px] leading-none text-[#8A2F2A]">
-                        !
-                      </span>
-                    ) : null}
-                    <span>{status}</span>
-                  </span>
+              <div id="verify-status" className="mt-[14px] sm:mt-[18px]">
+                {linkMode && notice ? (
+                  <LogoLoader label={notice.title} />
+                ) : busy && notice ? (
+                  <AuthPending label={notice.title} />
+                ) : notice ? (
+                  <AuthFeedback notice={notice} />
                 ) : null}
               </div>
 
               {ok === true ? (
-                <div className="mt-[16px] flex flex-col gap-[12px] sm:mt-[22px] sm:gap-[16px]">
+                <div className="ux-mode mt-[16px] flex flex-col gap-[12px] sm:mt-[22px] sm:gap-[16px]">
                   <Link
                     href="/auth"
-                    className="flex h-[58px] w-full items-center justify-between rounded-[8px] bg-black px-[14px] font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] tracking-[0] text-white transition-colors hover:bg-[#17181B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 sm:h-[80px] sm:rounded-[10px] sm:px-[20px] sm:text-[16px] sm:leading-[30px]"
+                    className="ux-press group flex h-[58px] w-full items-center justify-between rounded-[8px] bg-black px-[14px] font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] tracking-[0] text-white transition-colors hover:bg-[#17181B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 sm:h-[80px] sm:rounded-[10px] sm:px-[20px] sm:text-[16px] sm:leading-[30px]"
                   >
                     <span>Continue to login</span>
-                    <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] shrink-0 sm:h-[32px] sm:w-[32px]" />
+                    <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-[3px] sm:h-[32px] sm:w-[32px]" />
                   </Link>
                   <p className="font-[family-name:var(--font-onest)] text-[11px] leading-[18px] text-[#5F6368] sm:text-[13px] sm:leading-[22px]">
                     Your account is ready. Sign in with the email and password you created.
@@ -338,16 +329,16 @@ export default function VerifyEmailPage() {
                 <button
                   type="submit"
                   disabled={!canSubmit}
-                  className="mt-[16px] flex h-[58px] w-full items-center justify-between rounded-[8px] bg-black px-[14px] font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] tracking-[0] text-white transition-colors hover:bg-[#17181B] disabled:cursor-not-allowed disabled:bg-black disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 sm:mt-[22px] sm:h-[80px] sm:rounded-[10px] sm:px-[20px] sm:text-[16px] sm:leading-[30px]"
+                  className="ux-press group mt-[16px] flex h-[58px] w-full items-center justify-between rounded-[8px] bg-black px-[14px] font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] tracking-[0] text-white transition-colors hover:bg-[#17181B] disabled:cursor-not-allowed disabled:bg-black disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 sm:mt-[22px] sm:h-[80px] sm:rounded-[10px] sm:px-[20px] sm:text-[16px] sm:leading-[30px]"
                 >
-                  <span>{busy ? "Verifying..." : linkMode ? "Checking link..." : "Verify code"}</span>
-                  <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] shrink-0 sm:h-[32px] sm:w-[32px]" />
+                  <span key={busy || linkMode ? "busy" : "idle"} className="ux-fade">{busy ? "Verifying..." : linkMode ? "Checking link..." : "Verify code"}</span>
+                  <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-[3px] sm:h-[32px] sm:w-[32px]" />
                 </button>
               )}
             </form>
             )}
 
-            <p className="mt-[20px] font-[family-name:var(--font-onest)] text-[12px] leading-[20px] text-[#5F6368] sm:mt-[28px] sm:text-[14px] sm:leading-[24px]">
+            <p className="ux-enter mt-[20px] font-[family-name:var(--font-onest)] text-[12px] leading-[20px] text-[#5F6368] sm:mt-[28px] sm:text-[14px] sm:leading-[24px]" style={{ animationDelay: "180ms" }}>
               Wrong account?{" "}
               <Link
                 href="/auth"

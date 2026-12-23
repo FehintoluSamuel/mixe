@@ -4,6 +4,8 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { API_BASE_URL, getJson, postJson } from "@/lib/api";
 import { AuthFormSkeleton, LogoLoader, MixeLogo } from "@/components/auth-loading";
+import { AuthFeedback } from "@/components/auth-feedback";
+import { failureNotice, networkFailureNotice, type AuthNotice } from "@/lib/auth-feedback";
 
 type AuthUser = { id: string; email: string; displayName: string; role: string };
 
@@ -13,20 +15,6 @@ type AuthSession = {
   refreshTokenExpiresAtUtc: string;
   user?: AuthUser;
 };
-
-type Message = { tone: "ok" | "error" | "info"; text: string };
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "Unexpected error.";
-}
-
-function authFailureMessage(status: number, mode: "login" | "register"): string {
-  if (mode === "login" && status === 401) return "Login failed: wrong email/password, or account does not exist.";
-  if (mode === "login" && status === 403) return "Login blocked: email is not verified yet.";
-  if (status === 400) return "Request rejected. Check the details and try again.";
-  if (status === 429) return "Too many attempts. Wait a bit and try again.";
-  return `Request failed (HTTP ${status}).`;
-}
 
 function toUser(data: unknown): AuthUser | null {
   if (!data || typeof data !== "object") return null;
@@ -40,12 +28,13 @@ function toUser(data: unknown): AuthUser | null {
 
 export default function AuthPage() {
   const [mode, setMode] = useState<"login" | "register">("register");
+  const [switched, setSwitched] = useState(false);
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [exchangingCode, setExchangingCode] = useState(false);
-  const [message, setMessage] = useState<Message | null>(null);
+  const [notice, setNotice] = useState<AuthNotice | null>(null);
   const [session, setSession] = useState<AuthSession | null>(null);
 
   useEffect(() => {
@@ -56,7 +45,11 @@ export default function AuthPage() {
       const code = hash.get("code");
       const error = hash.get("error");
       if (error) {
-        setMessage({ tone: "error", text: `Google sign-in failed: ${error}` });
+        setNotice({
+          tone: "error",
+          title: "Google sign-in failed",
+          detail: "We couldn't complete sign-in with Google. Please try again.",
+        });
         window.history.replaceState({}, "", window.location.pathname);
         return;
       }
@@ -64,17 +57,17 @@ export default function AuthPage() {
       void (async () => {
         setBusy(true);
         setExchangingCode(true);
-        setMessage({ tone: "info", text: "Exchanging Google sign-in code..." });
+        setNotice({ tone: "info", title: "Exchanging Google sign-in code…" });
         try {
           const result = await postJson<AuthSession>("/api/v1/auth/google/exchange", { code });
           if (result.ok) {
             setSession(result.data as AuthSession);
-            setMessage({ tone: "ok", text: "Google sign-in complete." });
+            setNotice({ tone: "success", title: "Signed in with Google" });
           } else {
-            setMessage({ tone: "error", text: "Google code exchange failed." });
+            setNotice(failureNotice(result.status, "google-exchange", result.data));
           }
         } catch (err) {
-          setMessage({ tone: "error", text: `Network error: ${errorMessage(err)}` });
+          setNotice(networkFailureNotice(err));
         } finally {
           setBusy(false);
           setExchangingCode(false);
@@ -84,13 +77,13 @@ export default function AuthPage() {
     });
   }, []);
 
-  async function run(label: string, fn: () => Promise<void>) {
+  async function run(title: string, fn: () => Promise<void>) {
     setBusy(true);
-    setMessage({ tone: "info", text: `${label}...` });
+    setNotice({ tone: "info", title });
     try {
       await fn();
     } catch (err) {
-      setMessage({ tone: "error", text: `Network/CORS error: ${errorMessage(err)}. Is the API running at ${API_BASE_URL}?` });
+      setNotice(networkFailureNotice(err));
     } finally {
       setBusy(false);
     }
@@ -98,7 +91,7 @@ export default function AuthPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    await run(mode === "login" ? "Logging in" : "Creating account", async () => {
+    await run(mode === "login" ? "Logging in…" : "Creating account…", async () => {
       const path = mode === "login" ? "/api/v1/auth/login" : "/api/v1/auth/register";
       const body = mode === "login" ? { email, password, rememberMe: false } : { displayName, email, password };
       const result = await postJson<AuthSession>(path, body);
@@ -110,47 +103,61 @@ export default function AuthPage() {
           user = toUser(me.data) ?? undefined;
         }
         setSession({ ...next, user });
-        setMessage({ tone: "ok", text: "Logged in." });
+        setNotice({ tone: "success", title: "Logged in", detail: "Welcome back to Mixe." });
         return;
       }
       if (result.ok) {
-        setMessage({ tone: "ok", text: "Account created. Check your email to verify, then log in." });
+        setNotice({
+          tone: "success",
+          title: "Account created",
+          detail: "Check your email to verify your address, then log in.",
+        });
         setMode("login");
         return;
       }
-      setMessage({ tone: "error", text: authFailureMessage(result.status, mode) });
+      setNotice(failureNotice(result.status, mode, result.data));
     });
   }
 
   async function handleForgotPassword() {
-    if (!email) {
-      setMessage({ tone: "error", text: "Enter your email address first." });
+    if (!email.trim()) {
+      setNotice({ tone: "error", title: "Enter your email address", detail: "We need it to send a reset link." });
       return;
     }
-    await run("Requesting password reset", async () => {
-      const result = await postJson("/api/v1/auth/forgot-password", { email });
-      setMessage({ tone: result.ok ? "ok" : "error", text: result.ok ? "Reset request accepted. Check your email." : `Request failed (${result.status}).` });
+    await run("Sending reset link…", async () => {
+      const result = await postJson("/api/v1/auth/forgot-password", { email: email.trim() });
+      if (result.ok) {
+        setNotice({ tone: "success", title: "Reset link sent", detail: "Check your email for the password reset link." });
+      } else {
+        setNotice(failureNotice(result.status, "forgot-password", result.data));
+      }
     });
   }
 
   const isRegister = mode === "register";
+
+  function changeMode(next: "login" | "register") {
+    setMode(next);
+    setSwitched(true);
+    setNotice(null);
+  }
 
   return (
     <main className="min-h-screen overflow-x-clip bg-white sm:px-6 sm:py-10">
       <div className="mx-auto flex min-h-screen w-full items-start justify-center sm:min-h-[calc(100vh-3rem)] sm:items-center">
         <div className="w-full bg-white sm:w-[624px] sm:max-w-full sm:overflow-hidden sm:rounded-[16px] sm:[box-shadow:-1px_1px_16.9px_1px_rgba(0,0,0,0.03)]">
           <div className="mx-auto w-full max-w-[390px] px-[14px] pb-[28px] pt-[14px] sm:w-auto sm:max-w-none sm:px-0 sm:pb-0 sm:pt-0">
-            <div className="flex w-full items-center justify-between sm:ml-[44px] sm:mt-[49px] sm:w-[536px]">
+            <div className="ux-enter flex w-full items-center justify-between sm:ml-[44px] sm:mt-[49px] sm:w-[536px]">
               <div className="origin-top-left scale-[0.75] sm:scale-100"><MixeLogo /></div>
-              <Link href="/" aria-label="Close" className="flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full border-[0.5px] border-[#76787C] sm:h-[48px] sm:w-[48px]">
+              <Link href="/" aria-label="Close" className="ux-press flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full border-[0.5px] border-[#76787C] hover:border-[#17181B] hover:shadow-[0_2px_10px_rgba(0,0,0,0.06)] sm:h-[48px] sm:w-[48px]">
                 <img src="/assets/icons/auth/close-button.svg" alt="" className="h-[24px] w-[24px] sm:h-[32px] sm:w-[32px]" />
               </Link>
             </div>
 
-            <div className="mt-[20px] flex w-full flex-col sm:ml-[44px] sm:mt-[29px] sm:w-[536px]">
+            <div className="ux-enter flex w-full flex-col sm:ml-[44px] sm:mt-[29px] sm:w-[536px]" style={{ animationDelay: "60ms" }}>
               <span className="font-[family-name:var(--font-onest)] text-[10px] font-extralight uppercase leading-[26px] tracking-[1px] text-[#000000] sm:text-[12px] sm:leading-[36px]">Start Free</span>
               <div className="mt-0 flex w-full flex-col gap-[18px] sm:gap-[26px]">
-                <div className="flex w-full flex-col gap-[10px] sm:gap-[14px]">
+                <div key={mode} className={`${switched ? "ux-mode" : "ux-enter"} flex w-full flex-col gap-[10px] sm:gap-[14px]`}>
                   <h1 className="w-full font-[family-name:var(--font-instrument-serif)] text-[24px] font-normal leading-[1.15] tracking-[0] text-[#000000] sm:h-[51px] sm:whitespace-nowrap sm:text-[48px] sm:leading-[51px]">
                     {isRegister ? "Good style is just a good mix." : "Step back into your wardrobe."}
                   </h1>
@@ -161,14 +168,14 @@ export default function AuthPage() {
                   </p>
                 </div>
 
-                <div className="flex w-full flex-col gap-[11px] sm:h-[63px] sm:flex-row sm:items-center sm:gap-[28px]">
-                  <a href={`${API_BASE_URL}/api/v1/auth/google/login`} className="flex h-[46px] w-full items-center justify-center rounded-[8px] border-[0.5px] border-[#76787C] sm:h-[63px] sm:w-[254px] sm:rounded-[10px]">
+                <div className="ux-enter flex w-full flex-col gap-[11px] sm:h-[63px] sm:flex-row sm:items-center sm:gap-[28px]" style={{ animationDelay: "120ms" }}>
+                  <a href={`${API_BASE_URL}/api/v1/auth/google/login`} className="ux-press flex h-[46px] w-full items-center justify-center rounded-[8px] border-[0.5px] border-[#76787C] hover:border-[#17181B] hover:shadow-[0_2px_10px_rgba(0,0,0,0.06)] sm:h-[63px] sm:w-[254px] sm:rounded-[10px]">
                     <div className="flex items-center gap-[7px] sm:gap-[9px]">
                       <img src="/assets/icons/auth/google.svg" alt="" className="h-[18px] w-[18px] sm:h-[24px] sm:w-[24px]" />
                       <span className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#2B2C31] sm:text-[16px] sm:leading-[30px]">Continue with Google</span>
                     </div>
                   </a>
-                  <button type="button" onClick={() => setMessage({ tone: "info", text: "Apple sign-in is not available yet." })} className="flex h-[46px] w-full cursor-pointer items-center justify-center rounded-[8px] border-[0.5px] border-[#76787C] bg-transparent sm:h-[63px] sm:w-[254px] sm:rounded-[10px]">
+                  <button type="button" onClick={() => setNotice({ tone: "info", title: "Apple sign-in isn't available yet", detail: "Use email or Google to continue." })} className="ux-press flex h-[46px] w-full cursor-pointer items-center justify-center rounded-[8px] border-[0.5px] border-[#76787C] bg-transparent hover:border-[#17181B] hover:shadow-[0_2px_10px_rgba(0,0,0,0.06)] sm:h-[63px] sm:w-[254px] sm:rounded-[10px]">
                     <div className="flex items-center gap-[7px] sm:gap-[9px]">
                       <img src="/assets/icons/auth/apple.svg" alt="" className="h-[18px] w-[18px] sm:h-[24px] sm:w-[24px]" />
                       <span className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#2B2C31] sm:text-[16px] sm:leading-[30px]">Continue with Apple</span>
@@ -178,48 +185,48 @@ export default function AuthPage() {
               </div>
             </div>
 
-            <div className={`flex w-full items-center gap-[11px] sm:ml-[46px] sm:w-[532.014px] sm:gap-[15px] ${isRegister ? "mt-[9px] sm:mt-[13px]" : "mt-[27px] sm:mt-[39px]"}`}>
+            <div className={`ux-enter flex w-full items-center gap-[11px] sm:ml-[46px] sm:w-[532.014px] sm:gap-[15px] ${isRegister ? "mt-[9px] sm:mt-[13px]" : "mt-[27px] sm:mt-[39px]"}`} style={{ animationDelay: "180ms" }}>
               <div className="h-px w-[246.014px] max-w-full flex-1 bg-[#C3C8CB]" />
               <span className="font-[family-name:var(--font-onest)] text-[9px] font-normal leading-[18px] text-[#76787C] sm:text-[10px] sm:leading-[26px]">or</span>
               <div className="h-px w-[246.014px] max-w-full flex-1 bg-[#C3C8CB]" />
             </div>
 
             {exchangingCode ? (
-              <div className="w-full sm:ml-[46px] sm:w-[539px]">
+              <div className="ux-fade w-full sm:ml-[46px] sm:w-[539px]">
                 <AuthFormSkeleton fields={2} />
               </div>
             ) : (
-            <form className="w-full" onSubmit={handleSubmit}>
+            <form key={mode} className={`${switched ? "ux-mode" : "ux-enter"} w-full`} style={switched ? undefined : { animationDelay: "240ms" }} onSubmit={handleSubmit}>
               {isRegister ? (
                 <div className="sm:mt-0">
                   <div className="mt-0 flex w-full flex-col gap-[4px] sm:gap-[6px] sm:ml-[48px] sm:w-[537px]">
                     <label htmlFor="displayName" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Full Name</label>
-                    <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
+                    <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 focus-within:border-[#17181B] focus-within:shadow-[0_0_0_3px_rgba(43,44,49,0.06)] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
                       <input id="displayName" className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="Amara John" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required={isRegister} autoComplete="name" />
                     </div>
                   </div>
                   <div className="mt-[15px] flex w-full flex-col gap-[4px] sm:mt-[21px] sm:gap-[6px] sm:ml-[46px] sm:w-[537px]">
                     <label htmlFor="email" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Email Address</label>
-                    <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
+                    <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 focus-within:border-[#17181B] focus-within:shadow-[0_0_0_3px_rgba(43,44,49,0.06)] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
                       <input id="email" type="email" className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
                     </div>
                   </div>
                   <div className="mt-[15px] flex w-full flex-col gap-[4px] sm:mt-[21px] sm:gap-[6px] sm:ml-[48px] sm:w-[537px]">
                     <label htmlFor="password" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Password</label>
-                    <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
+                    <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 focus-within:border-[#17181B] focus-within:shadow-[0_0_0_3px_rgba(43,44,49,0.06)] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
                       <input id="password" type="password" className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete={isRegister ? "new-password" : "current-password"} />
                     </div>
                   </div>
                   <div className="mt-[26px] sm:ml-[48px] sm:mt-[39px] sm:w-[539px]">
-                    <button type="submit" disabled={busy} className="flex h-[58px] w-full cursor-pointer items-center rounded-[8px] bg-[#2B2C31] px-[14px] disabled:opacity-60 sm:h-[80px] sm:items-start sm:rounded-[10px] sm:pb-[23px] sm:pl-[20px] sm:pr-[29px] sm:pt-[25px]">
+                    <button type="submit" disabled={busy} className="ux-press group flex h-[58px] w-full cursor-pointer items-center rounded-[8px] bg-[#2B2C31] px-[14px] hover:bg-[#17181B] hover:shadow-[0_6px_18px_rgba(0,0,0,0.12)] disabled:opacity-60 motion-safe:hover:-translate-y-px sm:h-[80px] sm:items-start sm:rounded-[10px] sm:pb-[23px] sm:pl-[20px] sm:pr-[29px] sm:pt-[25px]">
                       <div className="flex h-[24px] w-full max-w-[490px] items-center justify-between sm:h-[32px]">
-                        <span className="font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] text-[#FFFFFF] sm:text-[16px] sm:leading-[30px]">{busy ? "Please wait..." : "Create my account"}</span>
-                        <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] sm:h-[32px] sm:w-[32px]" />
+                        <span key={busy ? "busy" : "idle"} className="ux-fade font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] text-[#FFFFFF] sm:text-[16px] sm:leading-[30px]">{busy ? "Please wait..." : "Create my account"}</span>
+                        <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-[3px] sm:h-[32px] sm:w-[32px]" />
                       </div>
                     </button>
                     <p className="mt-[20px] w-full font-[family-name:var(--font-onest)] text-[12px] leading-[20px] text-[#17181B] sm:ml-[157px] sm:mt-[30px] sm:w-[214px] sm:text-[14px] sm:leading-[30px]">
                       <span className="font-normal">Already have an account? </span>
-                      <button type="button" onClick={() => { setMode("login"); setMessage(null); }} className="cursor-pointer bg-transparent font-medium underline">Log in</button>
+                      <button type="button" onClick={() => changeMode("login")} className="cursor-pointer bg-transparent font-medium underline transition-colors hover:text-[#5F6368]">Log in</button>
                     </p>
                     <p className="mt-[9px] w-full font-[family-name:var(--font-onest)] text-[12px] font-light leading-[20px] text-[#76787C] sm:-ml-[2px] sm:mt-[13px] sm:w-[537px] sm:text-[14px] sm:leading-[30px]">
                       By continuing you agree to our considered approach to your data. We never sell it.
@@ -231,31 +238,31 @@ export default function AuthPage() {
                   <div className="flex w-full flex-col gap-[15px] sm:gap-[21px]">
                     <div className="flex w-full flex-col gap-[4px] sm:gap-[6px]">
                       <label htmlFor="email" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Email Address</label>
-                      <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
+                      <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 focus-within:border-[#17181B] focus-within:shadow-[0_0_0_3px_rgba(43,44,49,0.06)] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
                         <input id="email" type="email" className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
                       </div>
                     </div>
                     <div className="flex w-full flex-col gap-[4px] sm:gap-[6px]">
                       <label htmlFor="password" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Password</label>
-                      <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
+                      <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 focus-within:border-[#17181B] focus-within:shadow-[0_0_0_3px_rgba(43,44,49,0.06)] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
                         <input id="password" type="password" className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
                       </div>
                       <div className="flex w-full justify-end">
-                        <button type="button" onClick={handleForgotPassword} className="cursor-pointer bg-transparent font-[family-name:var(--font-onest)] text-[11px] font-normal leading-[22px] text-[#76787C] underline sm:text-[12px] sm:leading-[30px]">Forgot password?</button>
+                        <button type="button" onClick={handleForgotPassword} className="cursor-pointer bg-transparent font-[family-name:var(--font-onest)] text-[11px] font-normal leading-[22px] text-[#76787C] underline transition-colors hover:text-[#17181B] sm:text-[12px] sm:leading-[30px]">Forgot password?</button>
                       </div>
                     </div>
                   </div>
                   <div className="mt-[20px] flex w-full flex-col gap-[20px] sm:mt-[30px] sm:gap-[30px]">
-                    <button type="submit" disabled={busy} className="flex h-[58px] w-full cursor-pointer items-center rounded-[8px] bg-[#2B2C31] px-[14px] disabled:opacity-60 sm:h-[80px] sm:items-start sm:rounded-[10px] sm:pb-[23px] sm:pl-[20px] sm:pr-[29px] sm:pt-[25px]">
+                    <button type="submit" disabled={busy} className="ux-press group flex h-[58px] w-full cursor-pointer items-center rounded-[8px] bg-[#2B2C31] px-[14px] hover:bg-[#17181B] hover:shadow-[0_6px_18px_rgba(0,0,0,0.12)] disabled:opacity-60 motion-safe:hover:-translate-y-px sm:h-[80px] sm:items-start sm:rounded-[10px] sm:pb-[23px] sm:pl-[20px] sm:pr-[29px] sm:pt-[25px]">
                       <div className="flex h-[24px] w-full max-w-[490px] items-center justify-between sm:h-[32px]">
-                        <span className="font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] text-[#FFFFFF] sm:text-[16px] sm:leading-[30px]">{busy ? "Please wait..." : "Log In"}</span>
-                        <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] sm:h-[32px] sm:w-[32px]" />
+                        <span key={busy ? "busy" : "idle"} className="ux-fade font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] text-[#FFFFFF] sm:text-[16px] sm:leading-[30px]">{busy ? "Please wait..." : "Log In"}</span>
+                        <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-[3px] sm:h-[32px] sm:w-[32px]" />
                       </div>
                     </button>
                     <div className="flex w-full flex-col gap-[9px] sm:gap-[13px]">
                       <p className="w-full text-center font-[family-name:var(--font-onest)] text-[12px] leading-[20px] text-[#17181B] sm:text-[14px] sm:leading-[30px]">
                         <span className="font-normal">Don&apos;t have an account? </span>
-                        <button type="button" onClick={() => { setMode("register"); setMessage(null); }} className="cursor-pointer bg-transparent font-medium underline">Sign up</button>
+                        <button type="button" onClick={() => changeMode("register")} className="cursor-pointer bg-transparent font-medium underline transition-colors hover:text-[#5F6368]">Sign up</button>
                       </p>
                       <p className="w-full font-[family-name:var(--font-onest)] text-[12px] font-light leading-[20px] text-[#76787C] sm:text-[14px] sm:leading-[30px]">
                         By continuing you agree to our considered approach to your data. We never sell it.
@@ -267,14 +274,12 @@ export default function AuthPage() {
             </form>
             )}
 
-            {message && busy && message.tone === "info" ? (
-              <div className="mt-3 w-full rounded-[8px] bg-[#F8F7F5] px-3 py-2 sm:ml-[46px] sm:mt-5 sm:w-[539px] sm:rounded-[10px] sm:px-4 sm:py-3">
-                <LogoLoader label={message.text} />
+            {notice && busy && notice.tone === "info" ? (
+              <div key={`load-${notice.title}`} className="ux-fade mt-3 w-full rounded-[8px] bg-[#F8F7F5] px-3 py-2 sm:ml-[46px] sm:mt-5 sm:w-[539px] sm:rounded-[10px] sm:px-4 sm:py-3">
+                <LogoLoader label={notice.title} />
               </div>
-            ) : message ? (
-              <div className={`mt-3 w-full rounded-[8px] px-3 py-2 font-[family-name:var(--font-onest)] text-[11px] leading-[16px] sm:ml-[46px] sm:mt-5 sm:w-[539px] sm:rounded-[10px] sm:px-4 sm:py-3 sm:text-[13px] sm:leading-[20px] ${message.tone === "ok" ? "bg-[#E8F3EE] text-[#1F5A45]" : message.tone === "error" ? "bg-[#FDECEB] text-[#8A2F2A]" : "bg-[#F8F7F5] text-[#76787C]"}`}>
-                {message.text}
-              </div>
+            ) : notice ? (
+              <AuthFeedback notice={notice} className="mt-3 w-full sm:ml-[46px] sm:mt-5 sm:w-[539px]" />
             ) : null}
 
             {session?.user && (

@@ -7,6 +7,7 @@
  * client-side and forwarded to the auth console for exchange/display.
  */
 import { useEffect } from "react";
+import { LogoLoader } from "@/components/auth-loading";
 
 export default function AuthCallbackPage() {
   useEffect(() => {
@@ -16,8 +17,8 @@ export default function AuthCallbackPage() {
   }, []);
 
   return (
-    <main className="flex min-h-full items-center justify-center px-6 py-16">
-      <p className="text-sm text-[var(--muted)]">Completing sign-in…</p>
+    <main className="flex min-h-screen items-center justify-center bg-white px-6 py-16">
+      <LogoLoader label="Completing sign-in…" />
     </main>
   );
 }

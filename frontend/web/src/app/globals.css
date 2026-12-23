@@ -109,3 +109,94 @@ button {
 button:disabled {
   cursor: not-allowed;
 }
+
+@keyframes ux-fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ux-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ux-mode-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ux-pop {
+  0% {
+    transform: scale(0.88);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes ux-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ux-check-draw {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ux-enter {
+    animation: ux-fade-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .ux-fade {
+    animation: ux-fade-in 320ms ease-out both;
+  }
+  .ux-mode {
+    animation: ux-mode-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .ux-pop {
+    animation: ux-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .ux-scale-in {
+    animation: ux-scale-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .ux-check path:first-child {
+    stroke-dasharray: 48;
+    animation: ux-check-draw 460ms ease-out 200ms both;
+  }
+  .ux-press {
+    transition: transform 160ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .ux-press:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}
