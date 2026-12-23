@@ -60,6 +60,20 @@ Small icon controls (8): mobile menu icon, 6 FAQ +/− toggles, newsletter submi
 - No hardcoded site domain in frontend code; `hello@mixe.studio` and "mixe studio" copyright are Figma design copy and left as-is.
 - Frontend still connects to the API via `NEXT_PUBLIC_API_BASE_URL` (Render host). CORS/OAuth/redirect URLs are backend env vars — see `docs/frontend-to-backend-handover.md`.
 
-### Open items
-- None of the landing-page buttons/links (other than FAQ toggles) are wired to routes or handlers yet.
-- `/email-verified` route referenced by backend verification redirects does not exist in `frontend/web/src/app`.
+### Auth console (temporary, FigCraft-styled)
+
+Routes: `/auth`, `/auth/callback`, `/verify-email`, `/reset-password`, `/change-password` (all in `frontend/web/src/app/`). Not final product UI; wired to real backend contracts for integration testing.
+
+- **Shared UI:** balanced Mixe logo (`components/auth-loading.tsx`) across auth pages (landing logo untouched), pulsating logo loader as the persistent loading state on all devices, `AuthFeedback`/inline notices for success/error/info, and motion-safe-gated entrance/press animations.
+- **`/auth`**: register + login modes; Google sign-in link (`/api/v1/auth/google/login`) and callback code exchange; forgot-password link routes to `/reset-password`. Email format validated client-side before submit; password fields have show/hide eye toggle.
+- **`/reset-password`**: email-only forgot-password step → `POST /api/v1/auth/forgot-password`; shows "Check your email" success state.
+- **`/change-password`**: landed on from emailed reset link (`#email=...&token=...`, hash cleared after read). New + confirm password with show/hide toggles, min-8/match validation, submits `POST /api/v1/auth/reset-password`. Missing/invalid hash shows "Reset link is invalid" with link back to `/reset-password`.
+- **`/verify-email`**: OTP code entry (6 digits) + resend cooldown; also supports link-token verification (`#email=...&token=...`).
+- **`/auth/callback`**: preserves query/hash and forwards to `/auth` for Google exchange.
+- **Client-side validation (before API call):** email format (`isValidEmail`), required fields, OTP 6 digits, new password min 8 + confirm match. Malformed email/domain-format typos are rejected locally; account existence/credentials/token validity remain backend-enforced.
+
+## Open items
+- Landing-page buttons/links (other than FAQ toggles) not wired to routes/handlers yet.
+- `/email-verified` route referenced by backend verification redirects does not exist (verification currently handled via `/verify-email`).
+- Register form collects a single "Full Name" (`displayName`) today; product requires First/Last Name — backend contract confirmation needed before splitting (see `docs/frontend-to-backend-handover.md`).
+- Backend must change reset-email link target from `/reset-password#...` to `/change-password#...` to match the split flow.
