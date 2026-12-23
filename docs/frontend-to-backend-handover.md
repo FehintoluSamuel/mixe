@@ -51,10 +51,19 @@ type AuthSession = {
 - Google OAuth authorized redirect URI: `https://<api-host>/api/v1/auth/google/callback`.
 - Refresh cookie: `HttpOnly`, `Secure` (HTTPS), `SameSite=None` for non-local, host-only (no `Domain`), path `/api/v1/auth`.
 - Refresh/logout require CSRF header `X-Requested-With: XMLHttpRequest` (preflighted cross-origin); `AllowAnyHeader()`/`AllowAnyMethod()` must permit it.
-- Email links built from `WEB_BASE_URL`: `/reset-password#email=...&token=...` and `/verify-email#email=...&token=...` (these frontend routes exist).
+- Email links built from `WEB_BASE_URL`: `/change-password#email=...&token=...` and `/verify-email#email=...&token=...` (these frontend routes exist). See "Password reset flow" below for the required change from `/reset-password#...`.
+
+## Password reset flow (frontend design — backend coordination required)
+The intended end-to-end flow is two separate frontend pages:
+1. **Forgot password → `/reset-password`** (email only): user enters their email and submits `POST /api/v1/auth/forgot-password` with `{ email }`. Backend always returns 202 to avoid account enumeration; frontend shows a "Check your email" success state.
+2. **Reset link in email → `/change-password`** (new + confirm password): the emailed link lands on `/change-password#email=...&token=...`. The frontend reads `email` and `token` from the URL hash, clears the hash via `history.replaceState`, and submits `POST /api/v1/auth/reset-password` with `{ email, token, newPassword }`. On success it shows a "Password Changed!" state and links to `/auth`; on failure it surfaces the backend error (e.g. invalid/expired token).
+
+**Backend action needed:** `AuthController.ForgotPassword` currently builds the reset URL as `{WEB_BASE_URL}/reset-password#email=...&token=...` (`backend/api/Controllers/AuthController.cs:287-289`). Change the path to `/change-password#email=...&token=...` so the emailed link lands on the change-password page. Keep the `#email=...&token=...` hash format and keep the `POST /api/v1/auth/reset-password` contract `{ email, token, newPassword }` unchanged. No new `/api/v1/auth/change-password` endpoint is needed or called by the frontend.
+
+Client-side validation on `/change-password`: both fields required, `newPassword` at least 8 characters, `newPassword === confirmNewPassword`. Missing `email`/`token` in the hash renders an "Reset link is invalid" state with a "Request a new link" action back to `/reset-password`.
 
 ## Known gaps / coordination needed
 - **Google sign-in `Error 400: redirect_uri_mismatch` (backend/config):** frontend starts Google auth by linking the browser to `${API_BASE_URL}/api/v1/auth/google/login` and exchanges the returned hash `code` via `POST /api/v1/auth/google/exchange` (`frontend/web/src/app/auth/page.tsx`). The 400 comes from Google when the OAuth client/redirect URI config does not match. Backend/ops must ensure the Google OAuth client has the exact authorized redirect URI `https://<api-host>/api/v1/auth/google/callback` (and the API env points to that client), and that `GOOGLE_FRONTEND_CALLBACK_URL=https://mixe-ng.com/auth/callback` matches the deployed frontend callback route. No frontend code change required for this error.
 - **Missing `/email-verified` frontend route:** backend verification success/invalid redirects point to `{WEB_BASE_URL}/email-verified`, which does not exist in the frontend (would 404). Either the backend should redirect to an existing route (e.g. `/auth` or `/verify-email`) or the frontend will add that page.
 - **Landing page is static** (fresh from Figma): 7 buttons + 17 links on desktop, 5 buttons + 13 links on mobile — none wired to routes/handlers yet. See `docs/frontend-note.md` for the full inventory. When wiring, backend endpoints/contracts will be added here.
-- `/auth`, `/auth/callback`, `/verify-email`, `/reset-password` are currently a temporary auth test console, not final product UI.
+- `/auth`, `/auth/callback`, `/verify-email`, `/reset-password`, `/change-password` are currently a temporary auth test console, not final product UI.

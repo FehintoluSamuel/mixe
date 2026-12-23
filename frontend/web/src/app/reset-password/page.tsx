@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { postJson } from "@/lib/api";
 import { MixeLogo } from "@/components/auth-loading";
@@ -9,23 +9,8 @@ import { failureNotice, networkFailureNotice, type AuthNotice } from "@/lib/auth
 
 export default function ResetPasswordPage() {
   const [email, setEmail] = useState("");
-  const [token, setToken] = useState("");
-  const [newPassword, setNewPassword] = useState("");
   const [notice, setNotice] = useState<AuthNotice | null>(null);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    queueMicrotask(() => {
-      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-      setEmail(hash.get("email") ?? "");
-      setToken(hash.get("token") ?? "");
-      window.history.replaceState({}, "", window.location.pathname);
-    });
-  }, []);
-
-  const hasToken = token.length > 0;
-  const canSubmit = email.trim().length > 0 && (!hasToken || newPassword.length > 0) && !busy;
-  const showSuccess = hasToken && notice?.tone === "success";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,33 +18,16 @@ export default function ResetPasswordPage() {
       setNotice({ tone: "error", title: "Enter your email address", detail: "We need it to send a reset link." });
       return;
     }
-    if (hasToken && !newPassword) {
-      setNotice({ tone: "error", title: "Enter a new password", detail: "Choose a password for your account." });
-      return;
-    }
 
     setBusy(true);
-    setNotice({ tone: "info", title: hasToken ? "Updating your password…" : "Sending reset link…" });
+    setNotice({ tone: "info", title: "Sending reset link…" });
     try {
-      if (hasToken) {
-        const result = await postJson("/api/v1/auth/reset-password", {
-          email: email.trim(),
-          token,
-          newPassword,
-        });
-        setNotice(
-          result.ok
-            ? { tone: "success", title: "Password changed", detail: "You can log in now." }
-            : failureNotice(result.status, "reset-password", result.data),
-        );
-      } else {
-        const result = await postJson("/api/v1/auth/forgot-password", { email: email.trim() });
-        setNotice(
-          result.ok
-            ? { tone: "success", title: "Reset link sent", detail: "Check your email for the password reset link." }
-            : failureNotice(result.status, "forgot-password", result.data),
-        );
-      }
+      const result = await postJson("/api/v1/auth/forgot-password", { email: email.trim() });
+      setNotice(
+        result.ok
+          ? { tone: "success", title: "Reset link sent", detail: "Check your email for the password reset link." }
+          : failureNotice(result.status, "forgot-password", result.data),
+      );
     } catch (err) {
       setNotice(networkFailureNotice(err));
     } finally {
@@ -83,7 +51,7 @@ export default function ResetPasswordPage() {
               </Link>
             </div>
 
-            {showSuccess ? (
+            {notice?.tone === "success" ? (
               <div className="ux-mode mt-[34px] flex flex-col items-center sm:mt-[49px]">
                 <div className="ux-scale-in flex h-[88px] w-[88px] items-center justify-center rounded-full bg-[#F2F1EF] sm:h-[118px] sm:w-[118px]">
                   <svg width="46" height="46" viewBox="0 0 61 61" fill="none" aria-hidden="true" className="ux-check sm:h-[61px] sm:w-[61px]">
@@ -94,27 +62,17 @@ export default function ResetPasswordPage() {
 
                 <div className="ux-enter mt-[34px] flex w-full max-w-[539px] flex-col gap-[10px] text-center sm:mt-[48px] sm:gap-[14px]" style={{ animationDelay: "120ms" }}>
                   <h1 className="font-[family-name:var(--font-instrument-serif)] text-[28px] font-normal leading-[1.1] tracking-[0] text-black sm:text-[48px] sm:leading-[51px]">
-                    Password Changed!
+                    Check your email
                   </h1>
                   <p className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] tracking-[0] text-[#76787C] sm:text-[16px] sm:leading-[26px]">
-                    Your password has been updated successfully
+                    If an account exists for {email.trim()}, we’ve sent a link to reset your password.
                   </p>
-                </div>
-
-                <div className="ux-enter mt-[34px] w-full max-w-[539px] sm:mt-[48px]" style={{ animationDelay: "200ms" }}>
-                  <Link
-                    href="/auth"
-                    className="ux-press group flex h-[58px] w-full items-center justify-between rounded-[8px] bg-[#2B2C31] px-[14px] font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] tracking-[0] text-white transition-colors hover:bg-[#17181B] hover:shadow-[0_6px_18px_rgba(0,0,0,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 motion-safe:hover:-translate-y-px sm:h-[80px] sm:rounded-[10px] sm:px-[20px] sm:text-[16px] sm:leading-[30px]"
-                  >
-                    <span>Continue</span>
-                    <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-[3px] sm:h-[32px] sm:w-[32px]" />
-                  </Link>
                 </div>
 
                 <Link
                   href="/auth"
-                  className="ux-enter mt-[22px] font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] tracking-[0] text-[#17181B] transition-colors hover:text-[#5F6368] sm:mt-[31px] sm:text-[14px] sm:leading-[30px]"
-                  style={{ animationDelay: "260ms" }}
+                  className="ux-enter mt-[34px] font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] tracking-[0] text-[#17181B] transition-colors hover:text-[#5F6368] sm:mt-[48px] sm:text-[14px] sm:leading-[30px]"
+                  style={{ animationDelay: "200ms" }}
                 >
                   Back to sign in
                 </Link>
@@ -129,9 +87,7 @@ export default function ResetPasswordPage() {
                     Reset your password
                   </h1>
                   <p className="mt-[12px] font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] tracking-[0] text-[#5F6368] sm:mt-[16px] sm:text-[16px] sm:leading-[28px]">
-                    {hasToken
-                      ? "Choose a new password for your Mixe account."
-                      : "Enter the email you use for Mixe and we’ll send you a link to reset your password."}
+                    Enter the email you use for Mixe and we’ll send you a link to reset your password.
                   </p>
                 </div>
 
@@ -158,29 +114,6 @@ export default function ResetPasswordPage() {
                         />
                       </div>
                     </div>
-
-                    {hasToken ? (
-                      <div className="flex flex-col gap-[5px] sm:gap-[6px]">
-                        <label htmlFor="newPassword" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] tracking-[0] text-[#17181B] sm:text-[14px] sm:leading-[24px]">
-                          New password
-                        </label>
-                        <div className="flex h-[46px] w-full items-center rounded-[8px] border-[0.5px] border-[#76787C] bg-white px-[13px] transition-colors focus-within:border-[#17181B] sm:h-[63px] sm:rounded-[10px] sm:px-[17px]">
-                          <input
-                            id="newPassword"
-                            type="password"
-                            autoComplete="new-password"
-                            value={newPassword}
-                            onChange={(event) => {
-                              setNewPassword(event.target.value);
-                              if (notice?.tone === "error") setNotice(null);
-                            }}
-                            placeholder="Enter a new password"
-                            className="h-[22px] w-full bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#8A8D91] sm:h-[30px] sm:text-[14px] sm:leading-[30px]"
-                            aria-describedby="reset-status"
-                          />
-                        </div>
-                      </div>
-                    ) : null}
                   </div>
 
                   <div id="reset-status" className="mt-[14px] sm:mt-[18px]">
@@ -193,10 +126,10 @@ export default function ResetPasswordPage() {
 
                   <button
                     type="submit"
-                    disabled={!canSubmit}
+                    disabled={!email.trim() || busy}
                     className="ux-press group mt-[16px] flex h-[58px] w-full items-center justify-between rounded-[8px] bg-black px-[14px] font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] tracking-[0] text-white transition-colors hover:bg-[#17181B] hover:shadow-[0_6px_18px_rgba(0,0,0,0.12)] disabled:cursor-not-allowed disabled:bg-black disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 motion-safe:hover:-translate-y-px sm:mt-[22px] sm:h-[80px] sm:rounded-[10px] sm:px-[20px] sm:text-[16px] sm:leading-[30px]"
                   >
-                    <span key={busy ? "busy" : "idle"} className="ux-fade">{busy ? "Please wait..." : hasToken ? "Reset password" : "Send reset link"}</span>
+                    <span key={busy ? "busy" : "idle"} className="ux-fade">{busy ? "Please wait..." : "Send reset link"}</span>
                     <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-[3px] sm:h-[32px] sm:w-[32px]" />
                   </button>
                 </form>
