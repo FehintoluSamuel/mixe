@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { API_BASE_URL, getJson, postJson } from "@/lib/api";
+import { AuthFormSkeleton, LogoLoader, MixeLogo } from "@/components/auth-loading";
 
 type AuthUser = { id: string; email: string; displayName: string; role: string };
 
@@ -37,25 +38,13 @@ function toUser(data: unknown): AuthUser | null {
   return id || email ? { id, email, displayName, role } : null;
 }
 
-function MixeLogo({ className = "" }: { className?: string }) {
-  return (
-    <div className={`relative h-[34.83px] w-[111px] shrink-0 ${className}`}>
-      <div className="absolute left-0 top-[2.84px] h-[22.66px] w-[24.34px] rounded-[2.595px] border-[1.526px] border-[#040404]" />
-      <div className="absolute left-[6.5px] top-[9.34px] h-[22.66px] w-[24.34px] rounded-[2.595px] border-[1.526px] border-[#040404]" />
-      <span className="absolute left-[35.88px] top-0 flex h-[34.83px] items-center whitespace-nowrap font-[family-name:var(--font-playfair-display)] text-[30.529px] font-normal italic leading-none tracking-[0] text-[#000000]">
-        mixe
-        <span className="font-[family-name:var(--font-noto-sans)] font-medium not-italic">.</span>
-      </span>
-    </div>
-  );
-}
-
 export default function AuthPage() {
   const [mode, setMode] = useState<"login" | "register">("register");
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [exchangingCode, setExchangingCode] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
   const [session, setSession] = useState<AuthSession | null>(null);
 
@@ -74,6 +63,7 @@ export default function AuthPage() {
       if (!code) return;
       void (async () => {
         setBusy(true);
+        setExchangingCode(true);
         setMessage({ tone: "info", text: "Exchanging Google sign-in code..." });
         try {
           const result = await postJson<AuthSession>("/api/v1/auth/google/exchange", { code });
@@ -87,6 +77,7 @@ export default function AuthPage() {
           setMessage({ tone: "error", text: `Network error: ${errorMessage(err)}` });
         } finally {
           setBusy(false);
+          setExchangingCode(false);
           window.history.replaceState({}, "", window.location.pathname);
         }
       })();
@@ -193,6 +184,11 @@ export default function AuthPage() {
               <div className="h-px w-[246.014px] max-w-full flex-1 bg-[#C3C8CB]" />
             </div>
 
+            {exchangingCode ? (
+              <div className="w-full sm:ml-[46px] sm:w-[539px]">
+                <AuthFormSkeleton fields={2} />
+              </div>
+            ) : (
             <form className="w-full" onSubmit={handleSubmit}>
               {isRegister ? (
                 <div className="sm:mt-0">
@@ -269,12 +265,17 @@ export default function AuthPage() {
                 </div>
               )}
             </form>
+            )}
 
-            {message && (
+            {message && busy && message.tone === "info" ? (
+              <div className="mt-3 w-full rounded-[8px] bg-[#F8F7F5] px-3 py-2 sm:ml-[46px] sm:mt-5 sm:w-[539px] sm:rounded-[10px] sm:px-4 sm:py-3">
+                <LogoLoader label={message.text} />
+              </div>
+            ) : message ? (
               <div className={`mt-3 w-full rounded-[8px] px-3 py-2 font-[family-name:var(--font-onest)] text-[11px] leading-[16px] sm:ml-[46px] sm:mt-5 sm:w-[539px] sm:rounded-[10px] sm:px-4 sm:py-3 sm:text-[13px] sm:leading-[20px] ${message.tone === "ok" ? "bg-[#E8F3EE] text-[#1F5A45]" : message.tone === "error" ? "bg-[#FDECEB] text-[#8A2F2A]" : "bg-[#F8F7F5] text-[#76787C]"}`}>
                 {message.text}
               </div>
-            )}
+            ) : null}
 
             {session?.user && (
               <p className="mt-3 font-[family-name:var(--font-onest)] text-[12px] leading-[20px] text-[#76787C] sm:ml-[46px]">Signed in as {session.user.displayName || session.user.email}</p>

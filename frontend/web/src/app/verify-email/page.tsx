@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { postJson } from "@/lib/api";
+import { AuthFormSkeleton, LogoLoader, MixeLogo } from "@/components/auth-loading";
 
 const CODE_LENGTH = 6;
 
@@ -171,16 +172,7 @@ export default function VerifyEmailPage() {
         <div className="w-full bg-white sm:w-[624px] sm:max-w-full sm:overflow-hidden sm:rounded-[16px] sm:shadow-[-1px_1px_16.9px_1px_rgba(0,0,0,0.03)]">
           <div className="mx-auto w-full max-w-[390px] bg-white px-[14px] pb-[28px] pt-[14px] sm:w-auto sm:max-w-none sm:px-[44px] sm:pb-[49px] sm:pt-[49px]">
             <div className="flex items-center justify-between gap-4">
-              <div className="origin-top-left scale-[0.75] sm:scale-100">
-                <div className="relative h-[34.83px] w-[111px] shrink-0" aria-label="Mixe">
-                  <div className="absolute left-0 top-[2.84px] h-[22.66px] w-[24.34px] rounded-[2.595px] border-[1.526px] border-[#040404]" />
-                  <div className="absolute left-[6.5px] top-[9.34px] h-[22.66px] w-[24.34px] rounded-[2.595px] border-[1.526px] border-[#040404]" />
-                  <span className="absolute left-[35.88px] top-0 flex h-[34.83px] items-center whitespace-nowrap font-[family-name:var(--font-playfair-display)] text-[30.529px] font-normal italic leading-none tracking-[0] text-[#000000]">
-                    mixe
-                    <span className="font-[family-name:var(--font-noto-sans)] font-medium not-italic">.</span>
-                  </span>
-                </div>
-              </div>
+              <div className="origin-top-left scale-[0.75] sm:scale-100"><MixeLogo /></div>
               <Link
                 href="/auth"
                 aria-label="Close and return to sign in"
@@ -208,6 +200,11 @@ export default function VerifyEmailPage() {
               </p>
             </div>
 
+            {linkMode ? (
+              <div className="mt-[20px] sm:mt-[28px]">
+                <AuthFormSkeleton fields={1} code />
+              </div>
+            ) : (
             <form className="mt-[20px] sm:mt-[28px]" onSubmit={handleSubmit} noValidate>
               <div className="flex flex-col gap-[14px] sm:gap-[20px]">
                 <div className="flex flex-col gap-[5px] sm:gap-[6px]">
@@ -306,7 +303,9 @@ export default function VerifyEmailPage() {
                 aria-live="polite"
                 role="status"
               >
-                {status ? (
+                {busy || linkMode ? (
+                  <LogoLoader label={status} />
+                ) : status ? (
                   <span className="inline-flex items-start gap-[8px] sm:gap-[10px]">
                     {ok === true ? (
                       <span aria-hidden="true" className="mt-[3px] inline-flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full border border-[#2F6A4F] text-[10px] leading-none text-[#2F6A4F]">
@@ -346,6 +345,7 @@ export default function VerifyEmailPage() {
                 </button>
               )}
             </form>
+            )}
 
             <p className="mt-[20px] font-[family-name:var(--font-onest)] text-[12px] leading-[20px] text-[#5F6368] sm:mt-[28px] sm:text-[14px] sm:leading-[24px]">
               Wrong account?{" "}
