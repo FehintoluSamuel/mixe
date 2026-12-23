@@ -37,12 +37,12 @@ function toUser(data: unknown): AuthUser | null {
   return id || email ? { id, email, displayName, role } : null;
 }
 
-function MixeLogo() {
+function MixeLogo({ className = "" }: { className?: string }) {
   return (
-    <div className="relative h-[34.83px] w-[111px] shrink-0">
-      <div className="absolute left-0 top-[6.58px] h-[22.66px] w-[24.34px] rounded-[2.595px] border-[1.526px] border-[#040404]" />
-      <div className="absolute left-[6.29px] top-[13.3px] h-[22.66px] w-[24.34px] rounded-[2.595px] border-[1.526px] border-[#040404]" />
-      <span className="absolute left-[35.88px] top-[6.58px] whitespace-nowrap font-[family-name:var(--font-playfair-display)] text-[30.529px] font-normal italic leading-[normal] tracking-[0] text-[#000000]">
+    <div className={`relative h-[34.83px] w-[111px] shrink-0 ${className}`}>
+      <div className="absolute left-0 top-[2.84px] h-[22.66px] w-[24.34px] rounded-[2.595px] border-[1.526px] border-[#040404]" />
+      <div className="absolute left-[6.5px] top-[9.34px] h-[22.66px] w-[24.34px] rounded-[2.595px] border-[1.526px] border-[#040404]" />
+      <span className="absolute left-[35.88px] top-0 flex h-[34.83px] items-center whitespace-nowrap font-[family-name:var(--font-playfair-display)] text-[30.529px] font-normal italic leading-none tracking-[0] text-[#000000]">
         mixe
         <span className="font-[family-name:var(--font-noto-sans)] font-medium not-italic">.</span>
       </span>
@@ -50,20 +50,7 @@ function MixeLogo() {
   );
 }
 
-function useViewportWidth(fallback = 390) {
-  const [width, setWidth] = useState(fallback);
-  useEffect(() => {
-    const update = () => setWidth(window.innerWidth);
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
-  return width;
-}
-
 export default function AuthPage() {
-  const viewportWidth = useViewportWidth();
-  const mobileScale = Math.min(viewportWidth / 390, 1);
   const [mode, setMode] = useState<"login" | "register">("register");
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
@@ -158,123 +145,123 @@ export default function AuthPage() {
   const isRegister = mode === "register";
 
   return (
-    <main className="min-h-full overflow-x-clip bg-white sm:bg-[#F8F7F5] sm:px-6 sm:py-10">
-      <div className="mx-auto flex min-h-full w-full items-start justify-center sm:min-h-[calc(100vh-3rem)] sm:items-center">
+    <main className="min-h-screen overflow-x-clip bg-white sm:px-6 sm:py-10">
+      <div className="mx-auto flex min-h-screen w-full items-start justify-center sm:min-h-[calc(100vh-3rem)] sm:items-center">
         <div className="w-full bg-white sm:w-[624px] sm:max-w-full sm:overflow-hidden sm:rounded-[16px] sm:[box-shadow:-1px_1px_16.9px_1px_rgba(0,0,0,0.03)]">
-          <div className="mx-auto w-[390px] px-[20px] pb-[40px] pt-[17.6px] max-sm:origin-top sm:w-auto sm:px-0 sm:pb-0 sm:pt-0" style={viewportWidth < 640 ? { zoom: mobileScale } : undefined}>
+          <div className="mx-auto w-full max-w-[390px] px-[14px] pb-[28px] pt-[14px] sm:w-auto sm:max-w-none sm:px-0 sm:pb-0 sm:pt-0">
             <div className="flex w-full items-center justify-between sm:ml-[44px] sm:mt-[49px] sm:w-[536px]">
-              <MixeLogo />
-              <Link href="/" aria-label="Close" className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-full border-[0.5px] border-[#76787C]">
-                <img src="/assets/icons/auth/close-button.svg" alt="" className="h-[32px] w-[32px]" />
+              <div className="origin-top-left scale-[0.75] sm:scale-100"><MixeLogo /></div>
+              <Link href="/" aria-label="Close" className="flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full border-[0.5px] border-[#76787C] sm:h-[48px] sm:w-[48px]">
+                <img src="/assets/icons/auth/close-button.svg" alt="" className="h-[24px] w-[24px] sm:h-[32px] sm:w-[32px]" />
               </Link>
             </div>
 
-            <div className="mt-[29px] flex w-full flex-col sm:ml-[44px] sm:w-[536px]">
-              <span className="font-[family-name:var(--font-onest)] text-[12px] font-extralight uppercase leading-[36px] tracking-[1px] text-[#000000]">Start Free</span>
-              <div className="mt-0 flex w-full flex-col gap-[26px]">
-                <div className="flex w-full flex-col gap-[14px]">
-                  <h1 className="w-full whitespace-nowrap font-[family-name:var(--font-instrument-serif)] text-[32px] font-normal leading-[1.1] tracking-[0] text-[#000000] sm:h-[51px] sm:text-[48px] sm:leading-[51px]">
+            <div className="mt-[20px] flex w-full flex-col sm:ml-[44px] sm:mt-[29px] sm:w-[536px]">
+              <span className="font-[family-name:var(--font-onest)] text-[10px] font-extralight uppercase leading-[26px] tracking-[1px] text-[#000000] sm:text-[12px] sm:leading-[36px]">Start Free</span>
+              <div className="mt-0 flex w-full flex-col gap-[18px] sm:gap-[26px]">
+                <div className="flex w-full flex-col gap-[10px] sm:gap-[14px]">
+                  <h1 className="w-full font-[family-name:var(--font-instrument-serif)] text-[24px] font-normal leading-[1.15] tracking-[0] text-[#000000] sm:h-[51px] sm:whitespace-nowrap sm:text-[48px] sm:leading-[51px]">
                     {isRegister ? "Good style is just a good mix." : "Step back into your wardrobe."}
                   </h1>
-                  <p className={`w-full font-[family-name:var(--font-onest)] text-[16px] font-normal tracking-[0] text-[#76787C] ${isRegister ? "leading-[26px] sm:h-[52px]" : "leading-[26px] sm:h-[26px]"}`}>
+                  <p className={`w-full font-[family-name:var(--font-onest)] text-[12px] font-normal tracking-[0] text-[#76787C] sm:text-[16px] ${isRegister ? "leading-[20px] sm:h-[52px] sm:leading-[26px]" : "leading-[20px] sm:h-[26px] sm:leading-[26px]"}`}>
                     {isRegister
                       ? "Mix colours for your undertone, preview the fit on you, and walk out knowing it works."
                       : "Log in to pick up your saved looks, client previews and colour notes."}
                   </p>
                 </div>
 
-                <div className="flex w-full flex-col gap-[16px] sm:h-[63px] sm:flex-row sm:items-center sm:gap-[28px]">
-                  <a href={`${API_BASE_URL}/api/v1/auth/google/login`} className="flex h-[63px] w-full items-center justify-center rounded-[10px] border-[0.5px] border-[#76787C] sm:w-[254px]">
-                    <div className="flex items-center gap-[9px]">
-                      <img src="/assets/icons/auth/google.svg" alt="" className="h-[24px] w-[24px]" />
-                      <span className="font-[family-name:var(--font-onest)] text-[16px] font-normal leading-[30px] text-[#2B2C31]">Continue with Google</span>
+                <div className="flex w-full flex-col gap-[11px] sm:h-[63px] sm:flex-row sm:items-center sm:gap-[28px]">
+                  <a href={`${API_BASE_URL}/api/v1/auth/google/login`} className="flex h-[46px] w-full items-center justify-center rounded-[8px] border-[0.5px] border-[#76787C] sm:h-[63px] sm:w-[254px] sm:rounded-[10px]">
+                    <div className="flex items-center gap-[7px] sm:gap-[9px]">
+                      <img src="/assets/icons/auth/google.svg" alt="" className="h-[18px] w-[18px] sm:h-[24px] sm:w-[24px]" />
+                      <span className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#2B2C31] sm:text-[16px] sm:leading-[30px]">Continue with Google</span>
                     </div>
                   </a>
-                  <button type="button" onClick={() => setMessage({ tone: "info", text: "Apple sign-in is not available yet." })} className="flex h-[63px] w-full cursor-pointer items-center justify-center rounded-[10px] border-[0.5px] border-[#76787C] bg-transparent sm:w-[254px]">
-                    <div className="flex items-center gap-[9px]">
-                      <img src="/assets/icons/auth/apple.svg" alt="" className="h-[24px] w-[24px]" />
-                      <span className="font-[family-name:var(--font-onest)] text-[16px] font-normal leading-[30px] text-[#2B2C31]">Continue with Apple</span>
+                  <button type="button" onClick={() => setMessage({ tone: "info", text: "Apple sign-in is not available yet." })} className="flex h-[46px] w-full cursor-pointer items-center justify-center rounded-[8px] border-[0.5px] border-[#76787C] bg-transparent sm:h-[63px] sm:w-[254px] sm:rounded-[10px]">
+                    <div className="flex items-center gap-[7px] sm:gap-[9px]">
+                      <img src="/assets/icons/auth/apple.svg" alt="" className="h-[18px] w-[18px] sm:h-[24px] sm:w-[24px]" />
+                      <span className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#2B2C31] sm:text-[16px] sm:leading-[30px]">Continue with Apple</span>
                     </div>
                   </button>
                 </div>
               </div>
             </div>
 
-            <div className={`flex w-full items-center gap-[15px] sm:ml-[46px] sm:w-[532.014px] ${isRegister ? "mt-[13px]" : "mt-[39px]"}`}>
+            <div className={`flex w-full items-center gap-[11px] sm:ml-[46px] sm:w-[532.014px] sm:gap-[15px] ${isRegister ? "mt-[9px] sm:mt-[13px]" : "mt-[27px] sm:mt-[39px]"}`}>
               <div className="h-px w-[246.014px] max-w-full flex-1 bg-[#C3C8CB]" />
-              <span className="font-[family-name:var(--font-onest)] text-[10px] font-normal leading-[26px] text-[#76787C]">or</span>
+              <span className="font-[family-name:var(--font-onest)] text-[9px] font-normal leading-[18px] text-[#76787C] sm:text-[10px] sm:leading-[26px]">or</span>
               <div className="h-px w-[246.014px] max-w-full flex-1 bg-[#C3C8CB]" />
             </div>
 
             <form className="w-full" onSubmit={handleSubmit}>
               {isRegister ? (
                 <div className="sm:mt-0">
-                  <div className="mt-0 flex w-full flex-col gap-[6px] sm:ml-[48px] sm:w-[537px]">
-                    <label htmlFor="displayName" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Full Name</label>
-                    <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
-                      <input id="displayName" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="Amara John" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required={isRegister} autoComplete="name" />
+                  <div className="mt-0 flex w-full flex-col gap-[4px] sm:gap-[6px] sm:ml-[48px] sm:w-[537px]">
+                    <label htmlFor="displayName" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Full Name</label>
+                    <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
+                      <input id="displayName" className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="Amara John" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required={isRegister} autoComplete="name" />
                     </div>
                   </div>
-                  <div className="mt-[21px] flex w-full flex-col gap-[6px] sm:ml-[46px] sm:w-[537px]">
-                    <label htmlFor="email" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Email Address</label>
-                    <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
-                      <input id="email" type="email" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+                  <div className="mt-[15px] flex w-full flex-col gap-[4px] sm:mt-[21px] sm:gap-[6px] sm:ml-[46px] sm:w-[537px]">
+                    <label htmlFor="email" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Email Address</label>
+                    <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
+                      <input id="email" type="email" className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
                     </div>
                   </div>
-                  <div className="mt-[21px] flex w-full flex-col gap-[6px] sm:ml-[48px] sm:w-[537px]">
-                    <label htmlFor="password" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Password</label>
-                    <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
-                      <input id="password" type="password" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete={isRegister ? "new-password" : "current-password"} />
+                  <div className="mt-[15px] flex w-full flex-col gap-[4px] sm:mt-[21px] sm:gap-[6px] sm:ml-[48px] sm:w-[537px]">
+                    <label htmlFor="password" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Password</label>
+                    <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
+                      <input id="password" type="password" className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete={isRegister ? "new-password" : "current-password"} />
                     </div>
                   </div>
-                  <div className="mt-[39px] sm:ml-[48px] sm:w-[539px]">
-                    <button type="submit" disabled={busy} className="flex h-[80px] w-full cursor-pointer items-start rounded-[10px] bg-[#2B2C31] pb-[23px] pl-[20px] pr-[29px] pt-[25px] disabled:opacity-60">
-                      <div className="flex h-[32px] w-full max-w-[490px] items-center justify-between">
-                        <span className="font-[family-name:var(--font-onest)] text-[16px] font-semibold leading-[30px] text-[#FFFFFF]">{busy ? "Please wait..." : "Create my account"}</span>
-                        <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[32px] w-[32px]" />
+                  <div className="mt-[26px] sm:ml-[48px] sm:mt-[39px] sm:w-[539px]">
+                    <button type="submit" disabled={busy} className="flex h-[58px] w-full cursor-pointer items-center rounded-[8px] bg-[#2B2C31] px-[14px] disabled:opacity-60 sm:h-[80px] sm:items-start sm:rounded-[10px] sm:pb-[23px] sm:pl-[20px] sm:pr-[29px] sm:pt-[25px]">
+                      <div className="flex h-[24px] w-full max-w-[490px] items-center justify-between sm:h-[32px]">
+                        <span className="font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] text-[#FFFFFF] sm:text-[16px] sm:leading-[30px]">{busy ? "Please wait..." : "Create my account"}</span>
+                        <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] sm:h-[32px] sm:w-[32px]" />
                       </div>
                     </button>
-                    <p className="mt-[30px] w-full font-[family-name:var(--font-onest)] text-[14px] leading-[30px] text-[#17181B] sm:ml-[157px] sm:w-[214px]">
+                    <p className="mt-[20px] w-full font-[family-name:var(--font-onest)] text-[12px] leading-[20px] text-[#17181B] sm:ml-[157px] sm:mt-[30px] sm:w-[214px] sm:text-[14px] sm:leading-[30px]">
                       <span className="font-normal">Already have an account? </span>
                       <button type="button" onClick={() => { setMode("login"); setMessage(null); }} className="cursor-pointer bg-transparent font-medium underline">Log in</button>
                     </p>
-                    <p className="mt-[13px] w-full font-[family-name:var(--font-onest)] text-[14px] font-light leading-[30px] text-[#76787C] sm:-ml-[2px] sm:w-[537px]">
+                    <p className="mt-[9px] w-full font-[family-name:var(--font-onest)] text-[12px] font-light leading-[20px] text-[#76787C] sm:-ml-[2px] sm:mt-[13px] sm:w-[537px] sm:text-[14px] sm:leading-[30px]">
                       By continuing you agree to our considered approach to your data. We never sell it.
                     </p>
                   </div>
                 </div>
               ) : (
                 <div className="sm:ml-[46px] sm:mt-[13px] sm:w-[539px]">
-                  <div className="flex w-full flex-col gap-[21px]">
-                    <div className="flex w-full flex-col gap-[6px]">
-                      <label htmlFor="email" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Email Address</label>
-                      <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
-                        <input id="email" type="email" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+                  <div className="flex w-full flex-col gap-[15px] sm:gap-[21px]">
+                    <div className="flex w-full flex-col gap-[4px] sm:gap-[6px]">
+                      <label htmlFor="email" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Email Address</label>
+                      <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
+                        <input id="email" type="email" className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
                       </div>
                     </div>
-                    <div className="flex w-full flex-col gap-[6px]">
-                      <label htmlFor="password" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Password</label>
-                      <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
-                        <input id="password" type="password" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+                    <div className="flex w-full flex-col gap-[4px] sm:gap-[6px]">
+                      <label htmlFor="password" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Password</label>
+                      <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
+                        <input id="password" type="password" className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
                       </div>
                       <div className="flex w-full justify-end">
-                        <button type="button" onClick={handleForgotPassword} className="cursor-pointer bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[30px] text-[#76787C] underline">Forgot password?</button>
+                        <button type="button" onClick={handleForgotPassword} className="cursor-pointer bg-transparent font-[family-name:var(--font-onest)] text-[11px] font-normal leading-[22px] text-[#76787C] underline sm:text-[12px] sm:leading-[30px]">Forgot password?</button>
                       </div>
                     </div>
                   </div>
-                  <div className="mt-[30px] flex w-full flex-col gap-[30px]">
-                    <button type="submit" disabled={busy} className="flex h-[80px] w-full cursor-pointer items-start rounded-[10px] bg-[#2B2C31] pb-[23px] pl-[20px] pr-[29px] pt-[25px] disabled:opacity-60">
-                      <div className="flex h-[32px] w-full max-w-[490px] items-center justify-between">
-                        <span className="font-[family-name:var(--font-onest)] text-[16px] font-semibold leading-[30px] text-[#FFFFFF]">{busy ? "Please wait..." : "Log In"}</span>
-                        <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[32px] w-[32px]" />
+                  <div className="mt-[20px] flex w-full flex-col gap-[20px] sm:mt-[30px] sm:gap-[30px]">
+                    <button type="submit" disabled={busy} className="flex h-[58px] w-full cursor-pointer items-center rounded-[8px] bg-[#2B2C31] px-[14px] disabled:opacity-60 sm:h-[80px] sm:items-start sm:rounded-[10px] sm:pb-[23px] sm:pl-[20px] sm:pr-[29px] sm:pt-[25px]">
+                      <div className="flex h-[24px] w-full max-w-[490px] items-center justify-between sm:h-[32px]">
+                        <span className="font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] text-[#FFFFFF] sm:text-[16px] sm:leading-[30px]">{busy ? "Please wait..." : "Log In"}</span>
+                        <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] sm:h-[32px] sm:w-[32px]" />
                       </div>
                     </button>
-                    <div className="flex w-full flex-col gap-[13px]">
-                      <p className="w-full text-center font-[family-name:var(--font-onest)] text-[14px] leading-[30px] text-[#17181B]">
+                    <div className="flex w-full flex-col gap-[9px] sm:gap-[13px]">
+                      <p className="w-full text-center font-[family-name:var(--font-onest)] text-[12px] leading-[20px] text-[#17181B] sm:text-[14px] sm:leading-[30px]">
                         <span className="font-normal">Don&apos;t have an account? </span>
                         <button type="button" onClick={() => { setMode("register"); setMessage(null); }} className="cursor-pointer bg-transparent font-medium underline">Sign up</button>
                       </p>
-                      <p className="w-full font-[family-name:var(--font-onest)] text-[14px] font-light leading-[30px] text-[#76787C]">
+                      <p className="w-full font-[family-name:var(--font-onest)] text-[12px] font-light leading-[20px] text-[#76787C] sm:text-[14px] sm:leading-[30px]">
                         By continuing you agree to our considered approach to your data. We never sell it.
                       </p>
                     </div>
@@ -284,7 +271,7 @@ export default function AuthPage() {
             </form>
 
             {message && (
-              <div className={`mt-5 w-full rounded-[10px] px-4 py-3 font-[family-name:var(--font-onest)] text-[13px] leading-[20px] sm:ml-[46px] sm:w-[539px] ${message.tone === "ok" ? "bg-[#E8F3EE] text-[#1F5A45]" : message.tone === "error" ? "bg-[#FDECEB] text-[#8A2F2A]" : "bg-[#F8F7F5] text-[#76787C]"}`}>
+              <div className={`mt-3 w-full rounded-[8px] px-3 py-2 font-[family-name:var(--font-onest)] text-[11px] leading-[16px] sm:ml-[46px] sm:mt-5 sm:w-[539px] sm:rounded-[10px] sm:px-4 sm:py-3 sm:text-[13px] sm:leading-[20px] ${message.tone === "ok" ? "bg-[#E8F3EE] text-[#1F5A45]" : message.tone === "error" ? "bg-[#FDECEB] text-[#8A2F2A]" : "bg-[#F8F7F5] text-[#76787C]"}`}>
                 {message.text}
               </div>
             )}
