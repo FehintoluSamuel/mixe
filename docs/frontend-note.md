@@ -60,6 +60,8 @@ Small icon controls (8): mobile menu icon, 6 FAQ +/− toggles, newsletter submi
 
 ### Domain (`mixe-ng.com`)
 - Added `metadataBase: https://mixe-ng.com` and `openGraph.url` in `frontend/web/src/app/layout.tsx` so canonical/OG/social URLs resolve to the production domain.
+- Page title is `Mixe`; "Huebox" removed from app metadata and text docs.
+- Favicon replaced with the Mixe logo mark (two overlapping rounded squares): `frontend/web/src/app/icon.svg` (SVG) + regenerated `favicon.ico` (16/32/48px), wired via `metadata.icons` in `layout.tsx`.
 - No hardcoded site domain in frontend code; `hello@mixe.studio` and "mixe studio" copyright are Figma design copy and left as-is.
 - Frontend still connects to the API via `NEXT_PUBLIC_API_BASE_URL` (Render host). CORS/OAuth/redirect URLs are backend env vars — see `docs/frontend-to-backend-handover.md`.
 

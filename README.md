@@ -1,4 +1,4 @@
-# Mixe (Huebox)
+# Mixe
 
 Color-based outfit matching and skin-tone-aware preview app.
 

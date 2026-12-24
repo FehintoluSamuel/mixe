@@ -2,7 +2,7 @@
 
 - Date: 2026-12-18
 - Status: research and product direction only; no code changed for this work
-- Product: Mixe / Huebox
+- Product: Mixe
 - Topic: fixed model images where the user changes the outfit color, especially the top
 
 ## Objective
