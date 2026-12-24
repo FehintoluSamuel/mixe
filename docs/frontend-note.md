@@ -72,8 +72,13 @@ Routes: `/auth`, `/auth/callback`, `/verify-email`, `/reset-password`, `/change-
 - **`/auth/callback`**: preserves query/hash and forwards to `/auth` for Google exchange.
 - **Client-side validation (before API call):** email format (`isValidEmail`), required fields, OTP 6 digits, new password min 8 + confirm match. Malformed email/domain-format typos are rejected locally; account existence/credentials/token validity remain backend-enforced.
 
+## Backend coordination resolved
+- Reset-email link target changed to `/change-password#email=...&token=...` (matches the split flow).
+- Backend verification redirects now land on existing `/verify-email` (`?status=verified&email=...` or `?status=invalid`), no `/email-verified` needed.
+- Register accepts `{ firstName, lastName, email, password }` (preferred) or legacy `{ displayName, email, password }`, deriving `displayName` — frontend can split into First/Last Name. See `docs/backend-to-frontend-notes.md` for all contract updates.
+
 ## Open items
 - Landing-page buttons/links (other than FAQ toggles) not wired to routes/handlers yet.
-- `/email-verified` route referenced by backend verification redirects does not exist (verification currently handled via `/verify-email`).
-- Register form collects a single "Full Name" (`displayName`) today; product requires First/Last Name — backend contract confirmation needed before splitting (see `docs/frontend-to-backend-handover.md`).
-- Backend must change reset-email link target from `/reset-password#...` to `/change-password#...` to match the split flow.
+- `/verify-email` should handle the `?status=verified|invalid` query redirect in addition to the existing OTP/`#email=&token=` modes.
+- Split the register "Full Name" field into First/Last Name and send `{ firstName, lastName, ... }`.
+- Optionally display `avatarUrl` (Google profile image) on Google sign-in / `/me`.
