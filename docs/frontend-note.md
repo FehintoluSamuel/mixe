@@ -52,6 +52,9 @@ Small icon controls (8): mobile menu icon, 6 FAQ +/− toggles, newsletter submi
 - Desktop "01 Read your tone" overlay exported from FigCraft node 209 and placed at exact bounds.
 - Heading typography matched to FigCraft (Playfair italic on specific words only) in "Color that works on real skin", "Good mixing…", "How mixe works".
 
+### Loading UX
+- **Landing skeleton + pulsating logo** (`components/landing-loading.tsx`, wrapped in `app/page.tsx`): on load, renders a full-viewport skeleton mirroring both the desktop (1280px) and mobile (390px) navbar + hero + content bands, with the landing `LogoMark` pulsating (`animate-pulse`, persistent on all devices) in the nav. Real `LandingPage` mounts behind the overlay so its images/fonts load; overlay fades out once `document.fonts.ready` + `window.load` resolve (min 240ms, 3.5s safety cap), then unmounts. `LogoMark` exported from `landing-page.tsx` (no visual change).
+
 ### Interactive work done
 - **FAQ accordion** ("Getting started with Mixe", desktop + mobile): all 6 items collapsed by default; clicking the plus/question toggles expansion (one open at a time) and swaps the plus/minus icon. Added answer copy for the 4 items that had none in the design; shared `FAQ_ITEMS` constant keeps desktop and mobile in sync.
 
@@ -65,10 +68,10 @@ Small icon controls (8): mobile menu icon, 6 FAQ +/− toggles, newsletter submi
 Routes: `/auth`, `/auth/callback`, `/verify-email`, `/reset-password`, `/change-password` (all in `frontend/web/src/app/`). Not final product UI; wired to real backend contracts for integration testing.
 
 - **Shared UI:** balanced Mixe logo (`components/auth-loading.tsx`) across auth pages (landing logo untouched), pulsating logo loader as the persistent loading state on all devices, `AuthFeedback`/inline notices for success/error/info, and motion-safe-gated entrance/press animations.
-- **`/auth`**: register + login modes; Google sign-in link (`/api/v1/auth/google/login`) and callback code exchange; forgot-password link routes to `/reset-password`. Email format validated client-side before submit; password fields have show/hide eye toggle.
+- **`/auth`**: register + login modes; Google sign-in link (`/api/v1/auth/google/login`) and callback code exchange; forgot-password link routes to `/reset-password`. Register collects structured First Name / Last Name (side-by-side on desktop, stacked on mobile) and sends `{ firstName, lastName, email, password }`; both required client-side (max 100 each). Email format validated client-side before submit; password fields have show/hide eye toggle; signed-in state displays `avatarUrl` (Google profile image) when present.
 - **`/reset-password`**: email-only forgot-password step → `POST /api/v1/auth/forgot-password`; shows "Check your email" success state.
 - **`/change-password`**: landed on from emailed reset link (`#email=...&token=...`, hash cleared after read). New + confirm password with show/hide toggles, min-8/match validation, submits `POST /api/v1/auth/reset-password`. Missing/invalid hash shows "Reset link is invalid" with link back to `/reset-password`.
-- **`/verify-email`**: OTP code entry (6 digits) + resend cooldown; also supports link-token verification (`#email=...&token=...`).
+- **`/verify-email`**: OTP code entry (6 digits) + resend cooldown; supports link-token verification (`#email=...&token=...`) and backend redirect outcomes (`?status=verified&email=...` → verified state with "Continue to login"; `?status=invalid` → invalid-link error with OTP/resend fallback).
 - **`/auth/callback`**: preserves query/hash and forwards to `/auth` for Google exchange.
 - **Client-side validation (before API call):** email format (`isValidEmail`), required fields, OTP 6 digits, new password min 8 + confirm match. Malformed email/domain-format typos are rejected locally; account existence/credentials/token validity remain backend-enforced.
 
@@ -79,6 +82,3 @@ Routes: `/auth`, `/auth/callback`, `/verify-email`, `/reset-password`, `/change-
 
 ## Open items
 - Landing-page buttons/links (other than FAQ toggles) not wired to routes/handlers yet.
-- `/verify-email` should handle the `?status=verified|invalid` query redirect in addition to the existing OTP/`#email=&token=` modes.
-- Split the register "Full Name" field into First/Last Name and send `{ firstName, lastName, ... }`.
-- Optionally display `avatarUrl` (Google profile image) on Google sign-in / `/me`.

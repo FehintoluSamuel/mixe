@@ -21,16 +21,33 @@ export default function VerifyEmailPage() {
 
   useEffect(() => {
     queueMicrotask(() => {
+      const search = new URLSearchParams(window.location.search);
+      const status = search.get("status");
+      const queryEmail = search.get("email");
       const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
       const hashEmail = hash.get("email");
       const token = hash.get("token");
 
-      if (hashEmail) {
-        setEmail(hashEmail);
+      const fromEmail = hashEmail || queryEmail;
+      if (fromEmail) {
+        setEmail(fromEmail);
         setEmailFromLink(true);
       }
 
       window.history.replaceState({}, "", window.location.pathname);
+
+      if (status === "verified") {
+        setNotice({ tone: "success", title: "Email verified", detail: "You can log in now." });
+        return;
+      }
+      if (status === "invalid") {
+        setNotice({
+          tone: "error",
+          title: "Verification link is invalid",
+          detail: "The link may have expired or been used already. Enter the 6-digit code below or request a new one.",
+        });
+        return;
+      }
 
       if (!hashEmail || !token) {
         return;
@@ -205,7 +222,11 @@ export default function VerifyEmailPage() {
                 Verify your email
               </h1>
               <p className="mt-[12px] font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] tracking-[0] text-[#5F6368] sm:mt-[16px] sm:text-[16px] sm:leading-[28px]">
-                {emailFromLink ? (
+                {ok === true ? (
+                  <>
+                    <span className="font-medium text-[#17181B]">{emailDisplay}</span> is verified. Continue to log in to your Mixe account.
+                  </>
+                ) : emailFromLink ? (
                   <>
                     We sent a 6-digit code to <span className="font-medium text-[#17181B]">{emailDisplay}</span>. Enter it below to confirm your account.
                   </>

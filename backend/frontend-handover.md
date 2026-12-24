@@ -43,7 +43,7 @@ Scope: **frontend ↔ backend auth integration** (`frontend/web` ↔ `backend/ap
 
 | Method | Path | Frontend sends | Frontend expects / behavior |
 |---|---|---|---|
-| POST | `/api/v1/auth/register` | `{ firstName?: string, lastName?: string, displayName?: string, email: string, password: string }` (preferred: `firstName`+`lastName`; legacy: `displayName`; trimmed) | `202` success: UI shows "Account created. Check your email..." and switches to login. `400` validation if no name supplied. Non-2xx: JSON/text error surfaced by status mapping. **No session is assumed on register.** |
+| POST | `/api/v1/auth/register` | `{ firstName: string, lastName: string, email: string, password: string }` (frontend sends First/Last Name; backend also accepts legacy `displayName`; trimmed) | `202` success: UI shows "Account created. Check your email..." and switches to login. `400` validation if no name supplied. Non-2xx: JSON/text error surfaced by status mapping. **No session is assumed on register.** |
 | POST | `/api/v1/auth/login` | `{ email: string, password: string, rememberMe: false }` | `200` + `AuthSession` JSON. Frontend stores session in memory, calls `/me` if `user` missing, shows signed-in state. |
 | GET | `/api/v1/auth/me` | `Authorization: Bearer <accessToken>` | `200` + user object (`id`, `email`, `displayName`, `avatarUrl`, `role`). Frontend normalizes `id/Id`, `email/Email`, `displayName/name/Name`, `role/Role`. |
 | POST | `/api/v1/auth/refresh` | no body, `X-Requested-With: XMLHttpRequest`, cookie credentials | `200` + `AuthSession` (not currently wired into UI flow, but client/helper exists). |
@@ -148,13 +148,14 @@ type AuthSession = {
 - No new `/api/v1/auth/change-password` endpoint is needed.
 
 ## Register name contract
-- Frontend currently sends `displayName` (single Full Name field).
+- Frontend sends `{ firstName, lastName, email, password }` (structured First/Last Name fields; both required client-side, max 100 each).
 - Backend now accepts either `{ firstName, lastName, email, password }` (preferred) or legacy `{ displayName, email, password }`; when first/last name are provided, backend derives and stores `displayName` as `"First Last"`. Max lengths: `firstName`/`lastName` 100, `displayName` 200; at least one of first/last or displayName required (else `400`).
 - Backend does **not** parse bio data (first/last name, skin tone, undertone, season) from a single Full Name string — collect structured fields explicitly in the frontend.
 - Frontend can switch to First/Last Name fields without breaking existing clients.
 
 ## Profile image (avatar)
 - Google sign-in requests Google's `profile`/`email` scopes and reads the `picture` claim. `AuthUser` (login, google/exchange) and `GET /api/v1/auth/me` include `avatarUrl?: string | null` — a Google-hosted HTTPS URL on Google sign-in, `null` for local accounts.
+- Frontend displays `avatarUrl` (Google profile image) on the signed-in state in `/auth` when present; local accounts show no avatar.
 - No image upload/management endpoint exists yet; avatar is not copied to R2.
 
 ## Known gaps / coordination needed

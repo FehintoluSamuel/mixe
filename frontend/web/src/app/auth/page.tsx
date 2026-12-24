@@ -7,7 +7,7 @@ import { AuthFormSkeleton, LogoLoader, MixeLogo } from "@/components/auth-loadin
 import { AuthFeedback } from "@/components/auth-feedback";
 import { failureNotice, invalidEmailNotice, isValidEmail, networkFailureNotice, type AuthNotice } from "@/lib/auth-feedback";
 
-type AuthUser = { id: string; email: string; displayName: string; role: string };
+type AuthUser = { id: string; email: string; displayName: string; role: string; avatarUrl?: string | null };
 
 type AuthSession = {
   accessToken: string;
@@ -23,13 +23,16 @@ function toUser(data: unknown): AuthUser | null {
   const email = String(v.email ?? v.Email ?? "");
   const displayName = String(v.displayName ?? v.name ?? v.Name ?? "");
   const role = String(v.role ?? v.Role ?? "");
-  return id || email ? { id, email, displayName, role } : null;
+  const rawAvatar = v.avatarUrl ?? v.AvatarUrl;
+  const avatarUrl = typeof rawAvatar === "string" && rawAvatar.trim() ? rawAvatar.trim() : null;
+  return id || email ? { id, email, displayName, role, avatarUrl } : null;
 }
 
 export default function AuthPage() {
   const [mode, setMode] = useState<"login" | "register">("register");
   const [switched, setSwitched] = useState(false);
-  const [displayName, setDisplayName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -96,9 +99,15 @@ export default function AuthPage() {
       setNotice(invalidEmailNotice());
       return;
     }
+    if (mode === "register" && (!firstName.trim() || !lastName.trim())) {
+      setNotice({ tone: "error", title: "Enter your first and last name", detail: "We use your name to personalise your Mixe experience." });
+      return;
+    }
     await run(mode === "login" ? "Logging in…" : "Creating account…", async () => {
       const path = mode === "login" ? "/api/v1/auth/login" : "/api/v1/auth/register";
-      const body = mode === "login" ? { email: email.trim(), password, rememberMe: false } : { displayName: displayName.trim(), email: email.trim(), password };
+      const body = mode === "login"
+        ? { email: email.trim(), password, rememberMe: false }
+        : { firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), password };
       const result = await postJson<AuthSession>(path, body);
       if (result.ok && mode === "login") {
         const next = result.data as AuthSession;
@@ -204,10 +213,18 @@ export default function AuthPage() {
             <form key={mode} className={`${switched ? "ux-mode" : "ux-enter"} w-full`} style={switched ? undefined : { animationDelay: "240ms" }} onSubmit={handleSubmit}>
               {isRegister ? (
                 <div className="sm:mt-0">
-                  <div className="mt-0 flex w-full flex-col gap-[4px] sm:gap-[6px] sm:ml-[48px] sm:w-[537px]">
-                    <label htmlFor="displayName" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Full Name</label>
-                    <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 focus-within:border-[#17181B] focus-within:shadow-[0_0_0_3px_rgba(43,44,49,0.06)] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
-                      <input id="displayName" className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="Amara John" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required={isRegister} autoComplete="name" />
+                  <div className="mt-0 flex w-full flex-col gap-[15px] sm:ml-[48px] sm:w-[537px] sm:flex-row sm:gap-[16px]">
+                    <div className="flex flex-1 flex-col gap-[4px] sm:gap-[6px]">
+                      <label htmlFor="firstName" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">First Name</label>
+                      <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 focus-within:border-[#17181B] focus-within:shadow-[0_0_0_3px_rgba(43,44,49,0.06)] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
+                        <input id="firstName" className="h-[22px] w-full bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="Amara" value={firstName} onChange={(e) => setFirstName(e.target.value)} required={isRegister} autoComplete="given-name" maxLength={100} />
+                      </div>
+                    </div>
+                    <div className="flex flex-1 flex-col gap-[4px] sm:gap-[6px]">
+                      <label htmlFor="lastName" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Last Name</label>
+                      <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 focus-within:border-[#17181B] focus-within:shadow-[0_0_0_3px_rgba(43,44,49,0.06)] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
+                        <input id="lastName" className="h-[22px] w-full bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="John" value={lastName} onChange={(e) => setLastName(e.target.value)} required={isRegister} autoComplete="family-name" maxLength={100} />
+                      </div>
                     </div>
                   </div>
                   <div className="mt-[15px] flex w-full flex-col gap-[4px] sm:mt-[21px] sm:gap-[6px] sm:ml-[46px] sm:w-[537px]">
@@ -294,7 +311,17 @@ export default function AuthPage() {
             ) : null}
 
             {session?.user && (
-              <p className="mt-3 font-[family-name:var(--font-onest)] text-[12px] leading-[20px] text-[#76787C] sm:ml-[46px]">Signed in as {session.user.displayName || session.user.email}</p>
+              <div className="ux-mode mt-3 flex items-center gap-[10px] sm:ml-[46px]">
+                {session.user.avatarUrl ? (
+                  <img
+                    src={session.user.avatarUrl}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="h-[28px] w-[28px] shrink-0 rounded-full border-[0.5px] border-[#C3C8CB] object-cover"
+                  />
+                ) : null}
+                <p className="font-[family-name:var(--font-onest)] text-[12px] leading-[20px] text-[#76787C]">Signed in as {session.user.displayName || session.user.email}</p>
+              </div>
             )}
 
             <div className="hidden sm:block sm:h-[49px]" />

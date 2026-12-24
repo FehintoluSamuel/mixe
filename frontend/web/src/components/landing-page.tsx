@@ -97,7 +97,7 @@ function LooksTabs() {
   );
 }
 
-function LogoMark({ light = false }: { light?: boolean }) {
+export function LogoMark({ light = false }: { light?: boolean }) {
   const text = light ? "text-[#FFF]" : "text-[#000]";
   const border = light ? "border-[#C3C8CB]" : "border-[color(display-p3_0.0171_0.0171_0.0171)]";
   return (
