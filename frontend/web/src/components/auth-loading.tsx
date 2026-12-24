@@ -29,7 +29,7 @@ export function LogoLoader({ label }: { label?: string }) {
 }
 
 function SkeletonLine({ className = "" }: { className?: string }) {
-  return <div className={`rounded-[8px] bg-[#F2F1EF] motion-safe:animate-pulse sm:rounded-[10px] ${className}`} aria-hidden="true" />;
+  return <div className={`rounded-[8px] bg-[#F2F1EF] animate-pulse sm:rounded-[10px] ${className}`} aria-hidden="true" />;
 }
 
 export function AuthFormSkeleton({ fields = 2, code = false }: { fields?: number; code?: boolean }) {

@@ -187,7 +187,7 @@ export function LandingExperience({ children }: { children: ReactNode }) {
       {children}
       {!ready ? (
         <div
-          className={`fixed inset-0 z-[100] overflow-y-auto bg-white motion-safe:transition-opacity motion-safe:duration-300 ${revealing ? "opacity-0" : "opacity-100"}`}
+          className={`fixed inset-0 z-[100] overflow-y-auto bg-white transition-opacity duration-300 ${revealing ? "opacity-0" : "opacity-100"}`}
           aria-hidden={revealing}
         >
           <LandingSkeleton />

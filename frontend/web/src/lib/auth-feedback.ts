@@ -54,6 +54,41 @@ export function isValidEmail(value: string): boolean {
   return /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/.test(domain);
 }
 
+export type FieldName = "firstName" | "lastName" | "email" | "password" | "confirmPassword" | "code";
+export type FieldErrors = Partial<Record<FieldName, string>>;
+
+const FIELD_KEYS: Record<string, FieldName> = {
+  firstname: "firstName",
+  "first-name": "firstName",
+  lastname: "lastName",
+  "last-name": "lastName",
+  displayname: "firstName",
+  email: "email",
+  password: "password",
+  newpassword: "password",
+  "new-password": "password",
+  confirmpassword: "confirmPassword",
+  "confirm-password": "confirmPassword",
+  code: "code",
+  otp: "code",
+};
+
+export function extractFieldErrors(data: unknown): FieldErrors {
+  if (!data || typeof data !== "object") return {};
+  const errors = (data as Record<string, unknown>).errors;
+  if (!errors || typeof errors !== "object") return {};
+  const out: FieldErrors = {};
+  for (const [rawKey, rawValue] of Object.entries(errors as Record<string, unknown>)) {
+    const field = FIELD_KEYS[rawKey.toLowerCase()];
+    if (!field || out[field]) continue;
+    const first = (Array.isArray(rawValue) ? rawValue : [rawValue]).find(
+      (value): value is string => typeof value === "string" && value.trim().length > 0,
+    );
+    if (first) out[field] = first.trim();
+  }
+  return out;
+}
+
 export function invalidEmailNotice(): AuthNotice {
   return {
     tone: "error",

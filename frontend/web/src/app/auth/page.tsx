@@ -4,8 +4,8 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { API_BASE_URL, getJson, postJson } from "@/lib/api";
 import { AuthFormSkeleton, LogoLoader, MixeLogo } from "@/components/auth-loading";
-import { AuthFeedback } from "@/components/auth-feedback";
-import { failureNotice, invalidEmailNotice, isValidEmail, networkFailureNotice, type AuthNotice } from "@/lib/auth-feedback";
+import { AuthFeedback, FieldError } from "@/components/auth-feedback";
+import { failureNotice, extractFieldErrors, invalidEmailNotice, isValidEmail, networkFailureNotice, type AuthNotice, type FieldErrors, type FieldName } from "@/lib/auth-feedback";
 
 type AuthUser = { id: string; email: string; displayName: string; role: string; avatarUrl?: string | null };
 
@@ -31,6 +31,7 @@ function toUser(data: unknown): AuthUser | null {
 export default function AuthPage() {
   const [mode, setMode] = useState<"login" | "register">("register");
   const [switched, setSwitched] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -95,12 +96,10 @@ export default function AuthPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!isValidEmail(email)) {
-      setNotice(invalidEmailNotice());
-      return;
-    }
-    if (mode === "register" && (!firstName.trim() || !lastName.trim())) {
-      setNotice({ tone: "error", title: "Enter your first and last name", detail: "We use your name to personalise your Mixe experience." });
+    const errors = validateFields();
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setNotice(null);
       return;
     }
     await run(mode === "login" ? "Logging in…" : "Creating account…", async () => {
@@ -129,21 +128,35 @@ export default function AuthPage() {
         setMode("login");
         return;
       }
-      setNotice(failureNotice(result.status, mode, result.data));
+      const serverFieldErrors = extractFieldErrors(result.data);
+      setFieldErrors(serverFieldErrors);
+      if (Object.keys(serverFieldErrors).length === 0) {
+        setNotice(failureNotice(result.status, mode, result.data));
+      } else {
+        setNotice(null);
+      }
     });
   }
 
   async function handleForgotPassword() {
     if (!isValidEmail(email)) {
-      setNotice(invalidEmailNotice());
+      setFieldErrors({ email: invalidEmailNotice().detail });
+      setNotice(null);
       return;
     }
+    setFieldErrors({});
     await run("Sending reset link…", async () => {
       const result = await postJson("/api/v1/auth/forgot-password", { email: email.trim() });
       if (result.ok) {
         setNotice({ tone: "success", title: "Reset link sent", detail: "Check your email for the password reset link." });
       } else {
-        setNotice(failureNotice(result.status, "forgot-password", result.data));
+        const serverFieldErrors = extractFieldErrors(result.data);
+        setFieldErrors(serverFieldErrors);
+        if (Object.keys(serverFieldErrors).length === 0) {
+          setNotice(failureNotice(result.status, "forgot-password", result.data));
+        } else {
+          setNotice(null);
+        }
       }
     });
   }
@@ -154,6 +167,23 @@ export default function AuthPage() {
     setMode(next);
     setSwitched(true);
     setNotice(null);
+    setFieldErrors({});
+  }
+
+  function clearFieldError(field: FieldName) {
+    setFieldErrors((current) => (current[field] ? { ...current, [field]: undefined } : current));
+  }
+
+  function validateFields(): FieldErrors {
+    const errors: FieldErrors = {};
+    if (isRegister) {
+      if (!firstName.trim()) errors.firstName = "Enter your first name.";
+      if (!lastName.trim()) errors.lastName = "Enter your last name.";
+    }
+    if (!isValidEmail(email)) errors.email = invalidEmailNotice().detail;
+    if (!password) errors.password = "Enter your password.";
+    else if (isRegister && password.length < 8) errors.password = "Use at least 8 characters.";
+    return errors;
   }
 
   return (
@@ -168,7 +198,7 @@ export default function AuthPage() {
               </Link>
             </div>
 
-            <div className="ux-enter flex w-full flex-col sm:ml-[44px] sm:mt-[29px] sm:w-[536px]" style={{ animationDelay: "60ms" }}>
+            <div className="ux-enter flex w-full flex-col sm:ml-[44px] sm:mt-[29px] sm:w-[536px]" style={{ animationDelay: "45ms" }}>
               <span className="font-[family-name:var(--font-onest)] text-[10px] font-extralight uppercase leading-[26px] tracking-[1px] text-[#000000] sm:text-[12px] sm:leading-[36px]">Start Free</span>
               <div className="mt-0 flex w-full flex-col gap-[18px] sm:gap-[26px]">
                 <div key={mode} className={`${switched ? "ux-mode" : "ux-enter"} flex w-full flex-col gap-[10px] sm:gap-[14px]`}>
@@ -182,7 +212,7 @@ export default function AuthPage() {
                   </p>
                 </div>
 
-                <div className="ux-enter flex w-full flex-col gap-[11px] sm:h-[63px] sm:flex-row sm:items-center sm:gap-[28px]" style={{ animationDelay: "120ms" }}>
+                <div className="ux-enter flex w-full flex-col gap-[11px] sm:h-[63px] sm:flex-row sm:items-center sm:gap-[28px]" style={{ animationDelay: "90ms" }}>
                   <a href={`${API_BASE_URL}/api/v1/auth/google/login`} className="ux-press flex h-[46px] w-full items-center justify-center rounded-[8px] border-[0.5px] border-[#76787C] hover:border-[#17181B] hover:shadow-[0_2px_10px_rgba(0,0,0,0.06)] sm:h-[63px] sm:w-[254px] sm:rounded-[10px]">
                     <div className="flex items-center gap-[7px] sm:gap-[9px]">
                       <img src="/assets/icons/auth/google.svg" alt="" className="h-[18px] w-[18px] sm:h-[24px] sm:w-[24px]" />
@@ -199,7 +229,7 @@ export default function AuthPage() {
               </div>
             </div>
 
-            <div className={`ux-enter flex w-full items-center gap-[11px] sm:ml-[46px] sm:w-[532.014px] sm:gap-[15px] ${isRegister ? "mt-[9px] sm:mt-[13px]" : "mt-[27px] sm:mt-[39px]"}`} style={{ animationDelay: "180ms" }}>
+            <div className={`ux-enter flex w-full items-center gap-[11px] sm:ml-[46px] sm:w-[532.014px] sm:gap-[15px] ${isRegister ? "mt-[9px] sm:mt-[13px]" : "mt-[27px] sm:mt-[39px]"}`} style={{ animationDelay: "135ms" }}>
               <div className="h-px w-[246.014px] max-w-full flex-1 bg-[#C3C8CB]" />
               <span className="font-[family-name:var(--font-onest)] text-[9px] font-normal leading-[18px] text-[#76787C] sm:text-[10px] sm:leading-[26px]">or</span>
               <div className="h-px w-[246.014px] max-w-full flex-1 bg-[#C3C8CB]" />
@@ -210,43 +240,47 @@ export default function AuthPage() {
                 <AuthFormSkeleton fields={2} />
               </div>
             ) : (
-            <form key={mode} className={`${switched ? "ux-mode" : "ux-enter"} w-full`} style={switched ? undefined : { animationDelay: "240ms" }} onSubmit={handleSubmit}>
+            <form key={mode} noValidate className={`${switched ? "ux-mode" : "ux-enter"} w-full`} style={switched ? undefined : { animationDelay: "180ms" }} onSubmit={handleSubmit}>
               {isRegister ? (
                 <div className="sm:mt-0">
                   <div className="mt-0 flex w-full flex-col gap-[15px] sm:ml-[48px] sm:w-[537px] sm:flex-row sm:gap-[16px]">
-                    <div className="flex flex-1 flex-col gap-[4px] sm:gap-[6px]">
-                      <label htmlFor="firstName" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">First Name</label>
-                      <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 focus-within:border-[#17181B] focus-within:shadow-[0_0_0_3px_rgba(43,44,49,0.06)] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
-                        <input id="firstName" className="h-[22px] w-full bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="Amara" value={firstName} onChange={(e) => setFirstName(e.target.value)} required={isRegister} autoComplete="given-name" maxLength={100} />
+                    <div className="group/field flex flex-1 flex-col gap-[4px] sm:gap-[6px]">
+                      <label htmlFor="firstName" className="ux-field-label font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">First Name</label>
+                      <div className={`ux-field flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px] ${fieldErrors.firstName ? "ux-field-error" : ""}`}>
+                        <input id="firstName" aria-invalid={Boolean(fieldErrors.firstName)} aria-describedby={fieldErrors.firstName ? "firstName-error" : undefined} className="h-[22px] w-full bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="Amara" value={firstName} onChange={(e) => { setFirstName(e.target.value); clearFieldError("firstName"); }} required={isRegister} autoComplete="given-name" maxLength={100} />
                       </div>
+                      <FieldError id="firstName-error" message={fieldErrors.firstName} />
                     </div>
-                    <div className="flex flex-1 flex-col gap-[4px] sm:gap-[6px]">
-                      <label htmlFor="lastName" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Last Name</label>
-                      <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 focus-within:border-[#17181B] focus-within:shadow-[0_0_0_3px_rgba(43,44,49,0.06)] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
-                        <input id="lastName" className="h-[22px] w-full bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="John" value={lastName} onChange={(e) => setLastName(e.target.value)} required={isRegister} autoComplete="family-name" maxLength={100} />
+                    <div className="group/field flex flex-1 flex-col gap-[4px] sm:gap-[6px]">
+                      <label htmlFor="lastName" className="ux-field-label font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Last Name</label>
+                      <div className={`ux-field flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px] ${fieldErrors.lastName ? "ux-field-error" : ""}`}>
+                        <input id="lastName" aria-invalid={Boolean(fieldErrors.lastName)} aria-describedby={fieldErrors.lastName ? "lastName-error" : undefined} className="h-[22px] w-full bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="John" value={lastName} onChange={(e) => { setLastName(e.target.value); clearFieldError("lastName"); }} required={isRegister} autoComplete="family-name" maxLength={100} />
                       </div>
+                      <FieldError id="lastName-error" message={fieldErrors.lastName} />
                     </div>
                   </div>
-                  <div className="mt-[15px] flex w-full flex-col gap-[4px] sm:mt-[21px] sm:gap-[6px] sm:ml-[46px] sm:w-[537px]">
-                    <label htmlFor="email" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Email Address</label>
-                    <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 focus-within:border-[#17181B] focus-within:shadow-[0_0_0_3px_rgba(43,44,49,0.06)] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
-                      <input id="email" type="email" className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+                  <div className="group/field mt-[15px] flex w-full flex-col gap-[4px] sm:mt-[21px] sm:gap-[6px] sm:ml-[46px] sm:w-[537px]">
+                    <label htmlFor="email" className="ux-field-label font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Email Address</label>
+                    <div className={`ux-field flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px] ${fieldErrors.email ? "ux-field-error" : ""}`}>
+                      <input id="email" type="email" aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? "email-error" : undefined} className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => { setEmail(e.target.value); clearFieldError("email"); }} required autoComplete="email" />
                     </div>
+                    <FieldError id="email-error" message={fieldErrors.email} />
                   </div>
-                  <div className="mt-[15px] flex w-full flex-col gap-[4px] sm:mt-[21px] sm:gap-[6px] sm:ml-[48px] sm:w-[537px]">
-                    <label htmlFor="password" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Password</label>
-                    <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 focus-within:border-[#17181B] focus-within:shadow-[0_0_0_3px_rgba(43,44,49,0.06)] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
-                      <input id="password" type={showPassword ? "text" : "password"} className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete={isRegister ? "new-password" : "current-password"} />
+                  <div className="group/field mt-[15px] flex w-full flex-col gap-[4px] sm:mt-[21px] sm:gap-[6px] sm:ml-[48px] sm:w-[537px]">
+                    <label htmlFor="password" className="ux-field-label font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Password</label>
+                    <div className={`ux-field flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px] ${fieldErrors.password ? "ux-field-error" : ""}`}>
+                      <input id="password" type={showPassword ? "text" : "password"} aria-invalid={Boolean(fieldErrors.password)} aria-describedby={fieldErrors.password ? "password-error" : undefined} className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="At least 8 characters" value={password} onChange={(e) => { setPassword(e.target.value); clearFieldError("password"); }} required autoComplete={isRegister ? "new-password" : "current-password"} />
                       <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className="ux-press ml-auto flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 sm:h-[32px] sm:w-[32px]">
                         <img src={showPassword ? "/assets/icons/auth/visible-off.svg" : "/assets/icons/auth/visible.svg"} alt="" className="h-[16px] w-[16px] sm:h-[19px] sm:w-[19px]" />
                       </button>
                     </div>
+                    <FieldError id="password-error" message={fieldErrors.password} />
                   </div>
                   <div className="mt-[26px] sm:ml-[48px] sm:mt-[39px] sm:w-[539px]">
-                    <button type="submit" disabled={busy} className="ux-press group flex h-[58px] w-full cursor-pointer items-center rounded-[8px] bg-[#2B2C31] px-[14px] hover:bg-[#17181B] hover:shadow-[0_6px_18px_rgba(0,0,0,0.12)] disabled:opacity-60 motion-safe:hover:-translate-y-px sm:h-[80px] sm:items-start sm:rounded-[10px] sm:pb-[23px] sm:pl-[20px] sm:pr-[29px] sm:pt-[25px]">
+                    <button type="submit" disabled={busy} className="ux-press group flex h-[58px] w-full cursor-pointer items-center rounded-[8px] bg-[#2B2C31] px-[14px] hover:bg-[#17181B] hover:shadow-[0_6px_18px_rgba(0,0,0,0.12)] disabled:opacity-60 hover:-translate-y-px sm:h-[80px] sm:items-start sm:rounded-[10px] sm:pb-[23px] sm:pl-[20px] sm:pr-[29px] sm:pt-[25px]">
                       <div className="flex h-[24px] w-full max-w-[490px] items-center justify-between sm:h-[32px]">
                         <span key={busy ? "busy" : "idle"} className="ux-fade font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] text-[#FFFFFF] sm:text-[16px] sm:leading-[30px]">{busy ? "Please wait..." : "Create my account"}</span>
-                        <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-[3px] sm:h-[32px] sm:w-[32px]" />
+                        <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] transition-transform duration-200 group-hover:translate-x-[3px] sm:h-[32px] sm:w-[32px]" />
                       </div>
                     </button>
                     <p className="mt-[20px] w-full font-[family-name:var(--font-onest)] text-[12px] leading-[20px] text-[#17181B] sm:ml-[157px] sm:mt-[30px] sm:w-[214px] sm:text-[14px] sm:leading-[30px]">
@@ -261,30 +295,32 @@ export default function AuthPage() {
               ) : (
                 <div className="sm:ml-[46px] sm:mt-[13px] sm:w-[539px]">
                   <div className="flex w-full flex-col gap-[15px] sm:gap-[21px]">
-                    <div className="flex w-full flex-col gap-[4px] sm:gap-[6px]">
-                      <label htmlFor="email" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Email Address</label>
-                      <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 focus-within:border-[#17181B] focus-within:shadow-[0_0_0_3px_rgba(43,44,49,0.06)] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
-                        <input id="email" type="email" className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+                    <div className="group/field flex w-full flex-col gap-[4px] sm:gap-[6px]">
+                      <label htmlFor="email" className="ux-field-label font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Email Address</label>
+                      <div className={`ux-field flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px] ${fieldErrors.email ? "ux-field-error" : ""}`}>
+                        <input id="email" type="email" aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? "email-error" : undefined} className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => { setEmail(e.target.value); clearFieldError("email"); }} required autoComplete="email" />
                       </div>
+                      <FieldError id="email-error" message={fieldErrors.email} />
                     </div>
-                    <div className="flex w-full flex-col gap-[4px] sm:gap-[6px]">
-                      <label htmlFor="password" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Password</label>
-                      <div className="flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 focus-within:border-[#17181B] focus-within:shadow-[0_0_0_3px_rgba(43,44,49,0.06)] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px]">
-                        <input id="password" type={showPassword ? "text" : "password"} className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+                    <div className="group/field flex w-full flex-col gap-[4px] sm:gap-[6px]">
+                      <label htmlFor="password" className="ux-field-label font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] text-[#000000] sm:text-[14px] sm:leading-[30px]">Password</label>
+                      <div className={`ux-field flex h-[46px] w-full items-start rounded-[8px] border-[0.5px] border-[#76787C] px-[13px] pt-[12px] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] sm:pt-[17px] ${fieldErrors.password ? "ux-field-error" : ""}`}>
+                        <input id="password" type={showPassword ? "text" : "password"} aria-invalid={Boolean(fieldErrors.password)} aria-describedby={fieldErrors.password ? "password-error" : undefined} className="h-[22px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#76787C] sm:h-[30px] sm:text-[14px] sm:leading-[30px]" placeholder="At least 8 characters" value={password} onChange={(e) => { setPassword(e.target.value); clearFieldError("password"); }} required autoComplete="current-password" />
                         <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className="ux-press ml-auto flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 sm:h-[32px] sm:w-[32px]">
                           <img src={showPassword ? "/assets/icons/auth/visible-off.svg" : "/assets/icons/auth/visible.svg"} alt="" className="h-[16px] w-[16px] sm:h-[19px] sm:w-[19px]" />
                         </button>
                       </div>
+                      <FieldError id="password-error" message={fieldErrors.password} />
                       <div className="flex w-full justify-end">
                         <button type="button" onClick={handleForgotPassword} className="cursor-pointer bg-transparent font-[family-name:var(--font-onest)] text-[11px] font-normal leading-[22px] text-[#76787C] underline transition-colors hover:text-[#17181B] sm:text-[12px] sm:leading-[30px]">Forgot password?</button>
                       </div>
                     </div>
                   </div>
                   <div className="mt-[20px] flex w-full flex-col gap-[20px] sm:mt-[30px] sm:gap-[30px]">
-                    <button type="submit" disabled={busy} className="ux-press group flex h-[58px] w-full cursor-pointer items-center rounded-[8px] bg-[#2B2C31] px-[14px] hover:bg-[#17181B] hover:shadow-[0_6px_18px_rgba(0,0,0,0.12)] disabled:opacity-60 motion-safe:hover:-translate-y-px sm:h-[80px] sm:items-start sm:rounded-[10px] sm:pb-[23px] sm:pl-[20px] sm:pr-[29px] sm:pt-[25px]">
+                    <button type="submit" disabled={busy} className="ux-press group flex h-[58px] w-full cursor-pointer items-center rounded-[8px] bg-[#2B2C31] px-[14px] hover:bg-[#17181B] hover:shadow-[0_6px_18px_rgba(0,0,0,0.12)] disabled:opacity-60 hover:-translate-y-px sm:h-[80px] sm:items-start sm:rounded-[10px] sm:pb-[23px] sm:pl-[20px] sm:pr-[29px] sm:pt-[25px]">
                       <div className="flex h-[24px] w-full max-w-[490px] items-center justify-between sm:h-[32px]">
                         <span key={busy ? "busy" : "idle"} className="ux-fade font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] text-[#FFFFFF] sm:text-[16px] sm:leading-[30px]">{busy ? "Please wait..." : "Log In"}</span>
-                        <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-[3px] sm:h-[32px] sm:w-[32px]" />
+                        <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] transition-transform duration-200 group-hover:translate-x-[3px] sm:h-[32px] sm:w-[32px]" />
                       </div>
                     </button>
                     <div className="flex w-full flex-col gap-[9px] sm:gap-[13px]">

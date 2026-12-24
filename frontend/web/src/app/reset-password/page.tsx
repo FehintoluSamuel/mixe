@@ -4,30 +4,35 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { postJson } from "@/lib/api";
 import { LogoLoader, MixeLogo } from "@/components/auth-loading";
-import { AuthFeedback } from "@/components/auth-feedback";
-import { failureNotice, invalidEmailNotice, isValidEmail, networkFailureNotice, type AuthNotice } from "@/lib/auth-feedback";
+import { AuthFeedback, FieldError } from "@/components/auth-feedback";
+import { extractFieldErrors, failureNotice, invalidEmailNotice, isValidEmail, networkFailureNotice, type AuthNotice, type FieldErrors } from "@/lib/auth-feedback";
 
 export default function ResetPasswordPage() {
   const [email, setEmail] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [notice, setNotice] = useState<AuthNotice | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!isValidEmail(email)) {
-      setNotice(invalidEmailNotice());
+      setFieldErrors({ email: invalidEmailNotice().detail });
+      setNotice(null);
       return;
     }
+    setFieldErrors({});
 
     setBusy(true);
     setNotice({ tone: "info", title: "Sending reset link…" });
     try {
       const result = await postJson("/api/v1/auth/forgot-password", { email: email.trim() });
-      setNotice(
-        result.ok
-          ? { tone: "success", title: "Reset link sent", detail: "Check your email for the password reset link." }
-          : failureNotice(result.status, "forgot-password", result.data),
-      );
+      if (result.ok) {
+        setNotice({ tone: "success", title: "Reset link sent", detail: "Check your email for the password reset link." });
+      } else {
+        const serverFieldErrors = extractFieldErrors(result.data);
+        setFieldErrors(serverFieldErrors);
+        setNotice(Object.keys(serverFieldErrors).length === 0 ? failureNotice(result.status, "forgot-password", result.data) : null);
+      }
     } catch (err) {
       setNotice(networkFailureNotice(err));
     } finally {
@@ -60,7 +65,7 @@ export default function ResetPasswordPage() {
                   </svg>
                 </div>
 
-                <div className="ux-enter mt-[34px] flex w-full max-w-[539px] flex-col gap-[10px] text-center sm:mt-[48px] sm:gap-[14px]" style={{ animationDelay: "120ms" }}>
+                <div className="ux-enter mt-[34px] flex w-full max-w-[539px] flex-col gap-[10px] text-center sm:mt-[48px] sm:gap-[14px]" style={{ animationDelay: "90ms" }}>
                   <h1 className="font-[family-name:var(--font-instrument-serif)] text-[28px] font-normal leading-[1.1] tracking-[0] text-black sm:text-[48px] sm:leading-[51px]">
                     Check your email
                   </h1>
@@ -72,14 +77,14 @@ export default function ResetPasswordPage() {
                 <Link
                   href="/auth"
                   className="ux-enter mt-[34px] font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] tracking-[0] text-[#17181B] transition-colors hover:text-[#5F6368] sm:mt-[48px] sm:text-[14px] sm:leading-[30px]"
-                  style={{ animationDelay: "200ms" }}
+                  style={{ animationDelay: "180ms" }}
                 >
                   Back to sign in
                 </Link>
               </div>
             ) : (
               <>
-                <div className="ux-enter mt-[22px] max-w-[460px] sm:mt-[32px]" style={{ animationDelay: "60ms" }}>
+                <div className="ux-enter mt-[22px] max-w-[460px] sm:mt-[32px]" style={{ animationDelay: "45ms" }}>
                   <p className="font-[family-name:var(--font-onest)] text-[10px] font-light uppercase leading-[16px] tracking-[1px] text-[#17181B] sm:text-[12px] sm:leading-[20px]">
                     Account access
                   </p>
@@ -91,13 +96,13 @@ export default function ResetPasswordPage() {
                   </p>
                 </div>
 
-                <form className="ux-enter mt-[20px] sm:mt-[28px]" style={{ animationDelay: "120ms" }} onSubmit={handleSubmit} noValidate>
+                <form className="ux-enter mt-[20px] sm:mt-[28px]" style={{ animationDelay: "90ms" }} onSubmit={handleSubmit} noValidate>
                   <div className="flex flex-col gap-[14px] sm:gap-[20px]">
-                    <div className="flex flex-col gap-[5px] sm:gap-[6px]">
-                      <label htmlFor="email" className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] tracking-[0] text-[#17181B] sm:text-[14px] sm:leading-[24px]">
+                    <div className="group/field flex flex-col gap-[5px] sm:gap-[6px]">
+                      <label htmlFor="email" className="ux-field-label font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] tracking-[0] text-[#17181B] sm:text-[14px] sm:leading-[24px]">
                         Email address
                       </label>
-                      <div className="flex h-[46px] w-full items-center rounded-[8px] border-[0.5px] border-[#76787C] bg-white px-[13px] transition-colors focus-within:border-[#17181B] sm:h-[63px] sm:rounded-[10px] sm:px-[17px]">
+                      <div className={`ux-field flex h-[46px] w-full items-center rounded-[8px] border-[0.5px] border-[#76787C] bg-white px-[13px] sm:h-[63px] sm:rounded-[10px] sm:px-[17px] ${fieldErrors.email ? "ux-field-error" : ""}`}>
                         <input
                           id="email"
                           type="email"
@@ -106,13 +111,16 @@ export default function ResetPasswordPage() {
                           value={email}
                           onChange={(event) => {
                             setEmail(event.target.value);
+                            setFieldErrors((current) => (current.email ? { ...current, email: undefined } : current));
                             if (notice?.tone === "error") setNotice(null);
                           }}
                           placeholder="amarajohn@gmail.com"
                           className="h-[22px] w-full bg-transparent font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[22px] text-[#17181B] outline-none placeholder:text-[#8A8D91] sm:h-[30px] sm:text-[14px] sm:leading-[30px]"
-                          aria-describedby="reset-status"
+                          aria-invalid={Boolean(fieldErrors.email)}
+                          aria-describedby={fieldErrors.email ? "email-error" : "reset-status"}
                         />
                       </div>
+                      <FieldError id="email-error" message={fieldErrors.email} />
                     </div>
                   </div>
 
@@ -127,14 +135,14 @@ export default function ResetPasswordPage() {
                   <button
                     type="submit"
                     disabled={busy}
-                    className="ux-press group mt-[16px] flex h-[58px] w-full items-center justify-between rounded-[8px] bg-black px-[14px] font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] tracking-[0] text-white transition-colors hover:bg-[#17181B] hover:shadow-[0_6px_18px_rgba(0,0,0,0.12)] disabled:cursor-not-allowed disabled:bg-black disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 motion-safe:hover:-translate-y-px sm:mt-[22px] sm:h-[80px] sm:rounded-[10px] sm:px-[20px] sm:text-[16px] sm:leading-[30px]"
+                    className="ux-press group mt-[16px] flex h-[58px] w-full items-center justify-between rounded-[8px] bg-black px-[14px] font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] tracking-[0] text-white transition-colors hover:bg-[#17181B] hover:shadow-[0_6px_18px_rgba(0,0,0,0.12)] disabled:cursor-not-allowed disabled:bg-black disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 hover:-translate-y-px sm:mt-[22px] sm:h-[80px] sm:rounded-[10px] sm:px-[20px] sm:text-[16px] sm:leading-[30px]"
                   >
                     <span key={busy ? "busy" : "idle"} className="ux-fade">{busy ? "Please wait..." : "Send reset link"}</span>
-                    <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-[3px] sm:h-[32px] sm:w-[32px]" />
+                    <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] shrink-0 transition-transform duration-200 group-hover:translate-x-[3px] sm:h-[32px] sm:w-[32px]" />
                   </button>
                 </form>
 
-                <p className="ux-enter mt-[20px] font-[family-name:var(--font-onest)] text-[12px] leading-[20px] text-[#5F6368] sm:mt-[28px] sm:text-[14px] sm:leading-[24px]" style={{ animationDelay: "180ms" }}>
+                <p className="ux-enter mt-[20px] font-[family-name:var(--font-onest)] text-[12px] leading-[20px] text-[#5F6368] sm:mt-[28px] sm:text-[14px] sm:leading-[24px]" style={{ animationDelay: "135ms" }}>
                   Remembered your password?{" "}
                   <Link
                     href="/auth"

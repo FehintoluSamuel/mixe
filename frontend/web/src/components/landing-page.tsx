@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { API_BASE_URL, getJson, postJson } from "@/lib/api";
+import { FieldError } from "@/components/auth-feedback";
+import { extractFieldErrors, failureNotice, invalidEmailNotice, isValidEmail, networkFailureNotice, type FieldErrors, type FieldName } from "@/lib/auth-feedback";
 
 const MOBILE_DESIGN_WIDTH = 390;
 const DESKTOP_DESIGN_WIDTH = 1280;
@@ -163,6 +165,14 @@ function DesktopLanding() {
   const [password, setPassword] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
   const [authMsg, setAuthMsg] = useState<{ tone: "ok" | "error" | "info"; text: string } | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+
+  function clearFieldError(field: FieldName) {
+    setFieldErrors((current) => (current[field] ? { ...current, [field]: undefined } : current));
+    if (authMsg?.tone === "error") {
+      setAuthMsg(null);
+    }
+  }
 
   useEffect(() => {
     const node = contentRef.current;
@@ -188,29 +198,40 @@ function DesktopLanding() {
   async function submitAuth(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const mode = authModal ?? "register";
+    const isRegister = mode === "register";
+    const errors: FieldErrors = {};
+    if (isRegister && !displayName.trim()) errors.firstName = "Enter your full name.";
+    if (!isValidEmail(email)) errors.email = invalidEmailNotice().detail;
+    if (!password) errors.password = "Enter your password.";
+    else if (isRegister && password.length < 8) errors.password = "Use at least 8 characters.";
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setAuthMsg(null);
+      return;
+    }
+
     setAuthBusy(true);
     setAuthMsg({ tone: "info", text: mode === "login" ? "Logging in..." : "Creating account..." });
     try {
-      const isRegister = mode === "register";
       const path = isRegister ? "/api/v1/auth/register" : "/api/v1/auth/login";
-      const body = isRegister ? { displayName, email, password } : { email, password, rememberMe: false };
+      const body = isRegister ? { displayName: displayName.trim(), email: email.trim(), password } : { email: email.trim(), password, rememberMe: false };
       const result = await postJson<AuthSession>(path, body);
       if (result.ok && isRegister) {
+        setFieldErrors({});
         setAuthMsg({ tone: "ok", text: "Account created. Check your email to verify, then log in." });
         setAuthModal("login");
       } else if (result.ok) {
+        setFieldErrors({});
         setAuthMsg({ tone: "ok", text: "Logged in." });
       } else {
-        const s = result.status;
-        const text = !isRegister && s === 401 ? "Login failed: wrong email/password, or account does not exist."
-          : !isRegister && s === 403 ? "Login blocked: email is not verified yet."
-          : s === 400 ? "Request rejected. Check the details and try again."
-          : s === 429 ? "Too many attempts. Wait a bit and try again."
-          : `Request failed (HTTP ${s}).`;
-        setAuthMsg({ tone: "error", text });
+        const serverFieldErrors = extractFieldErrors(result.data);
+        setFieldErrors(serverFieldErrors);
+        setAuthMsg(Object.keys(serverFieldErrors).length === 0
+          ? { tone: "error", text: failureNotice(result.status, isRegister ? "register" : "login", result.data).detail ?? "We couldn't complete that request." }
+          : null);
       }
     } catch (err) {
-      setAuthMsg({ tone: "error", text: `Network/CORS error: ${err instanceof Error ? err.message : "Unexpected error"}.` });
+      setAuthMsg({ tone: "error", text: networkFailureNotice(err).detail ?? "We couldn't reach the server." });
     } finally {
       setAuthBusy(false);
     }
@@ -219,7 +240,7 @@ function DesktopLanding() {
   return (
     <div className="mx-auto w-full overflow-x-clip" style={{ height: contentHeight ? `${contentHeight * scale}px` : undefined }}>
       <div ref={contentRef} className="mx-auto w-[1280px] min-w-[1280px] origin-top-left" style={{ zoom: scale }}>
-      <div className="fixed left-1/2 top-0 z-50 h-[106px] w-[1280px] origin-top -translate-x-1/2 bg-white" style={{ zoom: scale }}>
+      <div className="ux-fade fixed left-1/2 top-0 z-50 h-[106px] w-[1280px] origin-top -translate-x-1/2 bg-white" style={{ zoom: scale, animationDelay: "45ms" }}>
         <div className="absolute left-[54px] top-[29px] inline-flex w-max flex-col items-start p-0">
           <LogoMark />
         </div>
@@ -241,16 +262,16 @@ function DesktopLanding() {
           </div>
         </div>
         <div className="absolute left-[878px] top-[29px] flex h-max w-[334px] flex-row items-center gap-[14px] p-0">
-          <button type="button" onClick={() => { setAuthMsg(null); setAuthModal("login"); }} className="flex h-[48px] w-[150px] shrink-0 cursor-pointer flex-row items-center justify-center rounded-[10px] border border-[#C3C8CB] px-[20px] py-0">
+          <button type="button" onClick={() => { setAuthMsg(null); setAuthModal("login"); }} className="ux-press flex h-[48px] w-[150px] shrink-0 cursor-pointer flex-row items-center justify-center rounded-[10px] border border-[#C3C8CB] px-[20px] py-0">
             <span className="font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#17181B]">Log in</span>
           </button>
-          <button type="button" onClick={() => { setAuthMsg(null); setAuthModal("register"); }} className="flex h-[48px] w-[170px] shrink-0 cursor-pointer flex-row items-center justify-center rounded-[10px] bg-[#2B2C31] px-[20px] py-0">
+          <button type="button" onClick={() => { setAuthMsg(null); setAuthModal("register"); }} className="ux-press flex h-[48px] w-[170px] shrink-0 cursor-pointer flex-row items-center justify-center rounded-[10px] bg-[#2B2C31] px-[20px] py-0">
             <span className="font-[family-name:var(--font-onest)] text-[14px] font-semibold text-white">Start Mixing</span>
           </button>
         </div>
       </div>
       <div className="h-[106px] w-[1280px] bg-white" />
-      <section className="flex h-[725px] flex-col items-start self-stretch p-0">
+      <section className="ux-enter flex h-[725px] flex-col items-start self-stretch p-0" style={{ animationDelay: "45ms" }}>
           <div className="relative h-[725px] shrink-0 self-stretch overflow-hidden bg-white">
             <div className="absolute inset-0 h-[725px] w-[1280px] overflow-hidden">
               <div className="absolute left-[692px] top-[666px] h-[11px] w-[102px]">
@@ -261,10 +282,10 @@ function DesktopLanding() {
                 <img src={"/assets/icons/landing-page/hero-cta-primary-bg.svg"} alt="" className="absolute -left-[11.9px] -top-[11.9px] h-[34.8px] w-[170.8px] max-w-none" />
               </div>
               <div className="absolute left-[53px] top-[613px] flex h-max w-[334px] flex-row items-center gap-[14px] p-0">
-                <button className="flex h-[48px] w-[150px] shrink-0 flex-row items-center justify-center rounded-[10px] border border-[#C3C8CB] px-[20px] py-0">
+                <button className="ux-press flex h-[48px] w-[150px] shrink-0 flex-row items-center justify-center rounded-[10px] border border-[#C3C8CB] px-[20px] py-0">
                   <span className="whitespace-nowrap font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#17181B]">See how it works</span>
                 </button>
-                <button className="flex h-[48px] w-[170px] shrink-0 flex-row items-center justify-center rounded-[10px] bg-[#2B2C31] px-[20px] py-0">
+                <button className="ux-press flex h-[48px] w-[170px] shrink-0 flex-row items-center justify-center rounded-[10px] bg-[#2B2C31] px-[20px] py-0">
                   <span className="font-[family-name:var(--font-onest)] text-[14px] font-semibold text-white">Build my pallete</span>
                 </button>
               </div>
@@ -286,7 +307,7 @@ function DesktopLanding() {
           </div>
         </section>
 
-        <section className="relative h-[962px] self-stretch overflow-hidden bg-[#F8F7F5]">
+        <section className="ux-enter relative h-[962px] self-stretch overflow-hidden bg-[#F8F7F5]" style={{ animationDelay: "90ms" }}>
           <div className="absolute left-[284px] top-[118px] flex h-max w-[712px] flex-col items-center gap-[4px] p-0">
             <div className="flex flex-col items-start self-stretch p-0">
               <h2 className="self-stretch text-center font-[family-name:var(--font-onest)] text-[40px] font-medium not-italic leading-[54px] tracking-[-1px] text-[#1A1A1A] [text-wrap-style:balance]">
@@ -326,7 +347,7 @@ function DesktopLanding() {
           ))}
         </section>
 
-        <section className="relative h-[1140px] self-stretch overflow-hidden bg-white">
+        <section className="ux-enter relative h-[1140px] self-stretch overflow-hidden bg-white" style={{ animationDelay: "135ms" }}>
           <div className="absolute left-[53px] top-[175px] flex h-max w-[520px] flex-col items-start gap-[44px] p-0">
             <div className="flex flex-col items-start self-stretch p-0">
               <div className="flex flex-col items-start self-stretch p-0">
@@ -352,7 +373,7 @@ function DesktopLanding() {
                 ))}
               </div>
             </div>
-            <button className="flex h-[56px] w-[232px] flex-row items-center justify-center gap-[22px] rounded-[10px] bg-[#2B2C31] px-[33px] py-0">
+            <button className="ux-press flex h-[56px] w-[232px] flex-row items-center justify-center gap-[22px] rounded-[10px] bg-[#2B2C31] px-[33px] py-0">
               <span className="whitespace-nowrap font-[family-name:var(--font-onest)] text-[14px] font-semibold text-white">Discover your style</span>
               <img src={"/assets/icons/landing-page/nav-next-arrow.svg"} alt="" className="h-[19px] w-[19px] rotate-180" />
             </button>
@@ -390,11 +411,11 @@ function DesktopLanding() {
           </div>
         </section>
 
-        <section className="flex h-[211px] items-center justify-center self-stretch overflow-hidden bg-white px-[10px]">
+        <section className="ux-enter flex h-[211px] items-center justify-center self-stretch overflow-hidden bg-white px-[10px]" style={{ animationDelay: "180ms" }}>
           <img src={"/assets/images/landing-page/brand-strip.png"} alt="" className="h-[103px] w-[1260px] object-cover [aspect-ratio:1260/103]" />
         </section>
 
-        <section className="flex flex-col items-center justify-center gap-[57px] self-stretch overflow-hidden bg-[#F5F5F5] px-[53px] py-[106px]">
+        <section className="ux-enter flex flex-col items-center justify-center gap-[57px] self-stretch overflow-hidden bg-[#F5F5F5] px-[53px] py-[106px]" style={{ animationDelay: "225ms" }}>
           <div className="flex w-[712px] flex-col items-start p-0">
             <h2 className="self-stretch text-center font-[family-name:var(--font-onest)] text-[40px] font-medium not-italic leading-[54px] tracking-[-1px] text-[#1A1A1A] [text-wrap-style:balance]">
               <span className="font-medium">How </span><em className="font-[family-name:var(--font-playfair-display)] font-medium italic">mixe</em><span className="font-medium"> works</span>
@@ -428,7 +449,7 @@ function DesktopLanding() {
           </div>
         </section>
 
-        <section className="relative h-[976px] self-stretch overflow-hidden bg-[#F2F1EF]">
+        <section className="ux-enter relative h-[976px] self-stretch overflow-hidden bg-[#F2F1EF]" style={{ animationDelay: "45ms" }}>
           <div className="absolute left-[61px] top-[103px] flex h-[132px] w-[1179px] flex-col items-center p-0">
             <div className="flex h-max w-[760px] max-w-[760px] flex-col items-start p-0">
               <h2 className="w-[760px] text-center font-[family-name:var(--font-playfair-display)] text-[40px] italic leading-[48px] tracking-[-1px] text-[#1A1A1A] [text-wrap-style:balance]">
@@ -548,7 +569,7 @@ function DesktopLanding() {
           </div>
         </section>
 
-        <section className="relative h-[813px] self-stretch overflow-hidden bg-white">
+        <section className="ux-enter relative h-[813px] self-stretch overflow-hidden bg-white" style={{ animationDelay: "90ms" }}>
           <div className="absolute left-[calc(50%_-_571px)] top-[150px] h-[569px] w-[1142px] overflow-hidden rounded-[16px] bg-[#3D2417]">
             <img src={"/assets/icons/landing-page/create-looks-beige-blob.svg"} alt="" className="absolute -left-[142.8px] top-[87.2px] h-[770.8px] w-[1025.6px] max-w-none" />
             <img src={"/assets/images/landing-page/create-looks-woman.png"} alt="" className="absolute -left-[15px] top-[49px] h-[1090px] w-[727px] object-cover [aspect-ratio:727/1090]" />
@@ -559,14 +580,14 @@ function DesktopLanding() {
             <div className="absolute left-[51px] top-[57px] inline-flex w-max flex-col items-start p-0">
               <LogoMarkSmall light />
             </div>
-            <button className="absolute left-[551px] top-[408px] inline-flex h-max w-max flex-row items-center justify-center gap-[10px] rounded-[6px] bg-[#E4D7C4] px-[38px] py-0">
+            <button className="ux-press absolute left-[551px] top-[408px] inline-flex h-max w-max flex-row items-center justify-center gap-[10px] rounded-[6px] bg-[#E4D7C4] px-[38px] py-0">
               <span className="flex h-[55px] w-[113px] flex-col justify-center font-[family-name:var(--font-onest)] text-[16px] font-normal leading-[79px] text-[#17181B]">Style your look</span>
               <img src={"/assets/icons/landing-page/plus-icon.svg"} alt="" className="h-[25px] w-[25px]" />
             </button>
           </div>
         </section>
 
-        <section className="flex w-[1212px] flex-col items-start justify-start pb-[112px] pl-[67px] pr-[89px] pt-0">
+        <section className="ux-enter flex w-[1212px] flex-col items-start justify-start pb-[112px] pl-[67px] pr-[89px] pt-0" style={{ animationDelay: "135ms" }}>
           <div className="flex w-[1139px] flex-row items-start gap-[160px] p-0">
             <div className="flex h-[665.333px] w-[303px] shrink-0 flex-col items-start gap-[24px] p-0">
               <h2 className="w-[448px] font-[family-name:var(--font-onest)] text-[40px] italic leading-[48px] tracking-[-1px] text-[#1A1A1A] [text-wrap-style:balance]">
@@ -592,7 +613,7 @@ function DesktopLanding() {
                   const isOpen = openFaq === i;
                   return (
                     <div key={i} className="flex flex-col items-start self-stretch border-b border-[#E5E3E0] bg-white p-0">
-                      <button type="button" aria-expanded={isOpen} onClick={() => setOpenFaq(isOpen ? null : i)} className="flex h-max w-full cursor-pointer flex-row items-center justify-between self-stretch px-[16px] py-[18px] text-left">
+                      <button type="button" aria-expanded={isOpen} onClick={() => setOpenFaq(isOpen ? null : i)} className="ux-press flex h-max w-full cursor-pointer flex-row items-center justify-between self-stretch px-[16px] py-[18px] text-left">
                         <span className="font-[family-name:var(--font-dm-sans)] text-[13.5px] font-medium leading-[18.56px] text-[#17181B]">{item.q}</span>
                         <div className={`flex h-[24px] w-[24px] shrink-0 flex-col items-center justify-start rounded-[33554400px] px-0 py-[5px] ${isOpen ? "border border-[#17181B] bg-[#17181B]" : "border border-[#E5E3E0] bg-[#F8F7F5]"}`}>
                           <img src={isOpen ? "/assets/icons/landing-page/faq-open-icon.svg" : "/assets/icons/landing-page/faq-closed-icon.svg"} alt="" className="h-[12px] w-[12px]" />
@@ -622,7 +643,7 @@ function DesktopLanding() {
           </div>
         </section>
 
-        <section className="px-[108px] pb-[80px]">
+        <section className="ux-enter px-[108px] pb-[80px]" style={{ animationDelay: "180ms" }}>
           <div className="inline-flex min-h-[380px] w-full max-w-[1064px] flex-row items-center justify-center gap-[14.937px] overflow-hidden rounded-[32px] border-[1.333px] border-[color(srgb_0.8549_0.8549_0.8706_/_0.6)] bg-[#F7F7F7] py-[1px] pl-[1.333px] pr-[1px]">
             <div className="flex h-max w-[583.729px] flex-col items-start p-[40px_48px]">
               <h2 className="w-[567px] font-[family-name:var(--font-playfair-display)] text-[40px] italic leading-[48px] tracking-[-1px] text-[#1A1A1A] [text-wrap-style:balance]">Are you ready to start mixing?</h2>
@@ -631,7 +652,7 @@ function DesktopLanding() {
               </div>
               <div className="flex flex-row items-center self-stretch pb-0 pl-0 pr-[255.729px] pt-[28px]">
                 <div className="flex flex-col items-start gap-[10px]">
-                  <button className="flex h-[56px] w-[232px] flex-row items-center justify-center gap-[22px] rounded-[10px] bg-[#2B2C31] px-[33px] py-0">
+                  <button className="ux-press flex h-[56px] w-[232px] flex-row items-center justify-center gap-[22px] rounded-[10px] bg-[#2B2C31] px-[33px] py-0">
                     <span className="font-[family-name:var(--font-onest)] text-[16px] font-semibold text-white">Join Mixe</span>
                     <img src={"/assets/icons/landing-page/nav-next-arrow.svg"} alt="" className="h-[19px] w-[19px] rotate-180" />
                   </button>
@@ -643,7 +664,7 @@ function DesktopLanding() {
           </div>
         </section>
 
-        <footer className="flex flex-col items-center self-stretch overflow-hidden bg-white px-[50px] pb-[88.42px] pt-[111px]">
+        <footer className="ux-enter flex flex-col items-center self-stretch overflow-hidden bg-white px-[50px] pb-[88.42px] pt-[111px]" style={{ animationDelay: "225ms" }}>
           <div className="flex w-[1180px] max-w-[1180px] flex-col items-start gap-[40px] self-stretch px-[40px] py-0">
             <div className="grid h-[152.58px] grid-cols-[minmax(0,1.35fr)_minmax(0,0.70fr)_minmax(0,0.70fr)_minmax(0,1.25fr)] grid-rows-[152.58px] gap-[32px] self-stretch">
               <div className="col-start-1 row-start-1 flex h-max flex-col items-start gap-[15.5px] self-stretch justify-self-stretch pb-[37.47px]">
@@ -718,16 +739,16 @@ function DesktopLanding() {
       {authModal && (
         <div className="fixed inset-0 z-[100] overflow-y-auto bg-[rgba(43,44,49,0.78)] px-4 py-6" onMouseDown={(e) => { if (e.target === e.currentTarget) setAuthModal(null); }}>
           <div className="mx-auto flex min-h-full w-full max-w-[624px] items-start justify-center sm:items-center">
-            <div className="w-[624px] max-w-full rounded-[16px] bg-white [box-shadow:-1px_1px_16.9px_1px_rgba(0,0,0,0.03)]">
+            <div className="ux-scale-in w-[624px] max-w-full rounded-[16px] bg-white [box-shadow:-1px_1px_16.9px_1px_rgba(0,0,0,0.03)]">
               <div className="px-[20px] pb-[40px] pt-[17.6px] sm:px-0 sm:pb-[48px] sm:pt-0">
-                <div className="flex w-full items-center justify-between sm:ml-[44px] sm:mt-[49px] sm:w-[536px]">
+                <div className="ux-enter flex w-full items-center justify-between sm:ml-[44px] sm:mt-[49px] sm:w-[536px]" style={{ animationDelay: "45ms" }}>
                   <MixeWordmark />
-                  <button type="button" aria-label="Close" onClick={() => setAuthModal(null)} className="flex h-[48px] w-[48px] shrink-0 cursor-pointer items-center justify-center rounded-full border-[0.5px] border-[#76787C] bg-transparent">
+                  <button type="button" aria-label="Close" onClick={() => setAuthModal(null)} className="ux-press flex h-[48px] w-[48px] shrink-0 cursor-pointer items-center justify-center rounded-full border-[0.5px] border-[#76787C] bg-transparent">
                     <img src="/assets/icons/auth/close-button.svg" alt="" className="h-[32px] w-[32px]" />
                   </button>
                 </div>
 
-                <div className="mt-[29px] flex w-full flex-col sm:ml-[44px] sm:w-[536px]">
+                <div className="ux-enter mt-[29px] flex w-full flex-col sm:ml-[44px] sm:w-[536px]" style={{ animationDelay: "90ms" }}>
                   <span className="font-[family-name:var(--font-onest)] text-[12px] font-extralight uppercase leading-[36px] tracking-[1px] text-[#000000]">Start Free</span>
                   <div className="mt-0 flex w-full flex-col gap-[26px]">
                     <div className="flex w-full flex-col gap-[14px]">
@@ -742,13 +763,13 @@ function DesktopLanding() {
                     </div>
 
                     <div className="flex w-full flex-col gap-[16px] sm:h-[63px] sm:flex-row sm:items-center sm:gap-[28px]">
-                      <a href={`${API_BASE_URL}/api/v1/auth/google/login`} className="flex h-[63px] w-full items-center justify-center rounded-[10px] border-[0.5px] border-[#76787C] sm:w-[254px]">
+                      <a href={`${API_BASE_URL}/api/v1/auth/google/login`} className="ux-press flex h-[63px] w-full items-center justify-center rounded-[10px] border-[0.5px] border-[#76787C] sm:w-[254px]">
                         <div className="flex items-center gap-[9px]">
                           <img src="/assets/icons/auth/google.svg" alt="" className="h-[24px] w-[24px]" />
                           <span className="font-[family-name:var(--font-onest)] text-[16px] font-normal leading-[30px] text-[#2B2C31]">Continue with Google</span>
                         </div>
                       </a>
-                      <button type="button" onClick={() => setAuthMsg({ tone: "info", text: "Apple sign-in is not available yet." })} className="flex h-[63px] w-full cursor-pointer items-center justify-center rounded-[10px] border-[0.5px] border-[#76787C] bg-transparent sm:w-[254px]">
+                      <button type="button" onClick={() => setAuthMsg({ tone: "info", text: "Apple sign-in is not available yet." })} className="ux-press flex h-[63px] w-full cursor-pointer items-center justify-center rounded-[10px] border-[0.5px] border-[#76787C] bg-transparent sm:w-[254px]">
                         <div className="flex items-center gap-[9px]">
                           <img src="/assets/icons/auth/apple.svg" alt="" className="h-[24px] w-[24px]" />
                           <span className="font-[family-name:var(--font-onest)] text-[16px] font-normal leading-[30px] text-[#2B2C31]">Continue with Apple</span>
@@ -764,29 +785,32 @@ function DesktopLanding() {
                   <div className="h-px w-[246.014px] max-w-full flex-1 bg-[#C3C8CB]" />
                 </div>
 
-                <form className="w-full" onSubmit={submitAuth}>
+                <form className="ux-enter w-full" style={{ animationDelay: "135ms" }} onSubmit={submitAuth} noValidate>
                   {authModal === "register" ? (
                     <div className="sm:mt-0">
-                      <div className="mt-0 flex w-full flex-col gap-[6px] sm:ml-[48px] sm:w-[537px]">
-                        <label htmlFor="landing-displayName" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Full Name</label>
-                        <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
-                          <input id="landing-displayName" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="Amara John" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required autoComplete="name" />
+                      <div className="group/field mt-0 flex w-full flex-col gap-[6px] sm:ml-[48px] sm:w-[537px]">
+                        <label htmlFor="landing-displayName" className="ux-field-label font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Full Name</label>
+                        <div className={`ux-field flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px] ${fieldErrors.firstName ? "ux-field-error" : ""}`}>
+                          <input id="landing-displayName" aria-invalid={Boolean(fieldErrors.firstName)} aria-describedby={fieldErrors.firstName ? "landing-name-error" : undefined} className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="Amara John" value={displayName} onChange={(e) => { setDisplayName(e.target.value); clearFieldError("firstName"); }} autoComplete="name" />
                         </div>
+                        <FieldError id="landing-name-error" message={fieldErrors.firstName} />
                       </div>
-                      <div className="mt-[21px] flex w-full flex-col gap-[6px] sm:ml-[46px] sm:w-[537px]">
-                        <label htmlFor="landing-email" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Email Address</label>
-                        <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
-                          <input id="landing-email" type="email" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+                      <div className="group/field mt-[21px] flex w-full flex-col gap-[6px] sm:ml-[46px] sm:w-[537px]">
+                        <label htmlFor="landing-email" className="ux-field-label font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Email Address</label>
+                        <div className={`ux-field flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px] ${fieldErrors.email ? "ux-field-error" : ""}`}>
+                          <input id="landing-email" type="email" aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? "landing-email-error" : undefined} className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => { setEmail(e.target.value); clearFieldError("email"); }} autoComplete="email" />
                         </div>
+                        <FieldError id="landing-email-error" message={fieldErrors.email} />
                       </div>
-                      <div className="mt-[21px] flex w-full flex-col gap-[6px] sm:ml-[48px] sm:w-[537px]">
-                        <label htmlFor="landing-password" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Password</label>
-                        <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
-                          <input id="landing-password" type="password" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="new-password" />
+                      <div className="group/field mt-[21px] flex w-full flex-col gap-[6px] sm:ml-[48px] sm:w-[537px]">
+                        <label htmlFor="landing-password" className="ux-field-label font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Password</label>
+                        <div className={`ux-field flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px] ${fieldErrors.password ? "ux-field-error" : ""}`}>
+                          <input id="landing-password" type="password" aria-invalid={Boolean(fieldErrors.password)} aria-describedby={fieldErrors.password ? "landing-password-error" : undefined} className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="At least 8 characters" value={password} onChange={(e) => { setPassword(e.target.value); clearFieldError("password"); }} autoComplete="new-password" />
                         </div>
+                        <FieldError id="landing-password-error" message={fieldErrors.password} />
                       </div>
                       <div className="mt-[39px] sm:ml-[48px] sm:w-[539px]">
-                        <button type="submit" disabled={authBusy} className="flex h-[80px] w-full cursor-pointer items-start rounded-[10px] bg-[#2B2C31] pb-[23px] pl-[20px] pr-[29px] pt-[25px] disabled:opacity-60">
+                        <button type="submit" disabled={authBusy} className="ux-press flex h-[80px] w-full cursor-pointer items-start rounded-[10px] bg-[#2B2C31] pb-[23px] pl-[20px] pr-[29px] pt-[25px] disabled:opacity-60">
                           <div className="flex h-[32px] w-full max-w-[490px] items-center justify-between">
                             <span className="font-[family-name:var(--font-onest)] text-[16px] font-semibold leading-[30px] text-[#FFFFFF]">{authBusy ? "Please wait..." : "Create my account"}</span>
                             <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[32px] w-[32px]" />
@@ -794,30 +818,32 @@ function DesktopLanding() {
                         </button>
                         <p className="mt-[30px] w-full text-center font-[family-name:var(--font-onest)] text-[14px] leading-[30px] tracking-[0] sm:ml-[157px] sm:w-[214px]">
                           <span className="font-normal text-[#17181B]">Already have an account? </span>
-                          <button type="button" onClick={() => { setAuthMsg(null); setAuthModal("login"); }} className="cursor-pointer bg-transparent p-0 font-medium text-[#17181B] underline [text-decoration-skip-ink:none]">Log in</button>
+                          <button type="button" onClick={() => { setFieldErrors({}); setAuthMsg(null); setAuthModal("login"); }} className="ux-press cursor-pointer bg-transparent p-0 font-medium text-[#17181B] underline [text-decoration-skip-ink:none]">Log in</button>
                         </p>
                         <p className="mt-[13px] w-full text-center font-[family-name:var(--font-onest)] text-[14px] font-light leading-[30px] tracking-[0] text-[#76787C] sm:-ml-[2px] sm:w-[537px]">By continuing you agree to our considered approach to your data. We never sell it.</p>
                       </div>
                     </div>
                   ) : (
                     <div className="sm:mt-0">
-                      <div className="mt-[1px] flex w-full flex-col gap-[6px] sm:ml-[48px] sm:w-[537px]">
-                        <label htmlFor="landing-email-login" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Email Address</label>
-                        <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
-                          <input id="landing-email-login" type="email" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+                      <div className="group/field mt-[1px] flex w-full flex-col gap-[6px] sm:ml-[48px] sm:w-[537px]">
+                        <label htmlFor="landing-email-login" className="ux-field-label font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Email Address</label>
+                        <div className={`ux-field flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px] ${fieldErrors.email ? "ux-field-error" : ""}`}>
+                          <input id="landing-email-login" type="email" aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? "landing-email-login-error" : undefined} className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="amarajohn@gmail.com" value={email} onChange={(e) => { setEmail(e.target.value); clearFieldError("email"); }} autoComplete="email" />
                         </div>
+                        <FieldError id="landing-email-login-error" message={fieldErrors.email} />
                       </div>
-                      <div className="mt-[21px] flex w-full flex-col gap-[6px] sm:ml-[48px] sm:w-[537px]">
-                        <label htmlFor="landing-password-login" className="font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Password</label>
-                        <div className="flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px]">
-                          <input id="landing-password-login" type="password" className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+                      <div className="group/field mt-[21px] flex w-full flex-col gap-[6px] sm:ml-[48px] sm:w-[537px]">
+                        <label htmlFor="landing-password-login" className="ux-field-label font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#000000]">Password</label>
+                        <div className={`ux-field flex h-[63px] w-full items-start rounded-[10px] border-[0.5px] border-[#76787C] px-[17px] pt-[17px] ${fieldErrors.password ? "ux-field-error" : ""}`}>
+                          <input id="landing-password-login" type="password" aria-invalid={Boolean(fieldErrors.password)} aria-describedby={fieldErrors.password ? "landing-password-login-error" : undefined} className="h-[30px] w-full max-w-[235px] bg-transparent font-[family-name:var(--font-onest)] text-[14px] font-normal leading-[30px] text-[#17181B] outline-none placeholder:text-[#76787C]" placeholder="At least 8 characters" value={password} onChange={(e) => { setPassword(e.target.value); clearFieldError("password"); }} autoComplete="current-password" />
                         </div>
+                        <FieldError id="landing-password-login-error" message={fieldErrors.password} />
                       </div>
                       <div className="mt-[24px] flex w-full justify-end sm:ml-[48px] sm:w-[537px]">
-                        <button type="button" onClick={() => setAuthMsg({ tone: "info", text: "Use the auth page for password reset." })} className="cursor-pointer bg-transparent p-0 font-[family-name:var(--font-onest)] text-[14px] font-medium leading-[30px] text-[#17181B] underline [text-decoration-skip-ink:none]">Forgot password?</button>
+                        <button type="button" onClick={() => setAuthMsg({ tone: "info", text: "Use the auth page for password reset." })} className="ux-press cursor-pointer bg-transparent p-0 font-[family-name:var(--font-onest)] text-[14px] font-medium leading-[30px] text-[#17181B] underline [text-decoration-skip-ink:none]">Forgot password?</button>
                       </div>
                       <div className="mt-[28px] sm:ml-[48px] sm:w-[539px]">
-                        <button type="submit" disabled={authBusy} className="flex h-[80px] w-full cursor-pointer items-start rounded-[10px] bg-[#2B2C31] pb-[23px] pl-[20px] pr-[29px] pt-[25px] disabled:opacity-60">
+                        <button type="submit" disabled={authBusy} className="ux-press flex h-[80px] w-full cursor-pointer items-start rounded-[10px] bg-[#2B2C31] pb-[23px] pl-[20px] pr-[29px] pt-[25px] disabled:opacity-60">
                           <div className="flex h-[32px] w-full max-w-[490px] items-center justify-between">
                             <span className="font-[family-name:var(--font-onest)] text-[16px] font-semibold leading-[30px] text-[#FFFFFF]">{authBusy ? "Please wait..." : "Log in"}</span>
                             <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[32px] w-[32px]" />
@@ -825,7 +851,7 @@ function DesktopLanding() {
                         </button>
                         <p className="mt-[30px] w-full text-center font-[family-name:var(--font-onest)] text-[14px] leading-[30px] tracking-[0] text-[#17181B] sm:ml-[134px] sm:w-[271px]">
                           <span className="font-normal">Don&apos;t have an account? </span>
-                          <button type="button" onClick={() => { setAuthMsg(null); setAuthModal("register"); }} className="cursor-pointer bg-transparent p-0 font-semibold underline [text-decoration-skip-ink:none]">Create account</button>
+                          <button type="button" onClick={() => { setFieldErrors({}); setAuthMsg(null); setAuthModal("register"); }} className="ux-press cursor-pointer bg-transparent p-0 font-semibold underline [text-decoration-skip-ink:none]">Create account</button>
                         </p>
                       </div>
                     </div>
@@ -855,7 +881,7 @@ const MOBILE_MENU_ITEMS = [
 
 function MobileHero() {
   return (
-    <section className="relative h-[758px] w-[390px] overflow-hidden bg-[#FFF]">
+    <section className="ux-enter relative h-[758px] w-[390px] overflow-hidden bg-[#FFF]" style={{ animationDelay: "45ms" }}>
       <span className="absolute left-[calc(50%_-_236px)] top-[66px] flex h-[124.551px] w-[472.518px] flex-col justify-center text-center font-[family-name:var(--font-onest)] text-[121.158px] font-semibold uppercase leading-[34.894px] tracking-[-0.08em] text-[#2B2C31]">Colors</span>
 
       <div
@@ -883,8 +909,8 @@ function MobileHero() {
       </div>
 
       <div className="absolute left-[28px] top-[649px] flex h-max w-[334px] flex-row items-center justify-start gap-[14px] p-0">
-        <button className="flex h-[48px] w-[160px] shrink-0 items-center justify-center whitespace-nowrap rounded-[10px] border border-[#C3C8CB] px-[20px] py-0 font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#17181B]">See how it works</button>
-        <button className="flex h-[48px] w-[160px] shrink-0 items-center justify-center rounded-[10px] bg-[#2B2C31] px-[20px] py-0 font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#FFF]">Build my pallete</button>
+        <button className="ux-press flex h-[48px] w-[160px] shrink-0 items-center justify-center whitespace-nowrap rounded-[10px] border border-[#C3C8CB] px-[20px] py-0 font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#17181B]">See how it works</button>
+        <button className="ux-press flex h-[48px] w-[160px] shrink-0 items-center justify-center rounded-[10px] bg-[#2B2C31] px-[20px] py-0 font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#FFF]">Build my pallete</button>
       </div>
 
 
@@ -953,7 +979,7 @@ function MobileColorCards() {
   ];
 
   return (
-    <section className="flex flex-col items-start justify-end self-stretch gap-[55px] overflow-hidden bg-[#F8F7F5] pb-[72px] pl-[35px] pr-0 pt-[93px]">
+    <section className="ux-enter flex flex-col items-start justify-end self-stretch gap-[55px] overflow-hidden bg-[#F8F7F5] pb-[72px] pl-[35px] pr-0 pt-[93px]" style={{ animationDelay: "90ms" }}>
       <div className="flex h-max w-[320px] flex-col items-center justify-start gap-[3px] p-0">
         <span className="h-[44px] self-stretch text-center font-[family-name:var(--font-onest)] text-[24px] font-medium not-italic leading-[54px] tracking-[-1px] text-[#1A1A1A] [text-wrap-style:balance]">
           Color that <em className="font-[family-name:var(--font-playfair-display)] font-normal italic">works</em> on real skin
@@ -961,7 +987,7 @@ function MobileColorCards() {
         <span className="h-max self-stretch text-center font-[family-name:var(--font-onest)] text-[18px] font-normal leading-[32px] tracking-[0px] text-[#64646D]">Every skin tone has its own best colors. Here is what matching looks like in practice.</span>
       </div>
       <div className="image-scroll-viewport flex h-max w-[355px] flex-row overflow-hidden p-0">
-        <div className="flex w-max animate-[image-loop_32s_linear_infinite] flex-row items-center will-change-transform">
+        <div className="ux-marquee flex w-max flex-row items-center will-change-transform">
           {[0, 1].map((copy) => (
             <div key={copy} aria-hidden={copy === 1} className="flex shrink-0 flex-row items-center gap-[16px] pr-[16px]">
               {cards.map((c) => (
@@ -1029,7 +1055,7 @@ function MobileLanding() {
   return (
     <div className="w-full bg-white lg:hidden">
       <div className="mx-auto bg-white" style={{ width: `${MOBILE_DESIGN_WIDTH}px`, zoom: mobileScale }}>
-      <div className="fixed left-1/2 top-0 z-50 h-[86px] w-[390px] origin-top -translate-x-1/2 bg-white" style={{ zoom: mobileScale }}>
+      <div className="ux-fade fixed left-1/2 top-0 z-50 h-[86px] w-[390px] origin-top -translate-x-1/2 bg-white" style={{ zoom: mobileScale, animationDelay: "45ms" }}>
         <div className="absolute left-[28px] top-[27px] flex h-max w-[334px] flex-row items-center justify-between gap-[220px] p-0">
           <div className="h-[25.732px] w-[82px] origin-top-left scale-[0.738]">
             <LogoMark />
@@ -1040,7 +1066,7 @@ function MobileLanding() {
             aria-label="Toggle navigation menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
-            className="flex h-[32px] w-[32px] shrink-0 cursor-pointer flex-row items-center justify-center overflow-hidden p-0"
+            className="ux-press flex h-[32px] w-[32px] shrink-0 cursor-pointer flex-row items-center justify-center overflow-hidden p-0"
           >
             <div className="relative h-[18.16px] w-[24.747px]">
               <img src={"/assets/icons/landing-page/newsletter-arrow.svg"} alt="" className="absolute -left-[1px] -top-[1px] h-[20.16px] w-[26.747px]" />
@@ -1051,7 +1077,7 @@ function MobileLanding() {
         {menuOpen && (
           <div
             ref={menuRef}
-            className="absolute right-[32px] top-[59px] z-20 overflow-hidden rounded-[11px] bg-[#FFFFFF]"
+            className="ux-menu-grow absolute right-[32px] top-[59px] z-20 overflow-hidden rounded-[11px] bg-[#FFFFFF]"
             style={{
               width: "163px",
               height: `${16 + MOBILE_MENU_ITEMS.length * 38 + 16}px`,
@@ -1065,7 +1091,7 @@ function MobileLanding() {
                     key={label}
                     href={href}
                     onClick={() => setMenuOpen(false)}
-                    className="flex h-[38px] w-[73px] cursor-pointer flex-row items-center justify-center rounded-none bg-transparent p-[10px] text-left no-underline"
+                    className="ux-press flex h-[38px] w-[73px] cursor-pointer flex-row items-center justify-center rounded-none bg-transparent p-[10px] text-left no-underline"
                   >
                     <span className="whitespace-nowrap font-[family-name:var(--font-onest)] text-[14px] font-medium leading-[18px] text-[#000000]" style={{ width: `${width}px` }}>{label}</span>
                   </Link>
@@ -1074,7 +1100,7 @@ function MobileLanding() {
                     key={label}
                     type="button"
                     onClick={() => setMenuOpen(false)}
-                    className="flex h-[38px] w-[73px] cursor-pointer flex-row items-center justify-center rounded-none border-0 bg-transparent p-[10px] text-left"
+                    className="ux-press flex h-[38px] w-[73px] cursor-pointer flex-row items-center justify-center rounded-none border-0 bg-transparent p-[10px] text-left"
                   >
                     <span className="whitespace-nowrap font-[family-name:var(--font-onest)] text-[14px] font-medium leading-[18px] text-[#000000]" style={{ width: `${width}px` }}>{label}</span>
                   </button>
@@ -1089,7 +1115,7 @@ function MobileLanding() {
 
       <MobileColorCards />
 
-      <section className="relative mx-auto h-[1363px] w-[390px] max-w-full overflow-hidden bg-white">
+      <section className="ux-enter relative mx-auto h-[1363px] w-[390px] max-w-full overflow-hidden bg-white" style={{ animationDelay: "135ms" }}>
         <div className="absolute left-[38px] top-[94px] flex w-[313px] flex-col items-start gap-[32.92805862426758px] p-0">
           <div className="flex w-[313px] flex-col items-start self-stretch p-0 [gap:0]">
             <div className="flex w-[313px] flex-col items-start self-stretch p-0 [gap:0]">
@@ -1172,9 +1198,9 @@ function MobileLanding() {
         </div>
       </section>
 
-      <section className="mx-auto flex h-[211px] w-[390px] max-w-full items-center justify-center overflow-hidden bg-white px-[10px]"><img src={"/assets/images/landing-page/brand-strip.png"} alt="" className="h-[103px] w-full translate-y-[5%] object-cover object-center" /></section>
+      <section className="ux-enter mx-auto flex h-[211px] w-[390px] max-w-full items-center justify-center overflow-hidden bg-white px-[10px]" style={{ animationDelay: "180ms" }}><img src={"/assets/images/landing-page/brand-strip.png"} alt="" className="h-[103px] w-full translate-y-[5%] object-cover object-center" /></section>
 
-      <section className="relative mx-auto h-[1821px] w-[390px] max-w-full overflow-hidden bg-[#F5F5F5]">
+      <section className="ux-enter relative mx-auto h-[1821px] w-[390px] max-w-full overflow-hidden bg-[#F5F5F5]" style={{ animationDelay: "225ms" }}>
         <div className="absolute left-[35px] top-[69px] flex w-[320px] flex-col items-center gap-[3px] p-0">
           <span className="flex h-[44px] w-[320px] flex-col justify-center self-stretch text-center text-[#1A1A1A] text-[24px] leading-[54px] -tracking-[1px]">
             <span><span className="font-[family-name:var(--font-onest)] font-medium">How </span><span className="font-[family-name:var(--font-playfair-display)] font-medium italic">mixe</span><span className="font-[family-name:var(--font-onest)] font-medium"> works</span></span>
@@ -1243,7 +1269,7 @@ function MobileLanding() {
         </div>
       </section>
 
-      <section className="mx-auto flex h-[1026px] w-[390px] max-w-full flex-col items-center justify-end overflow-hidden bg-white px-[26px] pb-[59.611px] pt-[80px] [gap:0]">
+      <section className="ux-enter mx-auto flex h-[1026px] w-[390px] max-w-full flex-col items-center justify-end overflow-hidden bg-white px-[26px] pb-[59.611px] pt-[80px] [gap:0]" style={{ animationDelay: "45ms" }}>
         <div className="flex w-[338px] flex-col items-center gap-[24px] justify-start p-0 h-max">
           <div className="flex flex-col items-start self-stretch justify-start p-0 h-max [gap:0]">
             <span className="flex h-[48px] w-full flex-col justify-center self-stretch text-center text-[#1A1A1A] font-[family-name:var(--font-onest)] text-[24px] font-medium leading-[36px] -tracking-[1px]"><span>One platform,<em className="font-[family-name:var(--font-playfair-display)] font-normal italic [font-style:italic]"> two ways to create.</em></span></span>
@@ -1353,7 +1379,7 @@ function MobileLanding() {
         </div>
       </section>
 
-      <section className="mx-auto flex h-[817px] w-[390px] max-w-full flex-col items-center justify-start overflow-hidden bg-white px-0 pb-[53px] pt-[47px] [gap:0]">
+      <section className="ux-enter mx-auto flex h-[817px] w-[390px] max-w-full flex-col items-center justify-start overflow-hidden bg-white px-0 pb-[53px] pt-[47px] [gap:0]" style={{ animationDelay: "90ms" }}>
         <div className="relative h-[717px] w-[390px] overflow-hidden rounded-[16px] bg-[#3D2417]">
           <img src={"/assets/images/landing-page/create-looks-mobile-photo.png"} alt="" className="absolute left-[-22px] top-[60px] h-[406px] w-[452px] max-w-none" />
           <div className="absolute left-[48px] top-[60px] h-[24px] w-[76.48px]">
@@ -1377,7 +1403,7 @@ function MobileLanding() {
         </div>
       </section>
 
-      <section className="relative mx-auto h-[1560px] w-[390px] max-w-full overflow-hidden bg-white">
+      <section className="ux-enter relative mx-auto h-[1560px] w-[390px] max-w-full overflow-hidden bg-white" style={{ animationDelay: "135ms" }}>
         <div className="absolute left-[29px] top-[33px] flex w-[332px] flex-col items-start gap-[11px]">
           <div className="flex w-[332px] flex-col items-start">
             <h2 className="w-[332px] font-[family-name:var(--font-onest)] text-[24px] font-normal leading-[48px] tracking-[-1px] text-[#1A1A1A]">
@@ -1418,7 +1444,7 @@ function MobileLanding() {
               const isOpen = openFaq === i;
               return (
                 <div key={i} className="flex w-[352px] flex-col items-start border-b border-[#E5E3E0] bg-white">
-                  <button type="button" aria-expanded={isOpen} onClick={() => setOpenFaq(isOpen ? null : i)} className="flex w-[352px] cursor-pointer items-center justify-between px-[16px] py-[18px] text-left">
+                  <button type="button" aria-expanded={isOpen} onClick={() => setOpenFaq(isOpen ? null : i)} className="ux-press flex w-[352px] cursor-pointer items-center justify-between px-[16px] py-[18px] text-left">
                     <div className={`flex ${i === 0 ? "w-[88.33px]" : i === 1 ? "w-[213.78px]" : "w-[301.75px]"} items-start`}>
                       <span className={`font-[family-name:var(--font-dm-sans)] ${i === 1 ? "text-[13.5px]" : "text-[12px]"} font-medium leading-[18.56px] text-[#17181B]`}>{item.q}</span>
                     </div>
@@ -1473,7 +1499,7 @@ function MobileLanding() {
         </div>
       </section>
 
-      <footer className="relative mx-auto h-[579px] w-[390px] max-w-full overflow-hidden bg-white">
+      <footer className="ux-enter relative mx-auto h-[579px] w-[390px] max-w-full overflow-hidden bg-white" style={{ animationDelay: "180ms" }}>
         <div className="absolute left-[27px] top-[46px] flex w-[238px] flex-col items-start gap-[15.5px] pb-[37.47px]">
           <div className="relative h-[34.83px] w-[111px]">
             <span className="absolute left-[35.88px] top-0 flex h-[34.83px] w-[75.12px] items-center justify-center whitespace-nowrap text-center font-[family-name:var(--font-playfair-display)] text-[30.52861785888672px] font-normal italic leading-[normal] text-[#000000]">

@@ -11,6 +11,8 @@
   --brand: #0f766e;
   --brand-2: #c96b3c;
   --brand-3: #d8a44d;
+  --ux-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ux-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @theme inline {
@@ -102,6 +104,10 @@ body {
   }
 }
 
+.ux-marquee {
+  animation: image-loop 32s var(--ux-ease) infinite;
+}
+
 button {
   cursor: pointer;
 }
@@ -173,30 +179,87 @@ button:disabled {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .ux-enter {
-    animation: ux-fade-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+@keyframes ux-press-spring {
+  0% {
+    transform: scale(1);
+    animation-timing-function: var(--ux-ease);
   }
-  .ux-fade {
-    animation: ux-fade-in 320ms ease-out both;
+  35% {
+    transform: scale(0.96);
+    animation-timing-function: var(--ux-spring);
   }
-  .ux-mode {
-    animation: ux-mode-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  100% {
+    transform: scale(1);
   }
-  .ux-pop {
-    animation: ux-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ux-menu-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
   }
-  .ux-scale-in {
-    animation: ux-scale-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
-  .ux-check path:first-child {
-    stroke-dasharray: 48;
-    animation: ux-check-draw 460ms ease-out 200ms both;
-  }
-  .ux-press {
-    transition: transform 160ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
-  }
-  .ux-press:active:not(:disabled) {
-    transform: scale(0.98);
-  }
+}
+
+.ux-enter {
+  animation: ux-fade-rise 260ms var(--ux-ease) both;
+}
+.ux-fade {
+  animation: ux-fade-in 220ms var(--ux-ease) both;
+}
+.ux-mode {
+  animation: ux-mode-in 240ms var(--ux-ease) both;
+}
+.ux-pop {
+  animation: ux-pop 220ms var(--ux-ease) both;
+}
+.ux-scale-in {
+  animation: ux-scale-in 260ms var(--ux-ease) both;
+}
+.ux-check path:first-child {
+  stroke-dasharray: 48;
+  animation: ux-check-draw 280ms var(--ux-ease) 80ms both;
+}
+.ux-press {
+  transition: background-color 220ms var(--ux-ease), border-color 220ms var(--ux-ease), box-shadow 220ms var(--ux-ease);
+}
+.ux-press:active:not(:disabled) {
+  animation: ux-press-spring 260ms var(--ux-ease);
+}
+.ux-menu-grow {
+  transform-origin: 100% 0;
+  animation: ux-menu-grow 220ms var(--ux-ease) both;
+}
+.ux-field {
+  transition: border-color 220ms var(--ux-ease), box-shadow 220ms var(--ux-ease), background-color 220ms var(--ux-ease);
+}
+.ux-field-label {
+  transition: color 220ms var(--ux-ease);
+}
+
+.ux-field:focus-within {
+  border-color: #17181B;
+  box-shadow: 0 0 0 3px rgba(43, 44, 49, 0.12);
+  background-color: #FAFAF8;
+}
+.ux-field-error {
+  border-color: #B3261E;
+  box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.1);
+}
+.ux-field-error:focus-within {
+  border-color: #17181B;
+  box-shadow: 0 0 0 3px rgba(43, 44, 49, 0.12);
+  background-color: #FAFAF8;
+}
+.group\/field:focus-within .ux-field-label {
+  color: #17181B;
+}
+.ux-code-error input {
+  border-color: #B3261E;
+}
+.ux-code-error input:focus {
+  border-color: #17181B;
 }

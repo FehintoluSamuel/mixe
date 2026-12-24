@@ -34,6 +34,16 @@ export function AuthFeedback({ notice, className = "" }: { notice: AuthNotice; c
   );
 }
 
+export function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null;
+  return (
+    <p id={id} role="alert" className="ux-fade mt-[4px] flex items-center gap-[5px] font-[family-name:var(--font-onest)] text-[11px] font-normal leading-[16px] text-[#B3261E] sm:text-[12px] sm:leading-[18px]">
+      <span aria-hidden="true" className="inline-flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-full border border-current text-[9px] leading-none">!</span>
+      <span>{message}</span>
+    </p>
+  );
+}
+
 export function AuthPending({ label, className = "" }: { label: string; className?: string }) {
   return (
     <div
@@ -43,7 +53,7 @@ export function AuthPending({ label, className = "" }: { label: string; classNam
     >
       <span
         aria-hidden="true"
-        className="inline-block h-[13px] w-[13px] shrink-0 rounded-full border-[1.5px] border-current border-t-transparent motion-safe:animate-spin"
+        className="inline-block h-[13px] w-[13px] shrink-0 rounded-full border-[1.5px] border-current border-t-transparent animate-spin"
       />
       <span>{label}</span>
     </div>
