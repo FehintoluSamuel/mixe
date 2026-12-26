@@ -153,12 +153,25 @@ function MixeWordmark() {
     </div>
   );
 }
-function DesktopLanding() {
+const toneRows = [
+  ["#F6E3D4", "#EFD3BB", "#E4BA95", "#D6A275", "#C08659"],
+  ["#A06A42", "#84502F", "#693A22", "#4A2819", "#321C14"],
+];
+
+type HeroPauseHandlers = {
+  onMouseEnter: () => void;
+  onMouseLeave: () => void;
+  onFocusCapture: () => void;
+  onBlurCapture: () => void;
+};
+
+function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers: HeroPauseHandlers }) {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const viewportWidth = useViewportWidth(DESKTOP_DESIGN_WIDTH);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [contentHeight, setContentHeight] = useState(0);
   const scale = Math.min(viewportWidth / DESKTOP_DESIGN_WIDTH, 1);
+  const two = phase === 2;
   const [authModal, setAuthModal] = useState<AuthMode | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
@@ -250,10 +263,10 @@ function DesktopLanding() {
             <div className="relative flex h-[12px] w-[16px] shrink-0 flex-col items-start"><ArrowDown /></div>
           </div>
           <div className="flex w-max items-start pl-[8px]">
-            <div className="flex h-[40px] w-[101.063px] flex-row items-center justify-center rounded-[9999px] p-[0_12px]">
+            <Link href="/blog" className="ux-press flex h-[40px] w-[101.063px] flex-row items-center justify-center rounded-[9999px] p-[0_12px] no-underline">
               <span className="w-max text-center font-[family-name:var(--font-noto-sans)] text-[14px] font-normal leading-[22px] text-[#1A1A1ABF]">Blog</span>
               <div className="relative flex h-[12px] w-[16px] shrink-0 flex-col items-start"><ArrowDown /></div>
-            </div>
+            </Link>
           </div>
           <div className="flex w-max items-start pl-[8px]">
             <div className="flex h-[40px] w-[69.375px] flex-row items-center justify-center rounded-[9999px] p-[0_12px]">
@@ -271,17 +284,60 @@ function DesktopLanding() {
         </div>
       </div>
       <div className="h-[106px] w-[1280px] bg-white" />
-      <section className="ux-enter flex h-[725px] flex-col items-start self-stretch p-0" style={{ animationDelay: "45ms" }}>
-          <div className="relative h-[725px] shrink-0 self-stretch overflow-hidden bg-white">
-            <div className="absolute inset-0 h-[725px] w-[1280px] overflow-hidden">
-              <div className="absolute left-[692px] top-[666px] h-[11px] w-[102px]">
-                <img src={"/assets/icons/landing-page/hero-cta-ghost-bg.svg"} alt="" className="absolute -left-[11.9px] -top-[11.9px] h-[34.8px] w-[125.8px] max-w-none" />
+      <section className="ux-enter flex h-[725px] flex-col items-start self-stretch p-0" style={{ animationDelay: "45ms" }} {...pauseHandlers}>
+          <div className="relative h-[725px] shrink-0 self-stretch overflow-hidden">
+            <div className="hero-morph-surface absolute inset-0 h-[725px] w-[1280px] overflow-hidden bg-[#F8F7F5]">
+              <div className="hero-morph-fade absolute inset-0" data-active={!two} data-variant="out-up" aria-hidden={two}>
+                <div className="absolute left-[692px] top-[666px] h-[11px] w-[102px]">
+                  <img src={"/assets/icons/landing-page/hero-cta-ghost-bg.svg"} alt="" className="absolute -left-[11.9px] -top-[11.9px] h-[34.8px] w-[125.8px] max-w-none" />
+                </div>
+                <span className="absolute left-[calc(50%_-_466px)] top-[93px] flex h-[257px] w-[975px] flex-col justify-center text-center font-[family-name:var(--font-onest)] text-[250px] font-semibold uppercase leading-[72px] tracking-[-0.08em] text-[#2B2C31]">Colors</span>
+                <div className="absolute left-[387px] top-[661px] h-[11px] w-[147px]">
+                  <img src={"/assets/icons/landing-page/hero-cta-primary-bg.svg"} alt="" className="absolute -left-[11.9px] -top-[11.9px] h-[34.8px] w-[170.8px] max-w-none" />
+                </div>
+                <img src={"/assets/images/landing-page/hero-main-figure.png"} alt="" className="absolute left-[338px] top-[67px] h-[647px] w-[538px] object-cover [aspect-ratio:74/89]" />
+                <div className="absolute left-[53px] top-[49px] flex h-max w-[121px] flex-col items-start gap-[77px] p-0">
+                  <span className="h-[36px] self-stretch font-[family-name:var(--font-onest)] text-[16px] font-thin uppercase leading-[36px] tracking-[1px] text-black [text-wrap-style:balance]">Find your colors with Mixe</span>
+                  <div className="relative h-0 w-[87.023px]">
+                    <img src={"/assets/icons/landing-page/hero-underline-short.svg"} alt="" className="absolute left-0 -top-[1px] h-px w-[87.023px]" />
+                  </div>
+                </div>
+                <div className="absolute left-[1088px] top-[421px] flex h-max w-[121px] flex-col items-end gap-[13px] p-0">
+                  <span className="h-[96px] self-stretch text-right font-[family-name:var(--font-onest)] text-[16px] font-thin uppercase leading-[36px] tracking-[1px] text-black [text-wrap-style:balance]">matching your exact skin tones</span>
+                  <div className="relative h-0 w-[87.023px]">
+                    <img src={"/assets/icons/landing-page/hero-underline-short.svg"} alt="" className="absolute left-0 -top-[1px] h-px w-[87.023px]" />
+                  </div>
+                </div>
+                <img src={"/assets/images/landing-page/hero-side-accent.png"} alt="" className="absolute left-[1047px] top-[555px] h-[73px] w-[174px] object-cover [aspect-ratio:174/73]" />
               </div>
-              <span className="absolute left-[calc(50%_-_466px)] top-[93px] flex h-[257px] w-[975px] flex-col justify-center text-center font-[family-name:var(--font-onest)] text-[250px] font-semibold uppercase leading-[72px] tracking-[-0.08em] text-[#2B2C31]">Colors</span>
-              <div className="absolute left-[387px] top-[661px] h-[11px] w-[147px]">
-                <img src={"/assets/icons/landing-page/hero-cta-primary-bg.svg"} alt="" className="absolute -left-[11.9px] -top-[11.9px] h-[34.8px] w-[170.8px] max-w-none" />
+
+              <div className="hero-morph-fade absolute inset-0" data-active={two} data-variant="in-up" aria-hidden={!two}>
+                <img src="/assets/images/landing-page/hero-2-desktop-figure.webp" alt="" className="absolute left-[362px] top-[-8px] h-[741px] w-[557px] max-w-none object-cover object-top" />
+                <div className="absolute left-[53px] top-[104px] flex h-[245px] w-[521px] flex-col">
+                  <span className="font-[family-name:var(--font-onest)] text-[96px] font-semibold leading-[96px] tracking-[-0.05em] text-[#3D2417]">
+                    Mixing <span className="text-[#3D2417]/[0.34]">styles</span>
+                  </span>
+                  <span className="absolute top-[209px] font-[family-name:var(--font-onest)] text-[16px] font-thin leading-[36px] tracking-[1px] text-black"> Create looks that feel like you.</span>
+                </div>
+                <div className="absolute left-[815px] top-[262px] flex h-[237px] w-[398px] flex-col items-end text-right">
+                  <span className="font-[family-name:var(--font-onest)] text-[16px] font-thin leading-[36px] tracking-[1px] text-black">Mix outfits effortlessly</span>
+                  <span className="font-[family-name:var(--font-onest)] text-[96px] font-semibold leading-[96px] tracking-[-0.05em] text-[#3D2417]">
+                    Matching <span className="text-[#3D2417]/[0.34]">you</span>
+                  </span>
+                </div>
+                <div className="absolute left-[1044px] top-[499px] flex w-[169px] flex-col gap-[8px]">
+                  {toneRows.map((row, rowIndex) => (
+                    <div key={rowIndex} className="flex items-center gap-[6px]">
+                      {row.map((color) => (
+                        <div key={color} className="h-[29px] w-[29px] rounded-full" style={{ backgroundColor: color }} />
+                      ))}
+                    </div>
+                  ))}
+                </div>
+                <div className="absolute left-[493px] top-[688px] h-[17px] w-[322px] rounded-full bg-[#2B2C31]/35 blur-[11.9px]" />
               </div>
-              <div className="absolute left-[53px] top-[613px] flex h-max w-[334px] flex-row items-center gap-[14px] p-0">
+
+              <div className="absolute left-[53px] top-[613px] z-10 flex h-max w-[334px] flex-row items-center gap-[14px] p-0">
                 <button className="ux-press flex h-[48px] w-[150px] shrink-0 flex-row items-center justify-center rounded-[10px] border border-[#C3C8CB] px-[20px] py-0">
                   <span className="whitespace-nowrap font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#17181B]">See how it works</span>
                 </button>
@@ -289,21 +345,7 @@ function DesktopLanding() {
                   <span className="font-[family-name:var(--font-onest)] text-[14px] font-semibold text-white">Build my pallete</span>
                 </button>
               </div>
-              <img src={"/assets/images/landing-page/hero-main-figure.png"} alt="" className="absolute left-[338px] top-[67px] h-[647px] w-[538px] object-cover [aspect-ratio:74/89]" />
-              <div className="absolute left-[53px] top-[49px] flex h-max w-[121px] flex-col items-start gap-[77px] p-0">
-                <span className="h-[36px] self-stretch font-[family-name:var(--font-onest)] text-[16px] font-thin uppercase leading-[36px] tracking-[1px] text-black [text-wrap-style:balance]">Find your colors with Mixe</span>
-                <div className="relative h-0 w-[87.023px]">
-                  <img src={"/assets/icons/landing-page/hero-underline-short.svg"} alt="" className="absolute left-0 -top-[1px] h-px w-[87.023px]" />
-                </div>
-              </div>
-              <div className="absolute left-[1088px] top-[421px] flex h-max w-[121px] flex-col items-end gap-[13px] p-0">
-                <span className="h-[96px] self-stretch text-right font-[family-name:var(--font-onest)] text-[16px] font-thin uppercase leading-[36px] tracking-[1px] text-black [text-wrap-style:balance]">matching your exact skin tones</span>
-                <div className="relative h-0 w-[87.023px]">
-                  <img src={"/assets/icons/landing-page/hero-underline-short.svg"} alt="" className="absolute left-0 -top-[1px] h-px w-[87.023px]" />
-                </div>
-              </div>
             </div>
-            <img src={"/assets/images/landing-page/hero-side-accent.png"} alt="" className="absolute left-[1047px] top-[555px] h-[73px] w-[174px] object-cover [aspect-ratio:174/73]" />
           </div>
         </section>
 
@@ -697,7 +739,11 @@ function DesktopLanding() {
                 <span className="font-[family-name:var(--font-dm-sans)] text-[9.5px] font-medium uppercase leading-[120%] tracking-[1.33px] text-[#76787C]">Studio</span>
                 <div className="flex flex-col items-start gap-[10px] self-stretch p-0">
                   {["Pricing","Questions","The journal"].map((t)=>(
-                    <span key={t} className="font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[155%] text-[#76787C]">{t}</span>
+                    t === "The journal" ? (
+                      <Link key={t} href="/blog" className="ux-press font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[155%] text-[#76787C] no-underline hover:underline">{t}</Link>
+                    ) : (
+                      <span key={t} className="font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[155%] text-[#76787C]">{t}</span>
+                    )
                   ))}
                 </div>
               </div>
@@ -873,47 +919,82 @@ function DesktopLanding() {
 const MOBILE_MENU_ITEMS = [
   { label: "Home", width: 56 },
   { label: "Product", width: 57 },
-  { label: "Blog", width: 57 },
+  { label: "Blog", width: 57, href: "/blog" },
   { label: "Pricing", width: 56 },
   { label: "Log in", width: 52, href: "/auth?mode=login" },
   { label: "Sign up", width: 56, href: "/auth?mode=register" },
 ];
 
-function MobileHero() {
+function MobileHero({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers: HeroPauseHandlers }) {
+  const two = phase === 2;
+
   return (
-    <section className="ux-enter relative h-[758px] w-[390px] overflow-hidden bg-[#FFF]" style={{ animationDelay: "45ms" }}>
-      <span className="absolute left-[calc(50%_-_236px)] top-[66px] flex h-[124.551px] w-[472.518px] flex-col justify-center text-center font-[family-name:var(--font-onest)] text-[121.158px] font-semibold uppercase leading-[34.894px] tracking-[-0.08em] text-[#2B2C31]">Colors</span>
+    <section
+      className="ux-enter relative h-[758px] w-[390px] overflow-hidden"
+      style={{ animationDelay: "45ms" }}
+      {...pauseHandlers}
+      aria-label="Mixe hero"
+    >
+      <div className="hero-morph-surface absolute inset-0 bg-[#F8F7F5]">
+        <div className="hero-morph-fade absolute inset-0" data-active={!two} data-variant="out-up" aria-hidden={two}>
+          <span className="absolute left-[calc(50%_-_236px)] top-[66px] flex h-[124.551px] w-[472.518px] flex-col justify-center text-center font-[family-name:var(--font-onest)] text-[121.158px] font-semibold uppercase leading-[34.894px] tracking-[-0.08em] text-[#2B2C31]">Colors</span>
 
-      <div
-        className="absolute left-[195px] top-[374px] h-[73px] w-[174px] bg-no-repeat"
-        style={{
-          backgroundImage: "url('/assets/images/landing-page/hero-side-accent.png')",
-          backgroundSize: "129.235% 100%",
-          backgroundPosition: "-0.431px 0",
-        }}
-      />
-      <img src={"/assets/images/landing-page/hero-main-figure.png"} alt="" className="absolute -left-[20px] top-[85px] h-[494px] w-[410px] bg-cover bg-center object-cover" />
+          <div
+            className="absolute left-[195px] top-[374px] h-[73px] w-[174px] bg-no-repeat"
+            style={{
+              backgroundImage: "url('/assets/images/landing-page/hero-side-accent.png')",
+              backgroundSize: "129.235% 100%",
+              backgroundPosition: "-0.431px 0",
+            }}
+          />
+          <div className="absolute left-[50px] top-[542px] h-[5px] w-[90px] rounded-full bg-[#2B2C31]/35 blur-[11.9px]" />
+          <div className="absolute left-[257px] top-[547px] h-[5px] w-[90px] rounded-full bg-[#2B2C31]/35 blur-[11.9px]" />
+          <img src={"/assets/images/landing-page/hero-main-figure.png"} alt="" className="absolute -left-[20px] top-[85px] h-[494px] w-[410px] bg-cover bg-center object-cover" />
 
-      <div className="absolute left-[210px] top-[553px] flex h-max w-[152px] flex-col items-end justify-start gap-[2px] p-0">
-        <span className="h-[50px] w-[152px] text-right font-[family-name:var(--font-onest)] text-[12px] font-thin uppercase leading-[25px] tracking-[1px] text-[#000] [text-wrap-style:balance]">matching your exact skin tones</span>
-        <div className="relative h-0 w-[87.023px]">
-          <img src={"/assets/icons/landing-page/hero-underline-short.svg"} alt="" className="absolute -top-[1px] left-0 h-px w-[87.023px]" />
+          <div className="absolute left-[210px] top-[553px] flex h-max w-[152px] flex-col items-end justify-start gap-[2px] p-0">
+            <span className="h-[50px] w-[152px] text-right font-[family-name:var(--font-onest)] text-[12px] font-thin uppercase leading-[25px] tracking-[1px] text-[#000] [text-wrap-style:balance]">matching your exact skin tones</span>
+            <div className="relative h-0 w-[87.023px]">
+              <img src={"/assets/icons/landing-page/hero-underline-short.svg"} alt="" className="absolute -top-[1px] left-0 h-px w-[87.023px]" />
+            </div>
+          </div>
+
+          <div className="absolute left-[28px] top-[26px] flex h-max w-[213px] flex-col items-start justify-start gap-[5px] p-0">
+            <span className="h-[36px] w-[151px] font-[family-name:var(--font-onest)] text-[10px] font-thin uppercase leading-[17px] tracking-[1px] text-[#000] [text-wrap-style:balance]">Find your colors with Mixe</span>
+            <div className="relative h-0 w-[107px]">
+              <img src={"/assets/icons/landing-page/hero-underline-long.svg"} alt="" className="absolute -top-[1px] left-0 h-px w-[107px]" />
+            </div>
+          </div>
+        </div>
+
+        <div className="hero-morph-fade absolute inset-0" data-active={two} data-variant="in-up" aria-hidden={!two}>
+          <div className="absolute left-[30px] top-[16px] flex h-[86px] w-[330px] flex-col items-center gap-[-2px] text-center">
+            <span className="w-full text-center font-[family-name:var(--font-onest)] text-[40px] font-semibold leading-[52px] tracking-[-0.05em] text-[#3D2417]">
+              Mixing <span className="text-[#3D2417]/[0.34]">styles</span>
+            </span>
+            <span className="w-full text-center font-[family-name:var(--font-onest)] text-[12px] font-thin uppercase leading-[36px] tracking-[1px] text-black"> Create looks that feel like you.</span>
+          </div>
+
+          <div className="absolute left-[111px] top-[145px] flex w-[169px] flex-col gap-[8px]">
+            {toneRows.map((row, rowIndex) => (
+              <div key={rowIndex} className="flex items-center gap-[6px]">
+                {row.map((color) => (
+                  <div key={color} className="h-[29px] w-[29px] rounded-full" style={{ backgroundColor: color }} />
+                ))}
+              </div>
+            ))}
+          </div>
+
+          <img src="/assets/images/landing-page/hero-2-mobile-figure.webp" alt="" className="absolute -left-[16px] top-[42px] h-[563px] w-[423px] max-w-none object-cover object-top" />
+
+          <div className="absolute left-[160px] top-[576px] h-[5px] w-[90px] rounded-full bg-[#2B2C31]/35 blur-[11.9px]" />
+          <div className="absolute left-[221px] top-[576px] h-[5px] w-[90px] rounded-full bg-[#2B2C31]/35 blur-[11.9px]" />
+        </div>
+
+        <div className="absolute left-[28px] top-[649px] z-10 flex h-max w-[334px] flex-row items-center justify-start gap-[14px] p-0">
+          <button type="button" className="ux-press flex h-[48px] w-[160px] shrink-0 items-center justify-center whitespace-nowrap rounded-[10px] border border-[#C3C8CB] px-[20px] py-0 font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#17181B]">See how it works</button>
+          <button type="button" className="ux-press flex h-[48px] w-[160px] shrink-0 items-center justify-center rounded-[10px] bg-[#2B2C31] px-[20px] py-0 font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#FFF]">Build my pallete</button>
         </div>
       </div>
-
-      <div className="absolute left-[28px] top-[26px] flex h-max w-[213px] flex-col items-start justify-start gap-[5px] p-0">
-        <span className="h-[36px] w-[151px] font-[family-name:var(--font-onest)] text-[10px] font-thin uppercase leading-[17px] tracking-[1px] text-[#000] [text-wrap-style:balance]">Find your colors with Mixe</span>
-        <div className="relative h-0 w-[107px]">
-          <img src={"/assets/icons/landing-page/hero-underline-long.svg"} alt="" className="absolute -top-[1px] left-0 h-px w-[107px]" />
-        </div>
-      </div>
-
-      <div className="absolute left-[28px] top-[649px] flex h-max w-[334px] flex-row items-center justify-start gap-[14px] p-0">
-        <button className="ux-press flex h-[48px] w-[160px] shrink-0 items-center justify-center whitespace-nowrap rounded-[10px] border border-[#C3C8CB] px-[20px] py-0 font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#17181B]">See how it works</button>
-        <button className="ux-press flex h-[48px] w-[160px] shrink-0 items-center justify-center rounded-[10px] bg-[#2B2C31] px-[20px] py-0 font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#FFF]">Build my pallete</button>
-      </div>
-
-
     </section>
   );
 }
@@ -1017,7 +1098,7 @@ function MobileColorCards() {
   );
 }
 
-function MobileLanding() {
+function MobileLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers: HeroPauseHandlers }) {
   const viewportWidth = useViewportWidth();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -1111,7 +1192,7 @@ function MobileLanding() {
         )}
       </div>
       <div className="h-[86px] w-[390px] bg-white" />
-      <MobileHero />
+      <MobileHero phase={phase} pauseHandlers={pauseHandlers} />
 
       <MobileColorCards />
 
@@ -1534,7 +1615,7 @@ function MobileLanding() {
             <div className="absolute left-0 top-[23px] h-[94.4px] w-[175.7px]">
               <div className="absolute left-0 top-0 h-[24.8px] w-[175.7px] pt-[3.5px]"><span className="block h-[19px] w-[175.7px] whitespace-nowrap text-right font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[19px] text-[#76787C]">Pricing</span></div>
               <div className="absolute left-0 top-[34.8px] h-[24.8px] w-[175.7px] pt-[3.5px]"><span className="block h-[19px] w-[175.7px] whitespace-nowrap text-right font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[19px] text-[#76787C]">Questions</span></div>
-              <div className="absolute left-0 top-[69.6px] h-[24.8px] w-[175.7px] pt-[3.5px]"><span className="block h-[19px] w-[175.7px] whitespace-nowrap text-right font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[19px] text-[#76787C]">The journal</span></div>
+              <div className="absolute left-0 top-[69.6px] h-[24.8px] w-[175.7px] pt-[3.5px]"><Link href="/blog" className="ux-press block h-[19px] w-[175.7px] whitespace-nowrap text-right font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[19px] text-[#76787C] no-underline hover:underline">The journal</Link></div>
             </div>
           </div>
         </div>
@@ -1575,12 +1656,29 @@ function MobileLanding() {
 }
 
 export default function LandingPage() {
+  const [phase, setPhase] = useState<1 | 2>(1);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+    const id = window.setInterval(() => setPhase((current) => (current === 1 ? 2 : 1)), 5000);
+    return () => window.clearInterval(id);
+  }, [paused]);
+
+  const canHover = () => typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const pauseHandlers: HeroPauseHandlers = {
+    onMouseEnter: () => { if (canHover()) setPaused(true); },
+    onMouseLeave: () => setPaused(false),
+    onFocusCapture: () => { if (canHover()) setPaused(true); },
+    onBlurCapture: () => setPaused(false),
+  };
+
   return (
     <main className="w-full overflow-x-hidden bg-white text-[#1A1A1A]">
       <div className="hidden w-full lg:block">
-        <DesktopLanding />
+        <DesktopLanding phase={phase} pauseHandlers={pauseHandlers} />
       </div>
-      <MobileLanding />
+      <MobileLanding phase={phase} pauseHandlers={pauseHandlers} />
     </main>
   );
 }
