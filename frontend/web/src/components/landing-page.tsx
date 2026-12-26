@@ -1674,8 +1674,8 @@ export default function LandingPage() {
   };
 
   return (
-    <main className="w-full overflow-x-hidden bg-white text-[#1A1A1A]">
-      <div className="hidden w-full lg:block">
+    <main className="w-full overflow-x-hidden bg-[#F8F7F5] text-[#1A1A1A]">
+      <div className="hidden w-full bg-[#F8F7F5] lg:block">
         <DesktopLanding phase={phase} pauseHandlers={pauseHandlers} />
       </div>
       <MobileLanding phase={phase} pauseHandlers={pauseHandlers} />
