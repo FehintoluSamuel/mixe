@@ -312,7 +312,7 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
               </div>
 
               <div className="hero-morph-fade absolute inset-0" data-active={two} data-variant="in-up" aria-hidden={!two}>
-                <img src="/assets/images/landing-page/hero-2-desktop-figure.webp" alt="" className="absolute left-[362px] top-[-8px] h-[741px] w-[557px] max-w-none object-cover object-top" />
+                <img src="/assets/images/landing-page/hero-2-desktop-cutout.png" alt="" className="absolute left-[362px] top-[-8px] h-[741px] w-[557px] max-w-none object-cover object-top" />
                 <div className="absolute left-[53px] top-[104px] flex h-[245px] w-[521px] flex-col">
                   <span className="font-[family-name:var(--font-onest)] text-[96px] font-semibold leading-[96px] tracking-[-0.05em] text-[#3D2417]">
                     Mixing <span className="text-[#3D2417]/[0.34]">styles</span>
@@ -947,8 +947,8 @@ function MobileHero({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers: Her
               backgroundPosition: "-0.431px 0",
             }}
           />
-          <div className="absolute left-[50px] top-[542px] h-[5px] w-[90px] rounded-full bg-[#2B2C31]/35 blur-[11.9px]" />
-          <div className="absolute left-[257px] top-[547px] h-[5px] w-[90px] rounded-full bg-[#2B2C31]/35 blur-[11.9px]" />
+          <div className="absolute left-[50px] top-[542px] h-[5px] w-[90px] rounded-full bg-[#2B2C31]/35 blur-[5.95px]" />
+          <div className="absolute left-[257px] top-[547px] h-[5px] w-[90px] rounded-full bg-[#2B2C31]/35 blur-[5.95px]" />
           <img src={"/assets/images/landing-page/hero-main-figure.png"} alt="" className="absolute -left-[20px] top-[85px] h-[494px] w-[410px] bg-cover bg-center object-cover" />
 
           <div className="absolute left-[210px] top-[553px] flex h-max w-[152px] flex-col items-end justify-start gap-[2px] p-0">
@@ -984,7 +984,7 @@ function MobileHero({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers: Her
             ))}
           </div>
 
-          <img src="/assets/images/landing-page/hero-2-mobile-figure.webp" alt="" className="absolute -left-[16px] top-[42px] h-[563px] w-[423px] max-w-none object-cover object-top" />
+          <img src="/assets/images/landing-page/hero-2-mobile-figure.png" alt="" className="absolute -left-[16px] top-[42px] h-[563px] w-[423px] max-w-none object-cover object-top" />
 
           <div className="absolute left-[160px] top-[576px] h-[5px] w-[90px] rounded-full bg-[#2B2C31]/35 blur-[11.9px]" />
           <div className="absolute left-[221px] top-[576px] h-[5px] w-[90px] rounded-full bg-[#2B2C31]/35 blur-[11.9px]" />
