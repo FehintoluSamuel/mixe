@@ -204,6 +204,17 @@ button:disabled {
   }
 }
 
+@keyframes ux-logo-pulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 .ux-enter {
   animation: ux-fade-rise 260ms var(--ux-ease) both;
 }
@@ -231,7 +242,10 @@ button:disabled {
 }
 .ux-menu-grow {
   transform-origin: 100% 0;
-  animation: ux-menu-grow 220ms var(--ux-ease) both;
+  animation: ux-menu-grow 240ms var(--ux-ease) both;
+}
+.ux-logo-pulse {
+  animation: ux-logo-pulse 1200ms var(--ux-ease) infinite;
 }
 .ux-field {
   transition: border-color 220ms var(--ux-ease), box-shadow 220ms var(--ux-ease), background-color 220ms var(--ux-ease);
@@ -241,25 +255,50 @@ button:disabled {
 }
 
 .ux-field:focus-within {
-  border-color: #17181B;
-  box-shadow: 0 0 0 3px rgba(43, 44, 49, 0.12);
+  border-color: #2B2C31;
+  outline: 2px solid #2B2C31;
+  outline-offset: 2px;
   background-color: #FAFAF8;
 }
 .ux-field-error {
-  border-color: #B3261E;
-  box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.1);
+  border-color: #B94B45;
 }
 .ux-field-error:focus-within {
-  border-color: #17181B;
-  box-shadow: 0 0 0 3px rgba(43, 44, 49, 0.12);
+  border-color: #2B2C31;
+  outline: 2px solid #2B2C31;
+  outline-offset: 2px;
   background-color: #FAFAF8;
 }
 .group\/field:focus-within .ux-field-label {
-  color: #17181B;
+  color: #2B2C31;
 }
 .ux-code-error input {
-  border-color: #B3261E;
+  border-color: #B94B45;
 }
 .ux-code-error input:focus {
-  border-color: #17181B;
+  border-color: #2B2C31;
+  outline: 2px solid #2B2C31;
+  outline-offset: 2px;
+}
+
+.hero-morph-surface,
+.hero-morph-part,
+.hero-morph-fade {
+  transition: background-color 800ms var(--ux-ease), left 800ms var(--ux-ease), top 800ms var(--ux-ease), width 800ms var(--ux-ease), height 800ms var(--ux-ease), transform 800ms var(--ux-ease), opacity 800ms var(--ux-ease), border-radius 800ms var(--ux-ease);
+}
+.hero-morph-fade[data-active="false"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.hero-morph-fade[data-active="true"] {
+  opacity: 1;
+}
+.hero-morph-fade[data-variant="out-up"][data-active="false"] {
+  transform: translateY(-14px) scale(0.97);
+}
+.hero-morph-fade[data-variant="out-down"][data-active="false"] {
+  transform: translateY(14px) scale(0.97);
+}
+.hero-morph-fade[data-variant="in-up"][data-active="false"] {
+  transform: translateY(14px) scale(0.97);
 }
