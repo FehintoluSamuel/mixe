@@ -344,7 +344,7 @@ export default function TheArtOfColourCoordinationPost() {
         </Reveal>
 
         <Reveal delay={100}>
-          <div className={`mt-[38px] max-w-[1121px] whitespace-pre-wrap font-[family-name:var(--font-onest)] font-light leading-[214%] tracking-[0] text-[#17181B] text-left ${bodySize}`}>
+          <div className={`mt-[38px] max-w-[1121px] whitespace-pre-wrap font-[family-name:var(--font-onest)] font-light leading-[214%] tracking-[0] text-[#17181B] text-justify ${bodySize}`}>
           <span>{"Putting an outfit together is more than picking your favourite pieces and hoping they work. Sometimes, the clothes are beautiful individually, but when you combine them, something just feels off. More often than not, colour has something to do with it.\nColour coordination is one of the simplest ways to transform your personal style. And the good news? You don't need to be a fashion expert to get it right.\n\n"}</span>
           <span id="start-with-colours-you-love" className={`scroll-mt-[140px] font-medium leading-[214%] ${headingSize}`}>{"1. Start with colours you already love\n"}</span>
           <span>{"Before experimenting with complicated colour combinations, start with the shades you're naturally drawn to. Think about the colours you repeatedly choose when shopping or getting dressed.\nDo you gravitate towards earthy browns, warm neutrals, soft pastels or bold, vibrant shades?\nUnderstanding your preferences gives you a starting point for building combinations that feel natural to you. Fashion should be an expression of your personality, not a set of rules you have to follow.\n\n"}</span>
