@@ -344,36 +344,16 @@ export default function TheArtOfColourCoordinationPost() {
         </Reveal>
 
         <Reveal delay={100}>
-          <div className={`mt-[38px] max-w-[1121px] font-[family-name:var(--font-onest)] font-light leading-[1.85] tracking-[0] text-[#17181B] text-justify lg:leading-[214%] ${bodySize} sm:text-justify lg:text-left`}>
-            <p>Putting an outfit together is more than picking your favourite pieces and hoping they work. Sometimes, the clothes are beautiful individually, but when you combine them, something just feels off. More often than not, colour has something to do with it.</p>
-            <p className="mt-[28px] sm:mt-[43px]">Colour coordination is one of the simplest ways to transform your personal style. And the good news? You don&apos;t need to be a fashion expert to get it right.</p>
-
-            <p id="start-with-colours-you-love" className={`mt-[28px] scroll-mt-[140px] font-medium sm:mt-[43px] ${headingSize}`}>1. Start with colours you already love</p>
-            <p className="mt-[28px] sm:mt-[43px]">Before experimenting with complicated colour combinations, start with the shades you&apos;re naturally drawn to. Think about the colours you repeatedly choose when shopping or getting dressed.</p>
-            <p className="mt-[28px] sm:mt-[43px]">Do you gravitate towards earthy browns, warm neutrals, soft pastels or bold, vibrant shades?</p>
-            <p className="mt-[28px] sm:mt-[43px]">Understanding your preferences gives you a starting point for building combinations that feel natural to you. Fashion should be an expression of your personality, not a set of rules you have to follow.</p>
-
-            <p id="understand-how-colours-work" className={`mt-[28px] scroll-mt-[140px] font-medium sm:mt-[43px] ${headingSize}`}>2. Understand how colours work together</p>
-            <p className="mt-[28px] sm:mt-[43px]">Some colours naturally complement each other, while others create contrast that makes an outfit stand out.</p>
-            <p className="mt-[28px] sm:mt-[43px]">Here are three combinations worth exploring:</p>
-            <p className="mt-[28px] sm:mt-[43px]">Complementary colours: These sit opposite each other on the colour wheel. Think blue and orange or purple and yellow. They create a bold, eye-catching contrast.</p>
-            <p className="mt-[28px] sm:mt-[43px]">Analogous colours: These are colours that sit next to each other on the colour wheel, such as green, blue-green and blue. They create a more harmonious and coordinated appearance.</p>
-            <p className="mt-[28px] sm:mt-[43px]">Neutral combinations: Colours like black, white, beige, grey and brown are versatile and can be combined in countless ways.</p>
-            <p className="mt-[28px] sm:mt-[43px]">There&apos;s no single correct combination. The goal is to understand the effect you want your outfit to create.</p>
-
-            <p id="consider-your-skin-tone" className={`mt-[28px] scroll-mt-[140px] font-medium sm:mt-[43px] ${headingSize}`}>3. Consider your skin tone</p>
-            <p className="mt-[28px] sm:mt-[43px]">Have you ever noticed how certain colours seem to brighten your appearance while others don&apos;t quite have the same effect?</p>
-            <p className="mt-[28px] sm:mt-[43px]">Your skin tone can be a helpful consideration when choosing outfit colours.</p>
-            <p className="mt-[28px] sm:mt-[43px]">Warm shades like mustard, rust, olive and terracotta can create beautiful combinations. Cooler shades like blue, lavender and emerald can also offer interesting styling possibilities.</p>
-            <p className="mt-[28px] sm:mt-[43px]">However, don&apos;t let colour recommendations restrict your creativity. You can wear any colour you love. The important thing is discovering how you enjoy styling it.</p>
-
-            <p id="finishing-touches" className={`mt-[28px] scroll-mt-[140px] font-medium sm:mt-[43px] ${headingSize}`}>4. Don&apos;t forget the finishing touches</p>
-            <p className="mt-[28px] sm:mt-[43px]">An outfit doesn&apos;t end with your top and bottom. Shoes, bags, jewellery and other accessories can completely change how a combination comes together.</p>
-            <p className="mt-[28px] sm:mt-[43px]">Try coordinating your accessories with one of the colours already present in your outfit. Alternatively, introduce a contrasting colour to create a little visual interest.</p>
-            <p className="mt-[28px] sm:mt-[43px]">Sometimes, the smallest detail makes the biggest difference.</p>
-
-            <p className="mt-[28px] sm:mt-[43px]">With Mixe, you can explore colours, experiment with outfit combinations and bring your ideas together before committing to a look.</p>
-            <p className="mt-[28px] font-medium sm:mt-[43px]">Because sometimes, the right combination changes everything.</p>
+          <div className={`mt-[38px] max-w-[1121px] whitespace-pre-wrap font-[family-name:var(--font-onest)] font-light leading-[214%] tracking-[0] text-[#17181B] text-left ${bodySize}`}>
+          <span>{"Putting an outfit together is more than picking your favourite pieces and hoping they work. Sometimes, the clothes are beautiful individually, but when you combine them, something just feels off. More often than not, colour has something to do with it.\nColour coordination is one of the simplest ways to transform your personal style. And the good news? You don't need to be a fashion expert to get it right.\n\n"}</span>
+          <span id="start-with-colours-you-love" className={`scroll-mt-[140px] font-medium leading-[214%] ${headingSize}`}>{"1. Start with colours you already love\n"}</span>
+          <span>{"Before experimenting with complicated colour combinations, start with the shades you're naturally drawn to. Think about the colours you repeatedly choose when shopping or getting dressed.\nDo you gravitate towards earthy browns, warm neutrals, soft pastels or bold, vibrant shades?\nUnderstanding your preferences gives you a starting point for building combinations that feel natural to you. Fashion should be an expression of your personality, not a set of rules you have to follow.\n\n"}</span>
+          <span id="understand-how-colours-work" className={`scroll-mt-[140px] font-medium leading-[214%] ${headingSize}`}>{"2. Understand how colours work together\n"}</span>
+          <span>{"Some colours naturally complement each other, while others create contrast that makes an outfit stand out.\nHere are three combinations worth exploring:\nComplementary colours: These sit opposite each other on the colour wheel. Think blue and orange or purple and yellow. They create a bold, eye-catching contrast.\nAnalogous colours: These are colours that sit next to each other on the colour wheel, such as green, blue-green and blue. They create a more harmonious and coordinated appearance.\nNeutral combinations: Colours like black, white, beige, grey and brown are versatile and can be combined in countless ways.\nThere's no single correct combination. The goal is to understand the effect you want your outfit to create.\n"}</span>
+          <span id="consider-your-skin-tone" className={`scroll-mt-[140px] font-medium leading-[214%] ${headingSize}`}>{"\n3. Consider your skin tone\n"}</span>
+          <span>{"Have you ever noticed how certain colours seem to brighten your appearance while others don't quite have the same effect?\nYour skin tone can be a helpful consideration when choosing outfit colours.\nWarm shades like mustard, rust, olive and terracotta can create beautiful combinations. Cooler shades like blue, lavender and emerald can also offer interesting styling possibilities.\nHowever, don't let colour recommendations restrict your creativity. You can wear any colour you love. The important thing is discovering how you enjoy styling it.\n\n"}</span>
+          <span id="finishing-touches" className={`scroll-mt-[140px] font-medium leading-[214%] ${headingSize}`}>{"4. Don't forget the finishing touches\n"}</span>
+          <span>{"An outfit doesn't end with your top and bottom. Shoes, bags, jewellery and other accessories can completely change how a combination comes together.\nTry coordinating your accessories with one of the colours already present in your outfit. Alternatively, introduce a contrasting colour to create a little visual interest.\nSometimes, the smallest detail makes the biggest difference.\n\nWith Mixe, you can explore colours, experiment with outfit combinations and bring your ideas together before committing to a look.\nBecause sometimes, the right combination changes everything."}</span>
           </div>
         </Reveal>
 
