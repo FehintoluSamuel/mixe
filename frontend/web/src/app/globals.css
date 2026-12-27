@@ -317,20 +317,6 @@ button:disabled {
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .ux-reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-  .ux-enter,
-  .ux-fade,
-  .ux-mode,
-  .ux-pop,
-  .ux-scale-in,
-  .ux-menu-grow,
-  .ux-press,
-  .ux-field,
-  .ux-field-label,
   .hero-morph-surface,
   .hero-morph-part,
   .hero-morph-fade {

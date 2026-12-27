@@ -40,15 +40,19 @@ function Reveal({ children, className = "", delay = 0 }: { children: React.React
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (typeof IntersectionObserver === "undefined") {
       const frame = window.requestAnimationFrame(() => setVisible(true));
       return () => window.cancelAnimationFrame(frame);
     }
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) { setVisible(true); observer.disconnect(); }
-    }, { threshold: 0.08, rootMargin: "0px 0px -32px 0px" });
+    }, { threshold: 0, rootMargin: "0px 0px 40px 0px" });
     observer.observe(el);
-    return () => observer.disconnect();
+    const fallback = window.setTimeout(() => setVisible(true), 900);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(fallback);
+    };
   }, []);
 
   return (
@@ -447,8 +451,8 @@ export default function FindingYourPersonalStylePost() {
           <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {RELATED_POSTS.map((post) => (
               <Link key={post.slug} href="/blog" className="ux-press group flex flex-col overflow-hidden rounded-[12px] border border-[#E5DED2] bg-white no-underline">
-                <div className="aspect-[16/10] w-full overflow-hidden bg-[#F8F7F5]">
-                  <img src={post.img} alt="" className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]" />
+                <div className="aspect-[4/5] w-full overflow-hidden bg-[#F8F7F5]">
+                  <img src={post.img} alt="" className="h-full w-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.03]" />
                 </div>
                 <div className="flex flex-1 flex-col justify-between gap-3 p-4">
                   <h3 className="font-[family-name:var(--font-onest)] text-[16px] font-medium leading-[1.35] text-black">{post.title}</h3>
