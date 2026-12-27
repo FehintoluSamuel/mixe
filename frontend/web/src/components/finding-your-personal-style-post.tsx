@@ -105,9 +105,9 @@ function Footer() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-[10px]">
+            <div className="flex flex-col items-end gap-[10px] text-right lg:items-start lg:text-left">
               <span className="font-[family-name:var(--font-dm-sans)] text-[9.5px] font-medium uppercase leading-[120%] tracking-[1.33px] text-[#76787C]">Studio</span>
-              <div className="flex flex-col gap-[8px]">
+              <div className="flex flex-col items-end gap-[8px] lg:items-start">
                 {["Pricing", "Questions", "The journal"].map((t) => (
                   <span key={t} className="font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[19px] text-[#76787C]">{t}</span>
                 ))}
@@ -170,7 +170,7 @@ export default function FindingYourPersonalStylePost() {
           <img src="/assets/images/blog/finding-your-personal-style-hero.png" alt="A person in a mustard jacket with stylish accessories" className="h-auto w-full object-cover" />
         </div>
 
-        <div className="mt-[38px] max-w-[1121px] font-[family-name:var(--font-onest)] text-[15px] font-light leading-[1.85] tracking-[0] text-[#17181B] sm:text-[17px] lg:text-[20px] lg:leading-[214%]">
+        <div className="mt-[38px] max-w-[1121px] font-[family-name:var(--font-onest)] text-[15px] font-light leading-[1.85] tracking-[0] text-[#17181B] text-justify sm:text-[17px] lg:text-left lg:text-[20px] lg:leading-[214%]">
           <p>Ever stood in front of your wardrobe, surrounded by clothes, and still felt like you had nothing to wear? You&apos;re not alone.</p>
           <p>Finding your personal style isn&apos;t about owning the latest trends or having an overflowing wardrobe. It&apos;s about discovering what you love, what makes you comfortable and what feels like you.</p>
           <p className="mt-[28px] sm:mt-[43px]"><span className="font-bold">1. Start with what you love</span></p>
@@ -180,12 +180,12 @@ export default function FindingYourPersonalStylePost() {
         </div>
 
         <div className="mt-[47px] flex max-w-[1121px] flex-col gap-8 lg:flex-row lg:items-start lg:gap-[44px]">
-          <div className="max-w-[741px] font-[family-name:var(--font-onest)] text-[15px] font-light leading-[1.85] tracking-[0] text-[#17181B] sm:text-[17px] lg:text-[20px] lg:leading-[214%]">
+          <div className="max-w-[741px] font-[family-name:var(--font-onest)] text-[15px] font-light leading-[1.85] tracking-[0] text-[#17181B] text-justify sm:text-[17px] lg:text-left lg:text-[20px] lg:leading-[214%]">
             <p><span className="font-bold">3. Dress for yourself</span></p>
             <p>Trends come and go, but your personal style should feel authentic to you. Wear what makes you feel confident, comfortable and expressive. You don&apos;t have to follow every fashion rule to look good.</p>
             <p className="mt-[28px] sm:mt-[43px]"><span className="font-bold">4. Give yourself room to evolve</span></p>
             <p>Your style doesn&apos;t have to remain the same forever. As you discover new things, your preferences will change too. Let your wardrobe grow with you.</p>
-            <p className="mt-[28px] sm:mt-[43px]">Your style, your rules.</p>
+            <p className="mt-[28px] sm:mt-[43px] font-bold">Your style, your rules.</p>
             <p>Finding your personal style is a journey of trying, discovering and creating. Enjoy the process, trust your instincts and don&apos;t be afraid to make every outfit your own.</p>
             <p>With Mixe, you can explore colours, experiment with combinations and discover new ways to express your style.</p>
           </div>

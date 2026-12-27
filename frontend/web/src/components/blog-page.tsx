@@ -211,9 +211,9 @@ export default function BlogPage() {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-[10px]">
+              <div className="flex flex-col items-end gap-[10px] text-right lg:items-start lg:text-left">
                 <span className="font-[family-name:var(--font-dm-sans)] text-[9.5px] font-medium uppercase leading-[120%] tracking-[1.33px] text-[#76787C]">Studio</span>
-                <div className="flex flex-col gap-[8px]">
+                <div className="flex flex-col items-end gap-[8px] lg:items-start">
                   {["Pricing", "Questions", "The journal"].map((t) => (
                     <span key={t} className="font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[19px] text-[#76787C]">{t}</span>
                   ))}
