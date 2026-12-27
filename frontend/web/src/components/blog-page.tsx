@@ -139,7 +139,7 @@ function NewsletterForm({ compact = false }: { compact?: boolean }) {
 
 export default function BlogPage() {
   return (
-    <main className="w-full overflow-x-hidden bg-[#F8F7F5] text-[#1A1A1A]">
+    <main className="w-full overflow-x-clip bg-[#F8F7F5] text-[#1A1A1A]">
       <Nav />
 
       <section className="relative w-full overflow-hidden bg-[#140606]">
@@ -184,9 +184,9 @@ export default function BlogPage() {
       </section>
 
       <footer className="w-full bg-white">
-        <div className="mx-auto w-full max-w-[1280px] px-6 py-12 md:px-10 lg:px-[90px] lg:pb-[51px] lg:pt-[111px]">
-          <div className="grid gap-10 border-b border-[#E5DED2] pb-10 md:grid-cols-2 lg:grid-cols-[1.35fr_0.7fr_0.7fr_1.25fr] lg:gap-8 lg:pb-10">
-            <div className="flex max-w-[278px] flex-col items-start gap-[15.5px]">
+        <div className="mx-auto w-full max-w-[1280px] px-6 pb-8 pt-10 md:px-10 lg:px-[90px] lg:pb-[51px] lg:pt-[111px]">
+          <div className="border-b border-[#E5DED2] pb-8 lg:pb-10">
+            <div className="flex max-w-[278px] flex-col items-start gap-[12px]">
               <div className="origin-left scale-[0.95]">
                 <LogoMark />
               </div>
@@ -196,52 +196,54 @@ export default function BlogPage() {
                 Preview the look before you commit.
               </p>
               <div className="flex items-center gap-[4px]">
-                <span className="font-[family-name:var(--font-onest)] text-[11.5px] font-medium leading-[17.83px] text-[#76787C] underline decoration-solid [text-underline-position:from-font]">Discover your style</span>
+                <span className="whitespace-nowrap font-[family-name:var(--font-onest)] text-[11.5px] font-medium leading-[17.83px] text-[#76787C] underline decoration-solid [text-underline-position:from-font]">Discover your style</span>
                 <img src="/assets/icons/blog/arrow-discover.svg" alt="" className="h-[12px] w-[12px]" />
               </div>
             </div>
 
-            <div className="flex flex-col gap-[12px]">
-              <span className="font-[family-name:var(--font-dm-sans)] text-[9.5px] font-medium uppercase leading-[120%] tracking-[1.33px] text-[#76787C]">Product</span>
+            <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-8 md:mt-10 lg:mt-10 lg:grid-cols-[0.7fr_0.7fr_1.25fr] lg:gap-8">
               <div className="flex flex-col gap-[10px]">
-                {["Look builder", "How it works", "For designers"].map((t) => (
-                  <span key={t} className="font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[19px] text-[#76787C]">{t}</span>
-                ))}
+                <span className="font-[family-name:var(--font-dm-sans)] text-[9.5px] font-medium uppercase leading-[120%] tracking-[1.33px] text-[#76787C]">Product</span>
+                <div className="flex flex-col gap-[8px]">
+                  {["Look builder", "How it works", "For designers"].map((t) => (
+                    <span key={t} className="font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[19px] text-[#76787C]">{t}</span>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div className="flex flex-col gap-[12px]">
-              <span className="font-[family-name:var(--font-dm-sans)] text-[9.5px] font-medium uppercase leading-[120%] tracking-[1.33px] text-[#76787C]">Studio</span>
               <div className="flex flex-col gap-[10px]">
-                {["Pricing", "Questions", "The journal"].map((t) => (
-                  <span key={t} className="font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[19px] text-[#76787C]">{t}</span>
-                ))}
+                <span className="font-[family-name:var(--font-dm-sans)] text-[9.5px] font-medium uppercase leading-[120%] tracking-[1.33px] text-[#76787C]">Studio</span>
+                <div className="flex flex-col gap-[8px]">
+                  {["Pricing", "Questions", "The journal"].map((t) => (
+                    <span key={t} className="font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[19px] text-[#76787C]">{t}</span>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div className="flex max-w-[313.75px] flex-col gap-[9px]">
-              <span className="font-[family-name:var(--font-dm-sans)] text-[9.5px] font-medium uppercase leading-[120%] tracking-[1.33px] text-[#76787C]">Style notes, occasionally</span>
-              <span className="font-[family-name:var(--font-dm-sans)] text-[11.5px] font-normal leading-[18.69px] text-[#76787C]">One thoughtful email a month. No noise, no urgency.</span>
-              <form onSubmit={(e) => e.preventDefault()} noValidate className="ux-field flex h-[56px] w-full items-center gap-[4px] rounded-[8px] border border-[#E5E3E0] bg-[#F8F7F5] p-[4px] pt-[7px]">
-                <input type="email" placeholder="you@example.com" aria-label="Email address for style notes" className="min-w-0 flex-1 rounded-[4px] bg-transparent px-[8px] py-[7px] font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[16px] text-[#76787C] outline-none placeholder:text-[#76787C]" />
-                <button type="submit" aria-label="Subscribe to style notes" className="ux-press flex h-[28px] w-[28px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] bg-[#22201C]">
-                  <img src="/assets/icons/blog/arrow-footer.svg" alt="" className="h-[28px] w-[28px]" />
-                </button>
-              </form>
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
-                {["Instagram", "Pinterest", "LinkedIn"].map((t) => (
-                  <span key={t} className="font-[family-name:var(--font-dm-sans)] text-[10.5px] font-normal leading-[16.27px] text-[#76787C]">{t}</span>
-                ))}
+              <div className="col-span-2 flex max-w-[336px] flex-col gap-[9px] lg:col-span-1">
+                <span className="font-[family-name:var(--font-dm-sans)] text-[9.5px] font-medium uppercase leading-[120%] tracking-[1.33px] text-[#76787C]">Style notes, occasionally</span>
+                <span className="font-[family-name:var(--font-dm-sans)] text-[11.5px] font-normal leading-[18.69px] text-[#76787C]">One thoughtful email a month. No noise, no urgency.</span>
+                <form onSubmit={(e) => e.preventDefault()} noValidate className="ux-field flex h-[44px] w-full items-center gap-[4px] rounded-[8px] border border-[#E5E3E0] bg-[#F8F7F5] p-[4px]">
+                  <input type="email" placeholder="you@example.com" aria-label="Email address for style notes" className="min-w-0 flex-1 rounded-[4px] bg-transparent px-[8px] py-[7px] font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[16px] text-[#76787C] outline-none placeholder:text-[#76787C]" />
+                  <button type="submit" aria-label="Subscribe to style notes" className="ux-press flex h-[28px] w-[28px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] bg-[#22201C]">
+                    <img src="/assets/icons/blog/arrow-footer.svg" alt="" className="h-[28px] w-[28px]" />
+                  </button>
+                </form>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
+                  {["Instagram", "Pinterest", "LinkedIn"].map((t) => (
+                    <span key={t} className="font-[family-name:var(--font-dm-sans)] text-[10.5px] font-normal leading-[16.27px] text-[#76787C]">{t}</span>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 pt-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               <span className="font-[family-name:var(--font-dm-sans)] text-[10px] font-normal leading-[155%] text-[#9B9488]">© 2026 mixe studio. Style, made certain.</span>
               <span className="font-[family-name:var(--font-dm-sans)] text-[10px] font-normal leading-[155%] text-[#9B9488]">hello@mixe.studio</span>
             </div>
-            <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="ux-press flex w-max items-center gap-2 self-start sm:self-auto">
+            <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="ux-press hidden w-max items-center gap-2 sm:flex sm:self-auto">
               <span className="font-[family-name:var(--font-dm-sans)] text-[10px] font-normal uppercase leading-[120%] tracking-[1.4px] text-[#716A60]">Back to top</span>
               <img src="/assets/icons/blog/back-to-top.svg" alt="" className="h-[24px] w-[24px]" />
             </button>
