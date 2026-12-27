@@ -392,7 +392,7 @@ export default function RethinkingTraditionalFashionPost() {
           </div>
           <div className="mt-8 grid grid-cols-1 gap-10 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-3 lg:gap-x-[36px] lg:gap-y-[38px]">
             {RELATED_POSTS.map((post) => (
-              <Link key={post.slug} href={post.slug === "finding-your-personal-style" ? "/blog/finding-your-personal-style" : "/blog"} className="ux-press group flex w-full flex-col no-underline">
+              <Link key={post.slug} href={`/blog/${post.slug}`} className="ux-press group flex w-full flex-col no-underline">
                 <img src={post.img} alt="" className="h-[220px] w-full rounded-[8px] object-cover object-top sm:h-[240px] lg:h-[100px] lg:w-[100px]" />
                 <div className="mt-6 flex max-w-full flex-col gap-3 lg:mt-7 lg:max-w-[344px]">
                   <h3 className="font-[family-name:var(--font-onest)] text-[20px] font-medium leading-[1.35] tracking-[0] text-black sm:text-[24px] lg:text-[30px] lg:leading-[115%]">{post.title}</h3>
