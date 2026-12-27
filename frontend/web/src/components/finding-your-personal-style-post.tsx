@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LogoMark } from "@/components/landing-page";
 import SiteNav from "@/components/site-nav";
-import SiteFooter from "@/components/site-footer";
 
 const SECTIONS = [
   { id: "start-with-what-you-love", label: "1. Start with what you love" },
@@ -31,6 +30,9 @@ const RELATED_POSTS = [
   },
 ];
 
+function isValidEmail(value: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
 
 function Reveal({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -58,6 +60,90 @@ function Reveal({ children, className = "", delay = 0 }: { children: React.React
     <div ref={ref} className={`ux-reveal ${className}`} data-visible={visible} style={{ transitionDelay: `${delay}ms` }}>
       {children}
     </div>
+  );
+}
+
+function Footer() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<string | null>(null);
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!email.trim()) { setStatus("Add your email to get the Mixe posts."); return; }
+    if (!isValidEmail(email)) { setStatus("Enter a valid email address to subscribe."); return; }
+    setStatus("You're on the list. Watch your inbox for the Mixe posts.");
+    setEmail("");
+  }
+
+  return (
+    <footer className="w-full bg-white">
+      <div className="mx-auto w-full max-w-[1280px] px-6 pb-8 pt-10 md:px-10 lg:px-[90px] lg:pb-[51px] lg:pt-[111px]">
+        <div className="border-b border-[#E5DED2] pb-8 lg:pb-10">
+          <div className="flex max-w-[278px] flex-col items-start gap-[12px]">
+            <div className="origin-left scale-[0.95]">
+              <LogoMark />
+            </div>
+            <p className="font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[162.5%] text-[#76787C]">
+              Made for getting dressed, not guessing.
+              <br />
+              Preview the look before you commit.
+            </p>
+            <div className="flex items-center gap-[4px]">
+              <span className="whitespace-nowrap font-[family-name:var(--font-onest)] text-[11.5px] font-medium leading-[17.83px] text-[#76787C] underline decoration-solid [text-underline-position:from-font]">Discover your style</span>
+              <img src="/assets/icons/blog/arrow-discover.svg" alt="" className="h-[12px] w-[12px]" />
+            </div>
+          </div>
+
+          <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-8 md:mt-10 lg:mt-10 lg:grid-cols-[0.7fr_0.7fr_1.25fr] lg:gap-8">
+            <div className="flex flex-col gap-[10px]">
+              <span className="font-[family-name:var(--font-dm-sans)] text-[9.5px] font-medium uppercase leading-[120%] tracking-[1.33px] text-[#76787C]">Product</span>
+              <div className="flex flex-col gap-[8px]">
+                {["Look builder", "How it works", "For designers"].map((t) => (
+                  <span key={t} className="font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[19px] text-[#76787C]">{t}</span>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col items-end gap-[10px] text-right lg:items-start lg:text-left">
+              <span className="font-[family-name:var(--font-dm-sans)] text-[9.5px] font-medium uppercase leading-[120%] tracking-[1.33px] text-[#76787C]">Studio</span>
+              <div className="flex flex-col items-end gap-[8px] lg:items-start">
+                {["Pricing", "Questions", "The journal"].map((t) => (
+                  <span key={t} className="font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[19px] text-[#76787C]">{t}</span>
+                ))}
+              </div>
+            </div>
+
+            <div className="col-span-2 flex max-w-[336px] flex-col gap-[9px] lg:col-span-1">
+              <span className="font-[family-name:var(--font-dm-sans)] text-[9.5px] font-medium uppercase leading-[120%] tracking-[1.33px] text-[#76787C]">Style notes, occasionally</span>
+              <span className="font-[family-name:var(--font-dm-sans)] text-[11.5px] font-normal leading-[18.69px] text-[#76787C]">One thoughtful email a month. No noise, no urgency.</span>
+              <form onSubmit={submit} noValidate className="ux-field flex h-[44px] w-full items-center gap-[4px] rounded-[8px] border border-[#E5E3E0] bg-[#F8F7F5] p-[4px]">
+                <input type="email" value={email} onChange={(e) => { setEmail(e.target.value); if (status) setStatus(null); }} placeholder="you@example.com" aria-label="Email address for style notes" aria-invalid={status ? "true" : undefined} className="min-w-0 flex-1 rounded-[4px] bg-transparent px-[8px] py-[7px] font-[family-name:var(--font-dm-sans)] text-[12px] font-normal leading-[16px] text-[#76787C] outline-none placeholder:text-[#76787C]" />
+                <button type="submit" aria-label="Subscribe to style notes" className="ux-press flex h-[28px] w-[28px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] bg-[#22201C]">
+                  <img src="/assets/icons/blog/arrow-footer.svg" alt="" className="h-[28px] w-[28px]" />
+                </button>
+              </form>
+              {status && <p className="font-[family-name:var(--font-dm-sans)] text-[11px] leading-[16px] text-[#76787C]" role="status">{status}</p>}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
+                {["Instagram", "Pinterest", "LinkedIn"].map((t) => (
+                  <span key={t} className="font-[family-name:var(--font-dm-sans)] text-[10.5px] font-normal leading-[16.27px] text-[#76787C]">{t}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-3 pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <span className="font-[family-name:var(--font-dm-sans)] text-[10px] font-normal leading-[155%] text-[#76787C]">© 2026 mixe studio. Style, made certain.</span>
+            <span className="font-[family-name:var(--font-dm-sans)] text-[10px] font-normal leading-[155%] text-[#76787C]">hello@mixe.studio</span>
+          </div>
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="ux-press hidden w-max items-center gap-2 sm:flex sm:self-auto">
+            <span className="font-[family-name:var(--font-dm-sans)] text-[10px] font-normal uppercase leading-[120%] tracking-[1.4px] text-[#716A60]">Back to top</span>
+            <img src="/assets/icons/blog/back-to-top.svg" alt="" className="h-[24px] w-[24px]" />
+          </button>
+        </div>
+      </div>
+    </footer>
   );
 }
 
@@ -320,7 +406,7 @@ export default function FindingYourPersonalStylePost() {
         </Reveal>
       </article>
 
-      <SiteFooter />
+      <Footer />
 
       {zoom && <Lightbox image={zoom} onClose={() => setZoom(null)} />}
 
