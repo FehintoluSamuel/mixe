@@ -269,7 +269,10 @@ export default function FindingYourPersonalStylePost() {
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      try { setSaved(window.localStorage.getItem("mixe:saved:finding-your-personal-style") === "1"); } catch {}
+      try {
+        setSaved(window.localStorage.getItem("mixe:saved:finding-your-personal-style") === "1");
+        setLargeText(window.localStorage.getItem("mixe:text-size:finding-your-personal-style") === "large");
+      } catch {}
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
@@ -279,13 +282,30 @@ export default function FindingYourPersonalStylePost() {
     setTocOpen(false);
   };
 
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      showToast("Link copied to clipboard");
-    } catch {
-      showToast("Couldn't copy the link");
+  const copyText = async (text: string): Promise<boolean> => {
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(text); return true; } catch {}
     }
+    try {
+      const field = document.createElement("textarea");
+      field.value = text;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      field.setSelectionRange(0, field.value.length);
+      const ok = document.execCommand("copy");
+      document.body.removeChild(field);
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+
+  const copyLink = async () => {
+    const ok = await copyText(window.location.href);
+    showToast(ok ? "Link copied to clipboard" : "Copy blocked by this browser — use the address bar");
   };
 
   const share = async () => {
@@ -298,6 +318,11 @@ export default function FindingYourPersonalStylePost() {
       }
     }
     await copyLink();
+  };
+
+  const setSize = (large: boolean) => {
+    setLargeText(large);
+    try { window.localStorage.setItem("mixe:text-size:finding-your-personal-style", large ? "large" : "standard"); } catch {}
   };
 
   const toggleSave = () => {
@@ -332,14 +357,14 @@ export default function FindingYourPersonalStylePost() {
         </Reveal>
 
         <Reveal delay={60} className="mt-5 flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => setTocOpen((v) => !v)} aria-expanded={tocOpen} aria-controls="article-toc" className="ux-press inline-flex h-[34px] cursor-pointer items-center gap-2 rounded-[9999px] border border-[#E5DED2] bg-white px-[14px] font-[family-name:var(--font-dm-sans)] text-[12px] font-medium text-[#17181B] min-[1600px]:hidden">
+          <button type="button" onClick={() => setTocOpen((v) => !v)} aria-expanded={tocOpen} aria-controls="article-toc" className="ux-press inline-flex h-[34px] cursor-pointer items-center gap-2 rounded-[9999px] border border-[#E5DED2] bg-white px-[14px] font-[family-name:var(--font-dm-sans)] text-[12px] font-medium text-[#17181B]">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 3.5H12M2 7H12M2 10.5H9" stroke="#17181B" strokeWidth="1.2" strokeLinecap="round" /></svg>
             In this article
             <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" className={`transition-transform duration-200 ${tocOpen ? "rotate-180" : ""}`}><path d="M2 3.5L5 6.5L8 3.5" stroke="#17181B" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
           <div className="inline-flex h-[34px] items-center overflow-hidden rounded-[9999px] border border-[#E5DED2] bg-white">
-            <button type="button" onClick={() => setLargeText(false)} aria-pressed={!largeText} aria-label="Standard text size" className={`ux-press flex h-full cursor-pointer items-center px-[12px] font-[family-name:var(--font-dm-sans)] text-[12px] font-medium ${!largeText ? "bg-[#2B2C31] text-white" : "text-[#76787C]"}`}>A</button>
-            <button type="button" onClick={() => setLargeText(true)} aria-pressed={largeText} aria-label="Larger text size" className={`ux-press flex h-full cursor-pointer items-center px-[12px] font-[family-name:var(--font-dm-sans)] text-[15px] font-medium ${largeText ? "bg-[#2B2C31] text-white" : "text-[#76787C]"}`}>A+</button>
+            <button type="button" onClick={() => setSize(false)} aria-pressed={!largeText} aria-label="Standard text size" className={`ux-press flex h-full cursor-pointer items-center px-[12px] font-[family-name:var(--font-dm-sans)] text-[12px] font-medium ${!largeText ? "bg-[#2B2C31] text-white" : "text-[#76787C]"}`}>A</button>
+            <button type="button" onClick={() => setSize(true)} aria-pressed={largeText} aria-label="Larger text size" className={`ux-press flex h-full cursor-pointer items-center px-[12px] font-[family-name:var(--font-dm-sans)] text-[15px] font-medium ${largeText ? "bg-[#2B2C31] text-white" : "text-[#76787C]"}`}>A+</button>
           </div>
           <button type="button" onClick={toggleSave} aria-pressed={saved} className="ux-press inline-flex h-[34px] cursor-pointer items-center gap-1.5 rounded-[9999px] border border-[#E5DED2] bg-white px-[14px] font-[family-name:var(--font-dm-sans)] text-[12px] font-medium text-[#17181B]">
             <svg width="13" height="13" viewBox="0 0 14 14" fill={saved ? "#2B2C31" : "none"} aria-hidden="true"><path d="M3.5 2H10.5V12.5L7 10L3.5 12.5V2Z" stroke="#2B2C31" strokeWidth="1.2" strokeLinejoin="round" /></svg>
@@ -356,7 +381,7 @@ export default function FindingYourPersonalStylePost() {
         </Reveal>
 
         {tocOpen && (
-          <div id="article-toc" className="ux-menu-grow mt-3 max-w-[420px] overflow-hidden rounded-[12px] border border-[#E5DED2] bg-white p-3 min-[1600px]:hidden">
+          <div id="article-toc" className="ux-menu-grow mt-3 max-w-[420px] overflow-hidden rounded-[12px] border border-[#E5DED2] bg-white p-3">
             <span className="block px-2 pb-2 font-[family-name:var(--font-dm-sans)] text-[9.5px] font-medium uppercase tracking-[1.33px] text-[#76787C]">In this article</span>
             <div className="flex flex-col">
               {SECTIONS.map((section) => (
@@ -368,16 +393,6 @@ export default function FindingYourPersonalStylePost() {
           </div>
         )}
 
-        <aside aria-label="Table of contents" className="hidden min-[1600px]:fixed min-[1600px]:right-6 min-[1600px]:top-1/2 min-[1600px]:z-30 min-[1600px]:block min-[1600px]:w-[196px] min-[1600px]:-translate-y-1/2 min-[1600px]:rounded-[12px] min-[1600px]:border min-[1600px]:border-[#E5DED2] min-[1600px]:bg-white min-[1600px]:p-4">
-          <span className="block pb-3 font-[family-name:var(--font-dm-sans)] text-[9.5px] font-medium uppercase tracking-[1.33px] text-[#76787C]">In this article</span>
-          <div className="flex flex-col gap-1 border-l border-[#E5DED2]">
-            {SECTIONS.map((section) => (
-              <button key={section.id} type="button" onClick={() => jumpTo(section.id)} className={`ux-press -ml-px cursor-pointer border-l-2 py-1.5 pl-3 text-left font-[family-name:var(--font-dm-sans)] text-[12px] leading-[17px] ${activeSection === section.id ? "border-[#2B2C31] font-medium text-[#17181B]" : "border-transparent text-[#76787C] hover:text-[#17181B]"}`}>
-                {section.label}
-              </button>
-            ))}
-          </div>
-        </aside>
 
         <Reveal delay={80} className="mt-[39px]">
           <figure className="w-full max-w-[1121px]">
