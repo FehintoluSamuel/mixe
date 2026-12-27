@@ -240,8 +240,8 @@ export default function BlogPage() {
 
           <div className="flex flex-col gap-3 pt-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <span className="font-[family-name:var(--font-dm-sans)] text-[10px] font-normal leading-[155%] text-[#9B9488]">© 2026 mixe studio. Style, made certain.</span>
-              <span className="font-[family-name:var(--font-dm-sans)] text-[10px] font-normal leading-[155%] text-[#9B9488]">hello@mixe.studio</span>
+              <span className="font-[family-name:var(--font-dm-sans)] text-[10px] font-normal leading-[155%] text-[#76787C]">© 2026 mixe studio. Style, made certain.</span>
+              <span className="font-[family-name:var(--font-dm-sans)] text-[10px] font-normal leading-[155%] text-[#76787C]">hello@mixe.studio</span>
             </div>
             <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="ux-press hidden w-max items-center gap-2 sm:flex sm:self-auto">
               <span className="font-[family-name:var(--font-dm-sans)] text-[10px] font-normal uppercase leading-[120%] tracking-[1.4px] text-[#716A60]">Back to top</span>
