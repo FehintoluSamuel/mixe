@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LogoMark } from "@/components/landing-page";
+import SiteNav from "@/components/site-nav";
 
 const SECTIONS = [
   { id: "start-with-what-you-love", label: "1. Start with what you love" },
@@ -59,66 +60,6 @@ function Reveal({ children, className = "", delay = 0 }: { children: React.React
     <div ref={ref} className={`ux-reveal ${className}`} data-visible={visible} style={{ transitionDelay: `${delay}ms` }}>
       {children}
     </div>
-  );
-}
-
-function Nav({ progress }: { progress: number }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  return (
-    <header className="sticky top-0 z-50 w-full bg-white">
-      <div className="mx-auto flex h-[86px] w-full max-w-[1280px] items-center justify-between px-6 md:h-[106px] md:px-10 lg:px-[54px]">
-        <Link href="/" aria-label="Mixe home" className="shrink-0">
-          <div className="origin-left scale-[0.78] md:scale-100">
-            <LogoMark />
-          </div>
-        </Link>
-
-        <nav className="hidden items-center justify-center gap-[8px] lg:flex" aria-label="Primary">
-          <Link href="/#products" className="ux-press flex h-[40px] items-center justify-center rounded-[9999px] px-[12px] font-[family-name:var(--font-noto-sans)] text-[14px] font-normal leading-[22px] text-[#1A1A1ABF]">Products</Link>
-          <Link href="/blog" className="ux-press flex h-[40px] items-center justify-center rounded-[9999px] px-[12px] font-[family-name:var(--font-noto-sans)] text-[14px] font-normal leading-[22px] text-[#1A1A1A]">Blog</Link>
-          <Link href="/#pricing" className="ux-press flex h-[40px] items-center justify-center rounded-[9999px] px-[12px] font-[family-name:var(--font-noto-sans)] text-[14px] font-normal leading-[22px] text-[#1A1A1ABF]">Pricing</Link>
-        </nav>
-
-        <div className="hidden items-center gap-[14px] lg:flex">
-          <Link href="/auth?mode=login" className="ux-press flex h-[48px] w-[150px] items-center justify-center rounded-[10px] border border-[#C3C8CB] font-[family-name:var(--font-onest)] text-[14px] font-semibold text-[#17181B]">Log in</Link>
-          <Link href="/auth?mode=register" className="ux-press flex h-[48px] w-[170px] items-center justify-center rounded-[10px] bg-[#2B2C31] font-[family-name:var(--font-onest)] text-[14px] font-semibold text-white">Start Mixing</Link>
-        </div>
-
-        <button
-          type="button"
-          aria-label="Toggle navigation menu"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((v) => !v)}
-          className="ux-press flex h-[32px] w-[32px] shrink-0 cursor-pointer items-center justify-center lg:hidden"
-        >
-          <svg width="24" height="18" viewBox="0 0 24 18" fill="none" aria-hidden="true">
-            <path d="M1 1H23M1 9H23M1 17H23" stroke="#17181B" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-        </button>
-      </div>
-
-      {menuOpen && (
-        <div className="ux-menu-grow absolute right-6 top-[74px] z-20 w-[180px] overflow-hidden rounded-[11px] bg-white shadow-[-7px_10px_16.8px_0px_rgba(0,0,0,0.1)] md:right-10 lg:hidden">
-          <div className="flex flex-col items-start px-[16px] py-[16px]">
-            {[
-              { label: "Home", href: "/" },
-              { label: "Blog", href: "/blog" },
-              { label: "Log in", href: "/auth?mode=login" },
-              { label: "Start Mixing", href: "/auth?mode=register" },
-            ].map(({ label, href }) => (
-              <Link key={label} href={href} onClick={() => setMenuOpen(false)} className="ux-press flex h-[40px] w-full items-center rounded-none px-[10px] text-left no-underline">
-                <span className="whitespace-nowrap font-[family-name:var(--font-onest)] text-[14px] font-medium leading-[18px] text-black">{label}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div className="absolute inset-x-0 bottom-0 h-[2px] bg-transparent" role="progressbar" aria-label="Reading progress" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100}>
-        <div className="h-full origin-left bg-[#2B2C31] ease-out" style={{ width: `${progress}%`, transition: "width 120ms ease-out" }} />
-      </div>
-    </header>
   );
 }
 
@@ -343,7 +284,7 @@ export default function FindingYourPersonalStylePost() {
   return (
     <main className="w-full overflow-x-clip bg-[#F8F7F5] text-[#1A1A1A]">
       <a href="#article-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-[8px] focus:bg-[#2B2C31] focus:px-4 focus:py-2 focus:text-[13px] focus:text-white">Skip to content</a>
-      <Nav progress={progress} />
+      <SiteNav progress={progress} />
 
       <article id="article-content" className="relative mx-auto w-full max-w-[1280px] px-6 pb-16 pt-8 md:px-10 md:pb-20 lg:px-[80px] lg:pb-[112px] lg:pt-[38px]">
         <Reveal>
