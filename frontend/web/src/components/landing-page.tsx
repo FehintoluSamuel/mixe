@@ -425,7 +425,7 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
             { left: 946, top: 352, img: "/assets/images/landing-page/real-skin-card-deep-neutral.png", label: "Deep . Neutral", lw: 94, dots: ["#6DB383", "#1B1B1F"], title: "Fresh green on deep skin", copy: "A bright green against deep skin gives instant contrast, and dark trousers anchor the look." },
           ].map((c, i) => (
             <div key={i} className="absolute flex h-max w-[273px] flex-col items-start gap-[24px] p-0" style={{ left: c.left, top: c.top, width: i===0?270:i===3?274:273 }}>
-              <div className="relative h-[341px] self-stretch overflow-hidden rounded-[6px] bg-white" style={{ width: i===0?270:i===3?274:273 }}>
+              <div className="ux-thumb relative h-[341px] self-stretch overflow-hidden rounded-[6px] bg-white" style={{ width: i===0?270:i===3?274:273 }}>
                 <img src={c.img} alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
                 <div className="absolute left-[20px] top-[30px] flex h-[20px] items-center overflow-hidden rounded-[8px] bg-[#F8F7F596] px-[5px] py-[3px]" style={{ width: c.lw + 8, left: i===0?15:20, top: i===0?26:30 }}>
                   <span className="flex h-[14px] flex-col justify-center text-center font-[family-name:var(--font-onest)] text-[8px] font-normal uppercase leading-[34.632px] tracking-[1px] text-[#17181B]" style={{ width: c.lw }}>{c.label}</span>
@@ -514,8 +514,8 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
           <img src={"/assets/images/landing-page/brand-strip.png"} alt="" className="h-[103px] w-[1260px] object-cover [aspect-ratio:1260/103]" />
         </section>
 
-        <section className="ux-enter flex flex-col items-center justify-center gap-[57px] self-stretch overflow-hidden bg-[#F5F5F5] px-[53px] py-[106px]" style={{ animationDelay: "225ms" }}>
-          <div className="flex w-[712px] flex-col items-start p-0">
+        <section className="ux-enter relative h-[955px] self-stretch overflow-hidden bg-[#F5F5F5]" style={{ animationDelay: "225ms" }}>
+          <div className="absolute left-[283.5px] top-[106px] flex w-[712px] flex-col items-start p-0">
             <h2 className="self-stretch text-center font-[family-name:var(--font-onest)] text-[40px] font-medium not-italic leading-[54px] tracking-[-1px] text-[#1A1A1A] [text-wrap-style:balance]">
               <span className="font-medium">How </span><em className="font-[family-name:var(--font-playfair-display)] font-medium italic">mixe</em><span className="font-medium"> works</span>
             </h2>
@@ -523,23 +523,23 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
               <p className="self-stretch text-center font-[family-name:var(--font-onest)] text-[18px] font-normal leading-[32px] tracking-[0] text-[#64646D]">Three steps, from idea to a decision you can trust.</p>
             </div>
           </div>
-          <div className="flex h-max flex-row items-center justify-start gap-[20px] p-0">
+          <div className="absolute left-[56px] top-[258px] grid h-[566px] w-[1167px] grid-cols-2 grid-rows-2 gap-[30px] p-0">
             {[
-              { img: "/assets/images/landing-page/how-it-works-read-your-tone.jpg", overlay: "/assets/images/landing-page/read-your-tone-overlay-desktop-export.png", n: "01", t: "Read your tone", d: "Choose from skin shades, or upload a selfie and tap your cheek to let Mixe sample your skin." },
-              { img: "/assets/images/landing-page/how-it-works-get-your-palette.png", n: "02", t: "Get your palette", d: "Instantly see colors for your top, bottom, shoes and accessories, tuned to your skin depth and undertone." },
-              { img: "/assets/images/landing-page/how-it-works-mix-match-wear.png", n: "03", t: "Mix, match and wear", d: "Swap any piece to see the whole outfit update live, shuffle for ideas, then copy your palette and share" },
+              { img: "/assets/images/landing-page/how-mixe-works-01.png", n: "01", t: "Read your tone", d: "Choose from skin shades, or upload a selfie and tap your cheek to let Mixe sample your skin." },
+              { img: "/assets/images/landing-page/how-mixe-works-02.png", n: "02", t: "Get your palette", d: "Choose from skin shades, or upload a selfie and tap your cheek to let Mixe sample your skin." },
+              { img: "/assets/images/landing-page/how-mixe-works-03.png", n: "03", t: "Add your accessories", d: "Pick bags, belts and shoes that match your palette. Mixe shows you which ones flatter your skin" },
+              { img: "/assets/images/landing-page/how-mixe-works-04.png", n: "04", t: "Mix, match and wear", d: "Swap any piece to see the whole outfit update live, shuffle for ideas, then share pallete" },
             ].map((c, i) => (
-              <div key={i} className="flex w-[377px] flex-col items-start justify-center overflow-hidden rounded-[18px] border-[0.5px] border-[#C3C8CB] bg-white px-[23px] pb-[31.105px] pt-[29px]">
-                <div className="relative h-[293px] w-[331px] overflow-hidden rounded-[4px] bg-[#F2F1EF]">
-                  <img src={c.img} alt="" className={`absolute object-cover ${i===0 ? '-left-[2px] -top-[34px] h-[446px] w-[336px]' : i===1 ? 'left-[-40px] top-[-4px] h-[301px] w-[420px] translate-x-[12.5%] object-center' : 'left-0 top-[-19px] h-[331px] w-[331px] translate-y-[5%] object-top'}`} />
-                  {c.overlay && <img src={c.overlay} alt="" className="absolute left-[25px] top-[132px] h-[161px] w-[42px]" />}
+              <div key={i} className="relative h-[268px] w-[568.5px] overflow-hidden rounded-[18px] border-[0.5px] border-[#C3C8CB] bg-white">
+                <div className="ux-thumb absolute left-[21px] top-[30px] h-[212px] w-[225px] overflow-hidden rounded-[4px] bg-[#F2F1EF]">
+                  <img src={c.img} alt="" className="h-full w-full" />
                 </div>
-                <div className="flex flex-col items-start gap-[11px] self-stretch px-[2.474px] pt-[17px]">
-                  <span className="font-[family-name:var(--font-playfair-display)] text-[24.737px] italic leading-[34.632px] tracking-[-0.618px] text-[#1A1A1A]">{c.n}</span>
+                <div className="absolute left-[270px] top-[30px] flex w-[284px] flex-col items-start gap-[11px] px-[2.474px] pt-[17px]">
+                  <span className="font-[family-name:var(--font-playfair-display)] text-[24.737px] italic leading-[34.63px] tracking-[-0.62px] text-[#1A1A1A]">{c.n}</span>
                   <div className="flex flex-col items-start self-stretch">
-                    <span className="font-[family-name:var(--font-onest)] text-[24.737px] font-semibold leading-[34.632px] tracking-[-0.618px] text-[#1A1A1A]">{c.t}</span>
+                    <span className="font-[family-name:var(--font-onest)] text-[24.737px] font-semibold leading-[34.63px] tracking-[-0.62px] text-[#1A1A1A]">{c.t}</span>
                     <div className="flex max-w-[712.438px] flex-col items-start self-stretch pt-[9.895px]">
-                      <span className="w-[311px] font-[family-name:var(--font-onest)] text-[17.316px] font-normal leading-[29.685px] tracking-[0] text-[#64646D]">{c.d}</span>
+                      <span className="w-[279.05px] font-[family-name:var(--font-onest)] text-[17.316px] font-normal leading-[29.68px] tracking-[0] text-[#64646D]">{c.d}</span>
                     </div>
                   </div>
                 </div>
@@ -686,22 +686,34 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
           </div>
         </section>
 
-        <section className="ux-enter flex w-[1212px] flex-col items-start justify-start pb-[112px] pl-[67px] pr-[89px] pt-0" style={{ animationDelay: "135ms" }}>
+        <section className="ux-enter flex w-[1212px] flex-col items-start justify-start pb-[62.67px] pl-[67px] pr-[89px] pt-[93px]" style={{ animationDelay: "135ms" }}>
           <div className="flex w-[1139px] flex-row items-start gap-[160px] p-0">
             <div className="flex h-[665.333px] w-[303px] shrink-0 flex-col items-start gap-[24px] p-0">
-              <h2 className="w-[448px] font-[family-name:var(--font-onest)] text-[40px] italic leading-[48px] tracking-[-1px] text-[#1A1A1A] [text-wrap-style:balance]">
-                <span className="font-normal not-italic">Getting started with </span><em className="font-[family-name:var(--font-playfair-display)] font-medium italic">Mixe</em>
+              <h2 className="w-[448px] font-[family-name:var(--font-onest)] text-[40px] font-normal leading-[48px] tracking-[-1px] text-[#1A1A1A] [text-wrap-style:balance]">
+                Getting started with <em className="font-[family-name:var(--font-playfair-display)] font-medium italic">Mixe</em>
               </h2>
-              <div className="flex h-[19.38px] w-[179.11px] shrink-0 flex-row items-center justify-center gap-[5.434px] p-0">
-                <span className="w-[160.121px] shrink-0 text-center font-[family-name:var(--font-onest)] text-[12.5px] font-medium leading-[19.38px] text-[#22201C] underline decoration-[color(display-p3_0.898_0.8706_0.8235)] decoration-[1px]">Compare plans and pricing</span>
-                <img src={"/assets/icons/landing-page/heart-icon.svg"} alt="" className="h-[14px] w-[14px]" />
+              <div className="flex h-[19.38px] w-[179.11px] shrink-0 items-center p-0">
+                <span className="w-[160.12px] shrink-0 whitespace-nowrap font-[family-name:var(--font-onest)] text-[12.5px] font-medium leading-[19.38px] text-[#22201C] underline decoration-solid [text-underline-position:from-font]">Discover your style</span>
+                <div className="ml-[4.99px] flex h-[14px] w-[14px] shrink-0 items-center justify-center">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path d="M4.08 9.91L9.91 4.08" stroke="#22201C" strokeWidth="0.875" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M4.67 4.08H9.92V9.33" stroke="#22201C" strokeWidth="0.875" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </div>
               </div>
               <div className="flex h-[127px] shrink-0 flex-col items-start gap-[2.9px] self-stretch rounded-[16px] border border-[#E5DED2] bg-[#FDFCF9B2] px-[16px] pb-[18.74px] pt-[15px]">
                 <span className="self-stretch font-[family-name:var(--font-onest)] text-[11px] font-medium leading-[17px] text-[#22201C]">Not sure where to start?</span>
-                <span className="w-[238px] font-[family-name:var(--font-onest)] text-[11px] font-normal leading-[17.88px] text-[#716A60]">Begin with three pieces you already own. mixe will take it from there.</span>
-                <div className="flex h-[26.15px] w-[115.69px] shrink-0 flex-row items-end justify-center gap-[3.692px] px-0 pb-[1.05px] pt-[8.1px]">
-                  <span className="w-[100.153px] shrink-0 text-center font-[family-name:var(--font-onest)] text-[11px] font-medium leading-[17px] text-[#22201C] underline decoration-[color(display-p3_0.898_0.8706_0.8235)] decoration-[1px]">Build your firstlook</span>
-                  <img src={"/assets/icons/landing-page/star-icon.svg"} alt="" className="h-[12px] w-[12px]" />
+                <div className="flex w-[215px] flex-col items-start pb-[0.815px]">
+                  <span className="w-[238px] font-[family-name:var(--font-onest)] text-[11px] font-normal leading-[17.88px] text-[#716A60]">Begin with three pieces you already own. mixe will take it from there.</span>
+                </div>
+                <div className="flex h-[26.15px] w-[115.69px] shrink-0 items-start pt-[8.1px]">
+                  <span className="w-[100.15px] shrink-0 whitespace-nowrap font-[family-name:var(--font-onest)] text-[11px] font-medium leading-[17px] text-[#22201C] underline decoration-solid [text-underline-position:from-font]">Discover your style</span>
+                  <div className="ml-[3.54px] mt-[3.52px] flex h-[12px] w-[12px] shrink-0 items-center justify-center">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M3.5 8.5L8.5 3.5" stroke="#22201C" strokeWidth="0.75" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M4 3.5H8.5V8" stroke="#22201C" strokeWidth="0.75" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </div>
                 </div>
               </div>
             </div>
@@ -733,9 +745,12 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
               </div>
               <div className="flex h-max flex-row flex-wrap content-center items-center gap-x-[354.16px] gap-y-[12px] self-stretch px-[16px] py-0">
                 <span className="font-[family-name:var(--font-dm-sans)] text-[11px] font-normal leading-[17px] text-[#76787C]">Still wondering about something?</span>
-                <div className="flex w-[105.89px] flex-row items-end justify-center gap-[3.75px] p-0">
-                  <span className="font-[family-name:var(--font-dm-sans)] text-[11px] font-medium leading-[17px] text-[#17181B] underline">Talk to the studio</span>
-                  <img src={"/assets/icons/landing-page/moodboard-icon.svg"} alt="" className="h-[12px] w-[12px]" />
+                <div className="flex w-[105.89px] items-center">
+                  <span className="font-[family-name:var(--font-dm-sans)] text-[11px] font-medium leading-[17px] text-[#17181B] underline decoration-solid [text-underline-position:from-font]">Talk to the studio</span>
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="ml-[3.75px] shrink-0" aria-hidden="true">
+                    <path d="M3.5 8.5L8.5 3.5" stroke="#17181B" strokeWidth="0.75" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M4 3.5H8.5V8" stroke="#17181B" strokeWidth="0.75" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </div>
               </div>
             </div>
@@ -745,7 +760,9 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
         <section className="ux-enter px-[108px] pb-[80px]" style={{ animationDelay: "180ms" }}>
           <div className="inline-flex min-h-[380px] w-full max-w-[1064px] flex-row items-center justify-center gap-[14.937px] overflow-hidden rounded-[32px] border-[1.333px] border-[color(srgb_0.8549_0.8549_0.8706_/_0.6)] bg-[#F7F7F7] py-[1px] pl-[1.333px] pr-[1px]">
             <div className="flex h-max w-[583.729px] flex-col items-start p-[40px_48px]">
-              <h2 className="w-[567px] font-[family-name:var(--font-playfair-display)] text-[40px] italic leading-[48px] tracking-[-1px] text-[#1A1A1A] [text-wrap-style:balance]">Are you ready to start mixing?</h2>
+              <h2 className="w-[567px] font-[family-name:var(--font-onest)] text-[40px] font-normal leading-[48px] tracking-[-1px] text-[#1A1A1A] [text-wrap-style:balance]">
+                Are you ready to start <span className="font-[family-name:var(--font-playfair-display)] font-normal italic">mixing?</span>
+              </h2>
               <div className="flex w-max flex-col items-start pt-[16px]">
                 <p className="w-[501px] font-[family-name:var(--font-onest)] text-[16px] font-normal leading-[28px] tracking-[0] text-[#64646D] [text-wrap-style:pretty]">Be part of a community exploring new colours, experimenting with combinations and making every outfit their own.</p>
               </div>
@@ -1131,7 +1148,7 @@ function MobileColorCards() {
             <div key={copy} aria-hidden={copy === 1} className="flex shrink-0 flex-row items-center gap-[16px] pr-[16px]">
               {cards.map((c) => (
                 <div key={c.title} className={`flex h-max shrink-0 flex-col items-start justify-start gap-[15px] p-0 ${c.width}`}>
-                  <div className={`relative h-[341px] shrink-0 self-stretch overflow-hidden rounded-[6px] bg-white ${c.width}`}>
+                  <div className={`ux-thumb relative h-[341px] shrink-0 self-stretch overflow-hidden rounded-[6px] bg-white ${c.width}`}>
                     <img src={c.img} alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
                     <div className={`absolute flex h-[20px] items-center justify-center rounded-[8px] bg-[#F8F7F596] ${c.badgeClass}`}>
                       <span className={`flex h-[14px] flex-col justify-center text-center font-[family-name:var(--font-onest)] text-[8px] font-normal uppercase leading-[34.632px] tracking-[1px] text-[#17181B] ${c.badgeTextClass}`}>{c.badge}</span>
@@ -1356,7 +1373,7 @@ function MobileLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers: 
 
       <section className="ux-enter mx-auto flex h-[211px] w-[390px] max-w-full items-center justify-center overflow-hidden bg-white px-[10px]" style={{ animationDelay: "180ms" }}><img src={"/assets/images/landing-page/brand-strip.png"} alt="" className="h-[103px] w-full translate-y-[5%] object-cover object-center" /></section>
 
-      <section className="ux-enter relative mx-auto h-[1821px] w-[390px] max-w-full overflow-hidden bg-[#F5F5F5]" style={{ animationDelay: "225ms" }}>
+      <section className="ux-enter relative mx-auto h-[2196px] w-[390px] max-w-full overflow-hidden bg-[#F5F5F5]" style={{ animationDelay: "225ms" }}>
         <div className="absolute left-[35px] top-[69px] flex w-[320px] flex-col items-center gap-[3px] p-0">
           <span className="flex h-[44px] w-[320px] flex-col justify-center self-stretch text-center text-[#1A1A1A] text-[24px] leading-[54px] -tracking-[1px]">
             <span><span className="font-[family-name:var(--font-onest)] font-medium">How </span><span className="font-[family-name:var(--font-playfair-display)] font-medium italic">mixe</span><span className="font-[family-name:var(--font-onest)] font-medium"> works</span></span>
@@ -1365,63 +1382,21 @@ function MobileLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers: 
         </div>
 
         <div className="absolute left-[28px] top-[218px] flex w-[334.47px] flex-col items-start justify-center gap-[17.790904998779297px] p-0">
-          <div className="relative h-[490.14px] w-[335.36px] overflow-hidden rounded-[16.01181411743164px] border-[0.4447726011276245px] border-[#C3C8CB] bg-white">
-            <div className="absolute left-[20.46px] top-[25.8px] h-[260.64px] w-[294.44px] overflow-hidden rounded-[3.558180809020996px] bg-[#F2F1EF]">
-              <img src={"/assets/images/landing-page/how-it-works-read-your-tone.jpg"} alt="" className="absolute -left-[1.78px] -top-[30.24px] h-[396.75px] w-[298.88px] max-w-none" />
-              <img src={"/assets/images/landing-page/read-your-tone-overlay-mobile-export.png"} alt="" className="absolute left-[22.24px] top-[117.42px] h-[143.22px] w-[37.36px]" />
-            </div>
-            <div className="absolute left-[20.46px] top-[286.43px] flex w-[272.2px] flex-col items-start gap-[9.78499698638916px] pb-0 pl-[2.2005064487457275px] pr-[2.2005064487457275px] pt-[15.122268676757812px]">
-              <div className="flex w-[267.8px] flex-col items-start pl-[2.2px] pr-0 py-0">
-                <span className="font-[family-name:var(--font-playfair-display)] text-[22.005062103271484px] font-normal italic leading-[30.81px] -tracking-[0.55px] text-[#1A1A1A]">01</span>
+          {[
+            { img: "/assets/images/landing-page/how-mixe-works-mobile-01.png", w: 335, n: "01", nTop: 290.43, t: "Read your tone", tTop: 322.43, d: "Choose from skin shades, or upload a selfie and tap your cheek to let Mixe sample your skin.", dTop: 362.24, dW: 268.64, dLead: 26.41 },
+            { img: "/assets/images/landing-page/how-mixe-works-mobile-02.png", w: 336, n: "02", nTop: 296.21, t: "Get your palette", tTop: 327.21, d: "Instantly see colors for your top, bottom, shoes and accessories, tuned to your skin depth and undertone.", dTop: 360.01, dW: 276.65, dLead: 26.41 },
+            { img: "/assets/images/landing-page/how-mixe-works-mobile-03.png", w: 336, n: "03", nTop: 296.42, t: "Add your accessories", tTop: 327.42, d: "Pick bags, belts and shoes that match your palette. Mixe shows you which ones flatter your skin", dTop: 358.42, dW: 276.65, dLead: 29.68 },
+            { img: "/assets/images/landing-page/how-mixe-works-mobile-04.png", w: 335, n: "04", nTop: 290.44, t: "Mix, match and wear", tTop: 326.44, d: "Swap any piece to see the whole outfit update live, shuffle for ideas, then copy your palette and share", dTop: 366.24, dW: 276.65, dLead: 26.41 },
+          ].map((c, i) => (
+            <div key={i} className="relative h-[464px] overflow-hidden rounded-[16.01181411743164px] border-[0.4447726011276245px] border-[#C3C8CB] bg-white" style={{ width: `${c.w}px` }}>
+              <div className="ux-thumb absolute left-[20.46px] top-[25.8px] h-[260.64px] w-[294.44px] overflow-hidden rounded-[3.558180809020996px] bg-[#F2F1EF]">
+                <img src={c.img} alt="" className="h-full w-full" />
               </div>
-              <div className="flex w-[267.8px] flex-col items-start p-0">
-                <div className="flex w-[267.8px] flex-col items-start p-0">
-                  <span className="font-[family-name:var(--font-onest)] text-[22.005062103271484px] font-semibold leading-[30.81px] -tracking-[0.55px] text-[#1A1A1A]">Read your tone</span>
-                </div>
-                <div className="flex w-[267.8px] flex-col items-start pt-[8.80202579498291px]">
-                  <span className="w-[268.64px] font-[family-name:var(--font-onest)] text-[15.403542518615723px] font-normal leading-[26.41px] tracking-[0] text-[#64646D]">Choose from skin shades, or upload a selfie and tap your cheek to let Mixe sample your skin.</span>
-                </div>
-              </div>
+              <span className="absolute left-[22.2px] font-[family-name:var(--font-playfair-display)] text-[22.005062103271484px] font-normal italic leading-[30.81px] -tracking-[0.55px] text-[#1A1A1A]" style={{ top: `${c.nTop}px` }}>{c.n}</span>
+              <span className="absolute left-[22.2px] font-[family-name:var(--font-onest)] text-[16px] font-semibold leading-[30.81px] -tracking-[0.55px] text-[#1A1A1A]" style={{ top: `${c.tTop}px` }}>{c.t}</span>
+              <span className="absolute left-[22.2px] font-[family-name:var(--font-onest)] text-[14px] font-normal tracking-[0] text-[#64646D]" style={{ top: `${c.dTop}px`, width: `${c.dW}px`, lineHeight: `${c.dLead}px` }}>{c.d}</span>
             </div>
-          </div>
-
-          <div className="relative h-[490.14px] w-[336.25px] overflow-hidden rounded-[16.01181411743164px] border-[0.4447726011276245px] border-[#C3C8CB] bg-white">
-            <div className="absolute left-[20.46px] top-[25.8px] h-[260.64px] w-[294.44px] overflow-hidden rounded-[3.558180809020996px] bg-[#F2F1EF]">
-              <img src={"/assets/images/landing-page/how-it-works-get-your-palette.png"} alt="" className="absolute -left-[39.14px] top-0 h-[267.84px] w-[373.49px] max-w-none" />
-            </div>
-            <div className="absolute left-[20.46px] top-[286.43px] flex w-[272.2px] flex-col items-start gap-[9.78499698638916px] pb-0 pl-[2.2005064487457275px] pr-[2.2005064487457275px] pt-[15.122268676757812px]">
-              <div className="flex w-[267.8px] flex-col items-start pl-[2.2px] pr-0 py-0">
-                <span className="font-[family-name:var(--font-playfair-display)] text-[22.005062103271484px] font-normal italic leading-[30.81px] -tracking-[0.55px] text-[#1A1A1A]">02</span>
-              </div>
-              <div className="flex w-[267.8px] flex-col items-start p-0">
-                <div className="flex w-[267.8px] flex-col items-start p-0">
-                  <span className="font-[family-name:var(--font-onest)] text-[22.005062103271484px] font-semibold leading-[30.81px] -tracking-[0.55px] text-[#1A1A1A]">Get your palette</span>
-                </div>
-                <div className="flex w-[267.8px] flex-col items-start pt-[8.80202579498291px]">
-                  <span className="w-[276.65px] font-[family-name:var(--font-onest)] text-[15.403542518615723px] font-normal leading-[26.41px] tracking-[0] text-[#64646D]">Instantly see colors for your top, bottom, shoes and accessories, tuned to your skin depth and undertone.</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative h-[490.14px] w-[335.36px] overflow-hidden rounded-[16.01181411743164px] border-[0.4447726011276245px] border-[#C3C8CB] bg-white">
-            <div className="absolute left-[20.46px] top-[25.8px] h-[260.64px] w-[294.44px] overflow-hidden rounded-[3.558180809020996px] bg-[#F2F1EF]">
-              <img src={"/assets/images/landing-page/how-it-works-mix-match-wear.png"} alt="" className="absolute -left-[108.52px] top-0 h-[498.15px] w-[498.15px] max-w-none" />
-            </div>
-            <div className="absolute left-[20.46px] top-[286.43px] flex w-[272.2px] flex-col items-start gap-[9.78499698638916px] pb-0 pl-[2.2005064487457275px] pr-[2.2005064487457275px] pt-[15.122268676757812px]">
-              <div className="flex w-[267.8px] flex-col items-start pl-[2.2px] pr-0 py-0">
-                <span className="font-[family-name:var(--font-playfair-display)] text-[22.005062103271484px] font-normal italic leading-[30.81px] -tracking-[0.55px] text-[#1A1A1A]">03</span>
-              </div>
-              <div className="flex w-[267.8px] flex-col items-start p-0">
-                <div className="flex w-[267.8px] flex-col items-start p-0">
-                  <span className="font-[family-name:var(--font-onest)] text-[22.005062103271484px] font-semibold leading-[30.81px] -tracking-[0.55px] text-[#1A1A1A]">Mix, match and wear</span>
-                </div>
-                <div className="flex w-[267.8px] flex-col items-start pt-[8.80202579498291px]">
-                  <span className="w-[276.65px] font-[family-name:var(--font-onest)] text-[15.403542518615723px] font-normal leading-[26.41px] tracking-[0] text-[#64646D]">Swap any piece to see the whole outfit update live, shuffle for ideas, then copy your palette and share</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
       </section>
 

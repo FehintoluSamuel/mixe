@@ -312,6 +312,20 @@ button:disabled {
   opacity: 1;
   transform: none;
 }
+
+.ux-thumb,
+.ux-thumb img {
+  transition: transform 380ms var(--ux-ease), box-shadow 380ms var(--ux-ease), scale 420ms var(--ux-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ux-thumb:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(23, 24, 27, 0.07);
+  }
+  .ux-thumb:hover img {
+    scale: 1.04;
+  }
+}
 :where(a, button, input, [tabindex]):focus-visible {
   outline: 2px solid #2B2C31;
   outline-offset: 3px;
@@ -319,7 +333,9 @@ button:disabled {
 @media (prefers-reduced-motion: reduce) {
   .hero-morph-surface,
   .hero-morph-part,
-  .hero-morph-fade {
+  .hero-morph-fade,
+  .ux-thumb,
+  .ux-thumb img {
     animation: none !important;
     transition: none !important;
   }
