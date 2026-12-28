@@ -5,9 +5,7 @@ import Link from "next/link";
 import { postJson } from "@/lib/api";
 import { LogoLoader, MixeLogo } from "@/components/auth-loading";
 import { AuthFeedback, FieldError } from "@/components/auth-feedback";
-import { extractFieldErrors, failureNotice, networkFailureNotice, type AuthNotice, type FieldErrors, type FieldName } from "@/lib/auth-feedback";
-
-const MIN_PASSWORD_LENGTH = 8;
+import { extractFieldErrors, failureNotice, networkFailureNotice, passwordRuleError, type AuthNotice, type FieldErrors, type FieldName } from "@/lib/auth-feedback";
 
 export default function ChangePasswordPage() {
   const [email, setEmail] = useState("");
@@ -48,7 +46,10 @@ export default function ChangePasswordPage() {
     }
     const errors: FieldErrors = {};
     if (!newPassword) errors.password = "Enter your new password.";
-    else if (newPassword.length < MIN_PASSWORD_LENGTH) errors.password = `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
+    else {
+      const passwordError = passwordRuleError(newPassword);
+      if (passwordError) errors.password = passwordError;
+    }
     if (!confirmNewPassword) errors.confirmPassword = "Confirm your new password.";
     else if (newPassword && newPassword !== confirmNewPassword) errors.confirmPassword = "Passwords don't match. Make sure both entries are the same.";
     setFieldErrors(errors);

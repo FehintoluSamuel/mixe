@@ -54,6 +54,14 @@ export function isValidEmail(value: string): boolean {
   return /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/.test(domain);
 }
 
+export function passwordRuleError(password: string): string | null {
+  if (password.length < 8) return "Use at least 8 characters.";
+  if (!/[a-z]/.test(password)) return "Add a lowercase letter.";
+  if (!/[A-Z]/.test(password)) return "Add an uppercase letter.";
+  if (!/\d/.test(password)) return "Add a number.";
+  return null;
+}
+
 export type FieldName = "firstName" | "lastName" | "email" | "password" | "confirmPassword" | "code";
 export type FieldErrors = Partial<Record<FieldName, string>>;
 
@@ -75,16 +83,28 @@ const FIELD_KEYS: Record<string, FieldName> = {
 
 export function extractFieldErrors(data: unknown): FieldErrors {
   if (!data || typeof data !== "object") return {};
-  const errors = (data as Record<string, unknown>).errors;
-  if (!errors || typeof errors !== "object") return {};
+  const record = data as Record<string, unknown>;
+  const errors = record.errors;
   const out: FieldErrors = {};
-  for (const [rawKey, rawValue] of Object.entries(errors as Record<string, unknown>)) {
-    const field = FIELD_KEYS[rawKey.toLowerCase()];
-    if (!field || out[field]) continue;
-    const first = (Array.isArray(rawValue) ? rawValue : [rawValue]).find(
-      (value): value is string => typeof value === "string" && value.trim().length > 0,
-    );
-    if (first) out[field] = first.trim();
+  if (errors && typeof errors === "object") {
+    for (const [rawKey, rawValue] of Object.entries(errors as Record<string, unknown>)) {
+      const field = FIELD_KEYS[rawKey.toLowerCase()];
+      if (!field || out[field]) continue;
+      const first = (Array.isArray(rawValue) ? rawValue : [rawValue]).find(
+        (value): value is string => typeof value === "string" && value.trim().length > 0,
+      );
+      if (first) out[field] = first.trim();
+    }
+  }
+  if (Object.keys(out).length === 0) {
+    const message = extractServerMessage(data);
+    if (message) {
+      const lower = message.toLowerCase();
+      if (lower.includes("password")) out.password = message;
+      else if (lower.includes("email")) out.email = message;
+      else if (lower.includes("first name") || lower.includes("firstname")) out.firstName = message;
+      else if (lower.includes("last name") || lower.includes("lastname")) out.lastName = message;
+    }
   }
   return out;
 }

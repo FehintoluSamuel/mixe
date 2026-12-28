@@ -256,8 +256,7 @@ button:disabled {
 
 .ux-field:focus-within {
   border-color: #2B2C31;
-  outline: 2px solid #2B2C31;
-  outline-offset: 2px;
+  outline: none;
   background-color: #FAFAF8;
 }
 .ux-field-error {
@@ -265,9 +264,11 @@ button:disabled {
 }
 .ux-field-error:focus-within {
   border-color: #2B2C31;
-  outline: 2px solid #2B2C31;
-  outline-offset: 2px;
+  outline: none;
   background-color: #FAFAF8;
+}
+.ux-field :where(input, button):focus-visible {
+  outline: none;
 }
 .group\/field:focus-within .ux-field-label {
   color: #2B2C31;
@@ -277,8 +278,8 @@ button:disabled {
 }
 .ux-code-error input:focus {
   border-color: #2B2C31;
-  outline: 2px solid #2B2C31;
-  outline-offset: 2px;
+  outline: 1px solid #2B2C31;
+  outline-offset: 1px;
 }
 
 .hero-morph-surface,
