@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LogoMark } from "@/components/landing-page";
 import SiteNav from "@/components/site-nav";
+import { ARTICLES } from "@/lib/articles";
 
 const SECTIONS = [
   { id: "refresh-with-design", label: "1. Refresh with design" },
@@ -13,24 +14,7 @@ const SECTIONS = [
   { id: "room-to-experiment", label: "5. Room to experiment" },
 ];
 
-const RELATED_POSTS = [
-  {
-    slug: "finding-your-personal-style",
-    img: "/assets/images/blog/blog-card-01.webp",
-    title: "Finding Your Personal Style: Where Do You Begin?",
-  },
-  {
-    slug: "the-art-of-colour-coordination",
-    img: "/assets/images/blog/blog-card-03.webp",
-    title: "The Art of Colour Coordination: Making Every Shade Count",
-  },
-  {
-    slug: "its-all-in-the-details",
-    img: "/assets/images/blog/blog-card-04.webp",
-    title: "It's All in the Details: How Accessories Complete an Outfit",
-  },
-];
-
+const RELATED_POSTS = ARTICLES.filter((a) => a.slug !== "rethinking-traditional-fashion").slice(0, 3);
 
 function isValidEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
