@@ -9,6 +9,8 @@ import { ARTICLES, getArticle, type Article } from "@/lib/articles";
 const RECENT_KEY = "mixe:blog:recent";
 const SEEN_KEY = "mixe:blog:seen";
 const EMPTY_RECENT: string[] = [];
+const EMPTY_SEEN: string[] = [];
+const NEW_SLUGS = ARTICLES.filter((a) => a.isNew).map((a) => a.slug);
 
 function useStoredState<T>(key: string, initial: T) {
   const subscribe = useCallback((cb: () => void) => {
@@ -157,7 +159,7 @@ export default function SiteNav({ progress }: { progress?: number }) {
   const [blogOpen, setBlogOpen] = useState(false);
   const [blogAccordion, setBlogAccordion] = useState(false);
   const [recent, setRecent] = useStoredState<string[]>(RECENT_KEY, EMPTY_RECENT);
-  const [seen, setSeen] = useStoredState<string>(SEEN_KEY, "");
+  const [seen, setSeen] = useStoredState<string[]>(SEEN_KEY, EMPTY_SEEN);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const blogRef = useRef<HTMLDivElement | null>(null);
@@ -165,7 +167,7 @@ export default function SiteNav({ progress }: { progress?: number }) {
 
   const inBlog = pathname === "/blog" || pathname?.startsWith("/blog/");
   const currentArticle = pathname?.startsWith("/blog/") ? getArticle(pathname.split("/")[2] ?? "") : undefined;
-  const hasNew = ARTICLES.some((a) => a.isNew && a.slug !== seen);
+  const hasNew = NEW_SLUGS.some((slug) => !seen.includes(slug));
 
   useEffect(() => {
     if (!currentArticle) return;
@@ -213,7 +215,7 @@ export default function SiteNav({ progress }: { progress?: number }) {
   const openBlog = () => {
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
     setBlogOpen(true);
-    setSeen("seen");
+    setSeen(NEW_SLUGS);
   };
   const scheduleCloseBlog = () => {
     closeTimer.current = window.setTimeout(() => setBlogOpen(false), 140);
@@ -241,7 +243,7 @@ export default function SiteNav({ progress }: { progress?: number }) {
               href="/blog"
               aria-expanded={blogOpen}
               aria-haspopup="true"
-              onClick={() => { setBlogOpen((v) => !v); setSeen("seen"); }}
+              onClick={() => { setBlogOpen((v) => !v); setSeen(NEW_SLUGS); }}
               className={`ux-press flex h-[40px] items-center gap-1.5 rounded-[9999px] px-[12px] font-[family-name:var(--font-noto-sans)] text-[14px] leading-[22px] ${inBlog ? "bg-[#F8F7F5] font-medium text-[#17181B]" : "font-normal text-[#1A1A1A]"}`}
             >
               Blog
@@ -293,7 +295,7 @@ export default function SiteNav({ progress }: { progress?: number }) {
       {menuOpen && (
         <div ref={menuRef} className="ux-menu-grow absolute right-6 top-[74px] z-20 w-[min(340px,calc(100vw-48px))] overflow-hidden rounded-[11px] bg-white shadow-[-7px_10px_16.8px_0px_rgba(0,0,0,0.1)] md:right-10 lg:hidden">
           <div className="flex flex-col px-4 py-3">
-            <button type="button" aria-expanded={blogAccordion} onClick={() => { setBlogAccordion((v) => !v); setSeen("seen"); }} className="ux-press flex h-[40px] w-full items-center justify-between rounded-[6px] px-2 text-left">
+            <button type="button" aria-expanded={blogAccordion} onClick={() => { setBlogAccordion((v) => !v); setSeen(NEW_SLUGS); }} className="ux-press flex h-[40px] w-full items-center justify-between rounded-[6px] px-2 text-left">
               <span className={`flex items-center gap-1.5 font-[family-name:var(--font-onest)] text-[14px] font-medium leading-[18px] ${inBlog ? "text-[#17181B]" : "text-black"}`}>
                 Blog
                 {hasNew && <span aria-label="New articles" className="h-[6px] w-[6px] rounded-full bg-[#B94B45]" />}
