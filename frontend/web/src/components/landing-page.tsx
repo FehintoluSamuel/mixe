@@ -5,6 +5,15 @@ import Link from "next/link";
 import { API_BASE_URL, getJson, postJson } from "@/lib/api";
 import { FieldError } from "@/components/auth-feedback";
 import { extractFieldErrors, failureNotice, invalidEmailNotice, isValidEmail, networkFailureNotice, type FieldErrors, type FieldName } from "@/lib/auth-feedback";
+import {
+  BlogMenuContent,
+  EMPTY_RECENT,
+  EMPTY_SEEN,
+  NEW_SLUGS,
+  RECENT_KEY,
+  SEEN_KEY,
+  useStoredState,
+} from "@/components/blog-nav-menu";
 
 const MOBILE_DESIGN_WIDTH = 390;
 const DESKTOP_DESIGN_WIDTH = 1280;
@@ -179,6 +188,37 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
   const [authBusy, setAuthBusy] = useState(false);
   const [authMsg, setAuthMsg] = useState<{ tone: "ok" | "error" | "info"; text: string } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [blogOpen, setBlogOpen] = useState(false);
+  const [recent] = useStoredState<string[]>(RECENT_KEY, EMPTY_RECENT);
+  const [seen, setSeen] = useStoredState<string[]>(SEEN_KEY, EMPTY_SEEN);
+  const blogRef = useRef<HTMLDivElement | null>(null);
+  const blogCloseTimer = useRef<number | null>(null);
+  const hasNew = NEW_SLUGS.some((slug) => !seen.includes(slug));
+  const openBlog = () => {
+    if (blogCloseTimer.current) window.clearTimeout(blogCloseTimer.current);
+    setBlogOpen(true);
+    setSeen(NEW_SLUGS);
+  };
+  const scheduleCloseBlog = () => {
+    blogCloseTimer.current = window.setTimeout(() => setBlogOpen(false), 140);
+  };
+
+  useEffect(() => {
+    if (!blogOpen) return;
+    const closeOnOutside = (e: PointerEvent) => {
+      if (blogRef.current?.contains(e.target as Node)) return;
+      setBlogOpen(false);
+    };
+    const closeOnKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setBlogOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutside);
+    document.addEventListener("keydown", closeOnKey);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutside);
+      document.removeEventListener("keydown", closeOnKey);
+    };
+  }, [blogOpen]);
 
   function clearFieldError(field: FieldName) {
     setFieldErrors((current) => (current[field] ? { ...current, [field]: undefined } : current));
@@ -251,9 +291,10 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
   }
 
   return (
-    <div className="mx-auto w-full overflow-x-clip" style={{ height: contentHeight ? `${contentHeight * scale}px` : undefined }}>
-      <div ref={contentRef} className="mx-auto w-[1280px] min-w-[1280px] origin-top-left" style={{ zoom: scale }}>
-      <div className="ux-fade fixed left-1/2 top-0 z-50 h-[106px] w-[1280px] origin-top -translate-x-1/2 bg-white" style={{ zoom: scale, animationDelay: "45ms" }}>
+    <div className="w-full overflow-x-clip bg-[#F8F7F5]">
+      <div className="mx-auto overflow-x-clip" style={{ width: `${DESKTOP_DESIGN_WIDTH * scale}px`, height: contentHeight ? `${contentHeight * scale}px` : undefined }}>
+        <div ref={contentRef} className="w-[1280px] min-w-[1280px] origin-top-left" style={{ transform: `scale(${scale})` }}>
+      <div className="ux-fade fixed left-1/2 top-0 z-50 h-[106px] w-[1280px] origin-top bg-white" style={{ left: "50%", transform: `translateX(-50%) scale(${scale})`, animationDelay: "45ms" }}>
         <div className="absolute left-[54px] top-[29px] inline-flex w-max flex-col items-start p-0">
           <LogoMark />
         </div>
@@ -262,11 +303,27 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
             <span className="w-max text-center font-[family-name:var(--font-noto-sans)] text-[14px] font-normal leading-[22px] text-[#1A1A1ABF]">Products</span>
             <div className="relative flex h-[12px] w-[16px] shrink-0 flex-col items-start"><ArrowDown /></div>
           </div>
-          <div className="flex w-max items-start pl-[8px]">
-            <Link href="/blog" className="ux-press flex h-[40px] w-[101.063px] flex-row items-center justify-center rounded-[9999px] p-[0_12px] no-underline">
+          <div ref={blogRef} className="relative flex w-max items-start pl-[8px]" onMouseEnter={openBlog} onMouseLeave={scheduleCloseBlog}>
+            <Link
+              href="/blog"
+              aria-expanded={blogOpen}
+              aria-haspopup="true"
+              onClick={() => { setBlogOpen((v) => !v); setSeen(NEW_SLUGS); }}
+              className="ux-press flex h-[40px] w-[101.063px] flex-row items-center justify-center rounded-[9999px] p-[0_12px] no-underline"
+            >
               <span className="w-max text-center font-[family-name:var(--font-noto-sans)] text-[14px] font-normal leading-[22px] text-[#1A1A1ABF]">Blog</span>
+              {hasNew && <span aria-label="New articles" className="h-[6px] w-[6px] rounded-full bg-[#B94B45]" />}
               <div className="relative flex h-[12px] w-[16px] shrink-0 flex-col items-start"><ArrowDown /></div>
             </Link>
+            {blogOpen && (
+              <div
+                onMouseEnter={openBlog}
+                onMouseLeave={scheduleCloseBlog}
+                className="ux-menu-grow absolute left-1/2 top-[48px] z-30 w-[380px] -translate-x-1/2 overflow-hidden rounded-[12px] border border-[#E5DED2] bg-white shadow-[0_14px_40px_rgba(0,0,0,0.12)]"
+              >
+                <BlogMenuContent recent={recent} onNavigate={() => setBlogOpen(false)} />
+              </div>
+            )}
           </div>
           <div className="flex w-max items-start pl-[8px]">
             <div className="flex h-[40px] w-[69.375px] flex-row items-center justify-center rounded-[9999px] p-[0_12px]">
@@ -286,7 +343,7 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
       <div className="h-[106px] w-[1280px] bg-white" />
       <section className="ux-enter flex h-[725px] flex-col items-start self-stretch p-0" style={{ animationDelay: "45ms" }} {...pauseHandlers}>
           <div className="relative h-[725px] shrink-0 self-stretch overflow-hidden">
-            <div className="hero-morph-surface absolute inset-0 h-[725px] w-[1280px] overflow-hidden bg-[#F8F7F5]">
+            <div className="hero-morph-surface absolute inset-0 h-[725px] w-[1280px] overflow-hidden bg-white">
               <div className="hero-morph-fade absolute inset-0" data-active={!two} data-variant="out-up" aria-hidden={two}>
                 <div className="absolute left-[692px] top-[666px] h-[11px] w-[102px]">
                   <img src={"/assets/icons/landing-page/hero-cta-ghost-bg.svg"} alt="" className="absolute -left-[11.9px] -top-[11.9px] h-[34.8px] w-[125.8px] max-w-none" />
@@ -911,6 +968,7 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
           </div>
         </div>
       )}
+        </div>
       </div>
     </div>
   );
@@ -935,7 +993,7 @@ function MobileHero({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers: Her
       {...pauseHandlers}
       aria-label="Mixe hero"
     >
-      <div className="hero-morph-surface absolute inset-0 bg-[#F8F7F5]">
+      <div className={`hero-morph-surface absolute inset-0 ${two ? "bg-[#F8F7F5]" : "bg-white"}`}>
         <div className="hero-morph-fade absolute inset-0" data-active={!two} data-variant="out-up" aria-hidden={two}>
           <span className="absolute left-[calc(50%_-_236px)] top-[66px] flex h-[124.551px] w-[472.518px] flex-col justify-center text-center font-[family-name:var(--font-onest)] text-[121.158px] font-semibold uppercase leading-[34.894px] tracking-[-0.08em] text-[#2B2C31]">Colors</span>
 
@@ -1104,7 +1162,9 @@ function MobileLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers: 
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const mobileScale = viewportWidth / MOBILE_DESIGN_WIDTH;
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const [contentHeight, setContentHeight] = useState(0);
+  const mobileScale = Math.max(0.2, viewportWidth / MOBILE_DESIGN_WIDTH);
   const steps = [
     { img: "/assets/images/landing-page/how-it-works-read-your-tone.jpg", n: "01", t: "Read your tone", d: "Choose from skin shades, or upload a selfie and tap your cheek to let Mixe sample your skin." },
     { img: "/assets/images/landing-page/how-it-works-get-your-palette.png", n: "02", t: "Get your palette", d: "Instantly see colors for your top, bottom, shoes and accessories, tuned to your skin depth and undertone." },
@@ -1133,10 +1193,25 @@ function MobileLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers: 
     queueMicrotask(() => setMenuOpen(false));
   }, [viewportWidth]);
 
+  useEffect(() => {
+    const node = contentRef.current;
+    if (!node) return;
+    const update = () => setContentHeight(node.scrollHeight);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    window.addEventListener("load", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("load", update);
+    };
+  }, []);
+
   return (
-    <div className="w-full bg-white lg:hidden">
-      <div className="mx-auto bg-white" style={{ width: `${MOBILE_DESIGN_WIDTH}px`, zoom: mobileScale }}>
-      <div className="ux-fade fixed left-1/2 top-0 z-50 h-[86px] w-[390px] origin-top -translate-x-1/2 bg-white" style={{ zoom: mobileScale, animationDelay: "45ms" }}>
+    <div className="w-full lg:hidden" style={{ background: "linear-gradient(180deg, #ffffff 86px, #F8F7F5 86px)" }}>
+      <div className="mx-auto overflow-x-clip bg-[#F8F7F5]" style={{ width: `${MOBILE_DESIGN_WIDTH * mobileScale}px`, height: contentHeight ? `${contentHeight * mobileScale}px` : undefined }}>
+        <div ref={contentRef} className="bg-[#F8F7F5] origin-top-left" style={{ width: `${MOBILE_DESIGN_WIDTH}px`, transform: `scale(${mobileScale})` }}>
+      <div className="ux-fade fixed left-1/2 top-0 z-50 h-[86px] w-[390px] origin-top bg-white" style={{ left: "50%", transform: `translateX(-50%) scale(${mobileScale})`, animationDelay: "45ms" }}>
         <div className="absolute left-[28px] top-[27px] flex h-max w-[334px] flex-row items-center justify-between gap-[220px] p-0">
           <div className="h-[25.732px] w-[82px] origin-top-left scale-[0.738]">
             <LogoMark />
@@ -1649,8 +1724,8 @@ function MobileLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers: 
           <span className="font-[family-name:var(--font-dm-sans)] text-[10px] font-normal leading-[155%] text-[#9B9488]">© 2026 mixe studio. Style, made certain.</span>
         </div>
       </footer>
+        </div>
       </div>
-
     </div>
   );
 }
