@@ -96,6 +96,7 @@ export default function VerifyEmailPage() {
   const canSubmit = isValidEmail(email) && /^\d{6}$/.test(codeValue) && !busy && !linkMode;
   const emailDisplay = email.trim() || "your email";
   const ok = notice?.tone === "success";
+  const loginHref = `/auth?mode=login${ok ? "&verified=1" : ""}&email=${encodeURIComponent(email.trim())}`;
 
   function focusIndex(index: number) {
     inputsRef.current[index]?.focus();
@@ -221,7 +222,7 @@ export default function VerifyEmailPage() {
             <div className="flex items-center justify-between gap-4">
               <div className="origin-top-left scale-[0.75] sm:scale-100"><MixeLogo /></div>
               <Link
-                href="/auth"
+                href={loginHref}
                 aria-label="Close and return to sign in"
                 className="ux-press flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full border-[0.5px] border-[#76787C] transition-colors hover:border-[#17181B] hover:shadow-[0_2px_10px_rgba(0,0,0,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 sm:h-[48px] sm:w-[48px]"
               >
@@ -366,7 +367,7 @@ export default function VerifyEmailPage() {
               {ok === true ? (
                 <div className="ux-mode mt-[16px] flex flex-col gap-[12px] sm:mt-[22px] sm:gap-[16px]">
                   <Link
-                    href="/auth"
+                    href={loginHref}
                     className="ux-press group flex h-[58px] w-full items-center justify-between rounded-[8px] bg-black px-[14px] font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] tracking-[0] text-white transition-colors hover:bg-[#17181B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 sm:h-[80px] sm:rounded-[10px] sm:px-[20px] sm:text-[16px] sm:leading-[30px]"
                   >
                     <span>Continue to login</span>
@@ -392,7 +393,7 @@ export default function VerifyEmailPage() {
             <p className="ux-enter mt-[20px] font-[family-name:var(--font-onest)] text-[12px] leading-[20px] text-[#5F6368] sm:mt-[28px] sm:text-[14px] sm:leading-[24px]" style={{ animationDelay: "135ms" }}>
               Wrong account?{" "}
               <Link
-                href="/auth"
+                href={loginHref}
                 className="font-medium text-[#17181B] underline decoration-[#C8CACC] underline-offset-4 transition-colors hover:decoration-[#17181B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2"
               >
                 Back to sign in

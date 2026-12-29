@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { API_BASE_URL, getJson, postJson } from "@/lib/api";
 import { AuthFormSkeleton, LogoLoader, MixeLogo } from "@/components/auth-loading";
@@ -29,6 +30,7 @@ function toUser(data: unknown): AuthUser | null {
 }
 
 export default function AuthPage() {
+  const router = useRouter();
   const [mode, setMode] = useState<"login" | "register">("register");
   const [switched, setSwitched] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -45,8 +47,23 @@ export default function AuthPage() {
 
   useEffect(() => {
     queueMicrotask(() => {
-      const queryMode = new URLSearchParams(window.location.search).get("mode");
+      const search = new URLSearchParams(window.location.search);
+      const queryMode = search.get("mode");
       if (queryMode === "register" || queryMode === "login") setMode(queryMode);
+      const queryEmail = search.get("email");
+      if (queryEmail) setEmail(queryEmail);
+      const verified = search.get("verified");
+      if (verified === "1") {
+        setMode("login");
+        setNotice({
+          tone: "success",
+          title: "Email verified",
+          detail: "Your account is ready. Log in to continue.",
+        });
+      }
+      if (queryMode || queryEmail || verified) {
+        window.history.replaceState({}, "", window.location.pathname);
+      }
       const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
       const code = hash.get("code");
       const error = hash.get("error");
@@ -121,12 +138,7 @@ export default function AuthPage() {
         return;
       }
       if (result.ok) {
-        setNotice({
-          tone: "success",
-          title: "Account created",
-          detail: "Check your email to verify your address, then log in.",
-        });
-        setMode("login");
+        router.push(`/verify-email?email=${encodeURIComponent(email.trim())}`);
         return;
       }
       const serverFieldErrors = extractFieldErrors(result.data);

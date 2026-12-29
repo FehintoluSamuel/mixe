@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { API_BASE_URL, getJson, postJson } from "@/lib/api";
 import { FieldError } from "@/components/auth-feedback";
 import { extractFieldErrors, failureNotice, invalidEmailNotice, isValidEmail, networkFailureNotice, type FieldErrors, type FieldName } from "@/lib/auth-feedback";
@@ -175,6 +177,7 @@ type HeroPauseHandlers = {
 };
 
 function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers: HeroPauseHandlers }) {
+  const router = useRouter();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const viewportWidth = useViewportWidth(DESKTOP_DESIGN_WIDTH);
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -188,6 +191,7 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
   const [authBusy, setAuthBusy] = useState(false);
   const [authMsg, setAuthMsg] = useState<{ tone: "ok" | "error" | "info"; text: string } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [mounted, setMounted] = useState(false);
   const [blogOpen, setBlogOpen] = useState(false);
   const [recent] = useStoredState<string[]>(RECENT_KEY, EMPTY_RECENT);
   const [seen, setSeen] = useStoredState<string[]>(SEEN_KEY, EMPTY_SEEN);
@@ -241,11 +245,18 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
     };
   }, []);
 
+  useEffect(() => { queueMicrotask(() => setMounted(true)); }, []);
+
   useEffect(() => {
     if (!authModal) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setAuthModal(null); };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
   }, [authModal]);
 
   async function submitAuth(e: React.FormEvent<HTMLFormElement>) {
@@ -271,8 +282,8 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
       const result = await postJson<AuthSession>(path, body);
       if (result.ok && isRegister) {
         setFieldErrors({});
-        setAuthMsg({ tone: "ok", text: "Account created. Check your email to verify, then log in." });
-        setAuthModal("login");
+        setAuthModal(null);
+        router.push(`/verify-email?email=${encodeURIComponent(email.trim())}`);
       } else if (result.ok) {
         setFieldErrors({});
         setAuthMsg({ tone: "ok", text: "Logged in." });
@@ -294,6 +305,7 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
     <div className="w-full overflow-x-clip bg-[#F8F7F5]">
       <div className="mx-auto overflow-x-clip" style={{ width: `${DESKTOP_DESIGN_WIDTH * scale}px`, height: contentHeight ? `${contentHeight * scale}px` : undefined }}>
         <div ref={contentRef} className="w-[1280px] min-w-[1280px] origin-top-left" style={{ transform: `scale(${scale})` }}>
+      {mounted && createPortal(
       <div className="ux-fade fixed left-1/2 top-0 z-50 h-[106px] w-[1280px] origin-top bg-white" style={{ left: "50%", transform: `translateX(-50%) scale(${scale})`, animationDelay: "45ms" }}>
         <div className="absolute left-[54px] top-[29px] inline-flex w-max flex-col items-start p-0">
           <LogoMark />
@@ -339,7 +351,9 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
             <span className="font-[family-name:var(--font-onest)] text-[14px] font-semibold text-white">Start Mixing</span>
           </button>
         </div>
-      </div>
+      </div>,
+      document.body
+      )}
       <div className="h-[106px] w-[1280px] bg-white" />
       <section className="ux-enter flex h-[725px] flex-col items-start self-stretch p-0" style={{ animationDelay: "45ms" }} {...pauseHandlers}>
           <div className="relative h-[725px] shrink-0 self-stretch overflow-hidden">
@@ -856,9 +870,9 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
           </div>
         </footer>
 
-      {authModal && (
+      {mounted && authModal && createPortal(
         <div className="fixed inset-0 z-[100] overflow-y-auto bg-[rgba(43,44,49,0.78)] px-4 py-6" onMouseDown={(e) => { if (e.target === e.currentTarget) setAuthModal(null); }}>
-          <div className="mx-auto flex min-h-full w-full max-w-[624px] items-start justify-center sm:items-center">
+          <div className="mx-auto flex min-h-full w-full max-w-[624px] items-start justify-center py-10 sm:items-center">
             <div className="ux-scale-in w-[624px] max-w-full rounded-[16px] bg-white [box-shadow:-1px_1px_16.9px_1px_rgba(0,0,0,0.03)]">
               <div className="px-[20px] pb-[40px] pt-[17.6px] sm:px-0 sm:pb-[48px] sm:pt-0">
                 <div className="ux-enter flex w-full items-center justify-between sm:ml-[44px] sm:mt-[49px] sm:w-[536px]" style={{ animationDelay: "45ms" }}>
@@ -983,7 +997,8 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
         </div>
       </div>
