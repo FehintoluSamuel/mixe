@@ -44,6 +44,7 @@ docker compose -f infra/docker-compose.yml up --build
 - `BREVO_API_KEY` — Brevo API key (`api-key` header) for `https://api.brevo.com/v3/smtp/email`.
 - `BREVO_API_URL` — optional override for the Brevo endpoint (default `https://api.brevo.com/v3/smtp/email`).
 - `EMAIL_FROM`, `EMAIL_FROM_NAME` — verified sender address and display name (defaults `noreply@mixe-ng.com` / `Mixe`).
+- `EMAIL_ASSET_BASE_URL` — public base URL for email artwork assets (default `https://mixe-ng.com/assets/email`).
 - `EMAIL_VERIFICATION_TTL_MINUTES` / `PASSWORD_RESET_TTL_MINUTES` — email link lifetimes (defaults `1440` / `120`).
 - `EMAIL_OTP_SECRET` — server-side HMAC secret for verification codes; required outside Development and must be at least 32 characters.
 - `EMAIL_OTP_LENGTH` / `EMAIL_OTP_TTL_MINUTES` / `EMAIL_OTP_MAX_ATTEMPTS` / `EMAIL_OTP_RESEND_COOLDOWN_SECONDS` — code settings (defaults `6` / `10` / `5` / `60`).
