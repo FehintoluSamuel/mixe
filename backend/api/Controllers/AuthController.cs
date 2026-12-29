@@ -139,12 +139,8 @@ public sealed class AuthController : ControllerBase
 
         await _outbox.EnqueueAsync(
             request.Email,
-            "Verify your Mixe email",
-            VerificationEmailBody(
-                VerificationHandoff(request.Email, rawToken),
-                otp,
-                linkTtlMinutes,
-                otpTtlMinutes),
+            "Verify your email",
+            VerificationEmailBody(otp, otpTtlMinutes),
             cancellationToken);
 
         await _db.SaveChangesAsync(cancellationToken);
@@ -246,12 +242,8 @@ public sealed class AuthController : ControllerBase
 
             await _outbox.EnqueueAsync(
                 request.Email,
-                "Verify your Mixe email",
-                VerificationEmailBody(
-                    VerificationHandoff(request.Email, rawToken),
-                    otp,
-                    linkTtlMinutes,
-                    otpTtlMinutes),
+                "Verify your email",
+                VerificationEmailBody(otp, otpTtlMinutes),
                 cancellationToken);
 
             await _db.SaveChangesAsync(cancellationToken);
@@ -303,7 +295,7 @@ public sealed class AuthController : ControllerBase
 
             await _outbox.EnqueueAsync(
                 request.Email,
-                "Reset your Mixe password",
+                "Reset your password",
                 PasswordResetEmailBody(resetUrl, _sessionOptions.Value.PasswordResetTtlMinutes),
                 cancellationToken);
 
@@ -902,21 +894,9 @@ public sealed class AuthController : ControllerBase
     private string GoogleErrorRedirect(string message) =>
         $"{_googleOptions.Value.FrontendCallbackUrl}#error={Uri.EscapeDataString(message)}";
 
-    private static string VerificationEmailBody(
-        string verificationUrl,
-        string otp,
-        int ttlMinutes,
-        int otpTtlMinutes) =>
-        "<h2>Verify your Mixe email</h2>"
-        + $"<p>Your verification code is <strong>{otp}</strong>.</p>"
-        + $"<p>This code expires in {otpTtlMinutes} minutes.</p>"
-        + "<p>You can also open this link to confirm your address:</p>"
-        + $"<p><a href=\"{verificationUrl}\">Verify email</a></p>"
-        + $"<p>This link expires in {ttlMinutes} minutes. If you did not create a Mixe account, ignore this message.</p>";
+    private string VerificationEmailBody(string otp, int otpTtlMinutes) =>
+        EmailTemplates.Verification(otp, otpTtlMinutes, _sessionOptions.Value.EmailAssetBaseUrl);
 
-    private static string PasswordResetEmailBody(string resetUrl, int ttlMinutes) =>
-        "<h2>Reset your Mixe password</h2>"
-        + "<p>Open this link to choose a new password:</p>"
-        + $"<p><a href=\"{resetUrl}\">Reset password</a></p>"
-        + $"<p>This link expires in {ttlMinutes} minutes. If you did not request it, ignore this message.</p>";
+    private string PasswordResetEmailBody(string resetUrl, int ttlMinutes) =>
+        EmailTemplates.PasswordReset(resetUrl, ttlMinutes, _sessionOptions.Value.EmailAssetBaseUrl);
 }
