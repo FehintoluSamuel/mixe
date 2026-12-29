@@ -159,6 +159,7 @@ builder.Services.AddOptions<AuthSessionOptions>().Configure(options =>
     options.RefreshTokenDays = refreshTokenDays;
     options.RememberMeDays = rememberMeDays;
     options.WebBaseUrl = webBaseUrl;
+    options.EmailAssetBaseUrl = builder.Configuration["EMAIL_ASSET_BASE_URL"] ?? "https://mixe-ng.com/assets/email";
     options.EmailVerificationTtlMinutes = builder.Configuration.GetValue("EMAIL_VERIFICATION_TTL_MINUTES", 1440);
     options.PasswordResetTtlMinutes = builder.Configuration.GetValue("PASSWORD_RESET_TTL_MINUTES", 120);
 });

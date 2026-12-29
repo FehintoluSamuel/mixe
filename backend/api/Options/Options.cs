@@ -74,6 +74,9 @@ public sealed class AuthSessionOptions
     /// <summary>Frontend base URL used for reset and verification redirects.</summary>
     public string WebBaseUrl { get; set; } = "http://localhost:3000";
 
+    /// <summary>Public base URL for email artwork assets.</summary>
+    public string EmailAssetBaseUrl { get; set; } = "https://mixe-ng.com/assets/email";
+
     /// <summary>Lifetime of an email verification token in minutes.</summary>
     public int EmailVerificationTtlMinutes { get; set; } = 1440;
 
