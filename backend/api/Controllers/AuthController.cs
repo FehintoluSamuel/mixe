@@ -910,8 +910,6 @@ public sealed class AuthController : ControllerBase
         EmailTemplates.Verification(
             otp,
             otpTtlMinutes,
-            verificationUrl,
-            ttlMinutes,
             _sessionOptions.Value.EmailAssetBaseUrl);
 
     private string PasswordResetEmailBody(string resetUrl, int ttlMinutes) =>
