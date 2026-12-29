@@ -128,28 +128,19 @@ public sealed class GoogleAuthOptions
 }
 
 /// <summary>
-/// Brevo SMTP settings used by the email outbox worker.
+/// Brevo HTTP API settings used by the email outbox worker.
 /// </summary>
 public sealed class BrevoOptions
 {
-    /// <summary>Brevo SMTP relay host.</summary>
-    public string Host { get; set; } = "smtp-relay.brevo.com";
+    /// <summary>Brevo API key sent in the api-key header.</summary>
+    public string ApiKey { get; set; } = string.Empty;
 
-    /// <summary>Brevo SMTP port.</summary>
-    public int Port { get; set; } = 587;
-
-    /// <summary>Brevo SMTP login.</summary>
-    public string User { get; set; } = string.Empty;
-
-    /// <summary>Brevo SMTP key.</summary>
-    public string Key { get; set; } = string.Empty;
+    /// <summary>Brevo transactional email endpoint.</summary>
+    public string ApiUrl { get; set; } = "https://api.brevo.com/v3/smtp/email";
 
     /// <summary>Verified sender address.</summary>
-    public string From { get; set; } = "no-reply@mail.mixe-ng.com";
+    public string From { get; set; } = "noreply@mixe-ng.com";
 
     /// <summary>Verified sender display name.</summary>
     public string FromName { get; set; } = "Mixe";
-
-    /// <summary>Whether SMTP TLS certificate revocation should be checked.</summary>
-    public bool CheckCertificateRevocation { get; set; } = true;
 }

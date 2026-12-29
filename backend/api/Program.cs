@@ -190,13 +190,10 @@ builder.Services.AddOptions<GoogleAuthOptions>().Configure(options =>
 
 builder.Services.AddOptions<BrevoOptions>().Configure(options =>
 {
-    options.Host = builder.Configuration["BREVO_SMTP_HOST"] ?? "smtp-relay.brevo.com";
-    options.Port = builder.Configuration.GetValue("BREVO_SMTP_PORT", 587);
-    options.User = builder.Configuration["BREVO_SMTP_USER"] ?? string.Empty;
-    options.Key = builder.Configuration["BREVO_SMTP_KEY"] ?? string.Empty;
-    options.From = builder.Configuration["EMAIL_FROM"] ?? "no-reply@mail.mixe-ng.com";
+    options.ApiKey = builder.Configuration["BREVO_API_KEY"] ?? string.Empty;
+    options.ApiUrl = builder.Configuration["BREVO_API_URL"] ?? "https://api.brevo.com/v3/smtp/email";
+    options.From = builder.Configuration["EMAIL_FROM"] ?? "noreply@mixe-ng.com";
     options.FromName = builder.Configuration["EMAIL_FROM_NAME"] ?? "Mixe";
-    options.CheckCertificateRevocation = builder.Configuration.GetValue("BREVO_CHECK_CERT_REVOCATION", true);
 });
 
 builder.Services.AddHttpClient("cv", client =>
@@ -269,7 +266,10 @@ builder.Services.AddScoped<IOtpService, OtpService>();
 builder.Services.AddSingleton<IAuthAttemptLimiter, AuthAttemptLimiter>();
 builder.Services.AddScoped<IAuthSessionService, AuthSessionService>();
 builder.Services.AddScoped<IEmailOutboxService, EmailOutboxService>();
-builder.Services.AddScoped<IAppEmailSender, BrevoEmailSender>();
+builder.Services.AddHttpClient<IAppEmailSender, BrevoEmailSender>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(20);
+});
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {

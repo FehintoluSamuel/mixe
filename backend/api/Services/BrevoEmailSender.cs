@@ -1,9 +1,6 @@
-using System.Net.Security;
-using MailKit.Net.Smtp;
-using MailKit.Security;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using MimeKit;
 using Mixe.Api.Options;
 
 namespace Mixe.Api.Services;
@@ -24,18 +21,23 @@ public interface IAppEmailSender
 }
 
 /// <summary>
-/// Brevo SMTP implementation of <see cref="IAppEmailSender"/>.
+/// Brevo HTTP API implementation of <see cref="IAppEmailSender"/>.
 /// </summary>
 public sealed class BrevoEmailSender : IAppEmailSender
 {
+    private readonly HttpClient _http;
     private readonly IOptions<BrevoOptions> _options;
     private readonly ILogger<BrevoEmailSender> _logger;
 
     /// <summary>
     /// Creates the Brevo email sender.
     /// </summary>
-    public BrevoEmailSender(IOptions<BrevoOptions> options, ILogger<BrevoEmailSender> logger)
+    public BrevoEmailSender(
+        HttpClient http,
+        IOptions<BrevoOptions> options,
+        ILogger<BrevoEmailSender> logger)
     {
+        _http = http;
         _options = options;
         _logger = logger;
     }
@@ -49,45 +51,39 @@ public sealed class BrevoEmailSender : IAppEmailSender
     {
         var options = _options.Value;
 
-        if (string.IsNullOrWhiteSpace(options.User) || string.IsNullOrWhiteSpace(options.Key))
+        if (string.IsNullOrWhiteSpace(options.ApiKey))
         {
             throw new InvalidOperationException(
-                "Brevo SMTP credentials are not configured. Set BREVO_SMTP_USER and BREVO_SMTP_KEY.");
+                "Brevo API key is not configured. Set BREVO_API_KEY.");
         }
 
-        var message = new MimeMessage();
-        message.From.Add(new MailboxAddress(options.FromName, options.From));
-        message.To.Add(MailboxAddress.Parse(recipient));
-        message.Subject = subject;
-
-        var bodyBuilder = new BodyBuilder
+        var payload = new
         {
-            HtmlBody = htmlBody,
-            TextBody = "Please view this message in an HTML-capable email client."
+            sender = new { name = options.FromName, email = options.From },
+            to = new[] { new { email = recipient } },
+            subject,
+            htmlContent = htmlBody
         };
-        message.Body = bodyBuilder.ToMessageBody();
 
-        using var client = new SmtpClient();
-        client.CheckCertificateRevocation = options.CheckCertificateRevocation;
-        client.ServerCertificateValidationCallback = (_, certificate, _, sslPolicyErrors) =>
+        using var request = new HttpRequestMessage(HttpMethod.Post, options.ApiUrl)
         {
-            if (sslPolicyErrors == SslPolicyErrors.None)
-            {
-                return true;
-            }
+            Content = JsonContent.Create(payload)
+        };
+        request.Headers.Add("api-key", options.ApiKey);
 
+        using var response = await _http.SendAsync(request, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            var error = await response.Content.ReadAsStringAsync(cancellationToken);
             _logger.LogWarning(
-                "SMTP TLS certificate validation issue for {Host}: {Errors}. Subject={Subject}",
-                options.Host,
-                sslPolicyErrors,
-                certificate?.Subject);
-
-            return false;
-        };
-
-        await client.ConnectAsync(options.Host, options.Port, SecureSocketOptions.StartTls, cancellationToken);
-        await client.AuthenticateAsync(options.User, options.Key, cancellationToken);
-        await client.SendAsync(new SmtpSendRequest(message), cancellationToken);
-        await client.DisconnectAsync(true, cancellationToken);
+                "Brevo API returned {StatusCode} sending to {Recipient}: {Error}",
+                (int)response.StatusCode,
+                recipient,
+                error);
+            throw new HttpRequestException(
+                $"Brevo API returned {(int)response.StatusCode}: {error}",
+                null,
+                response.StatusCode);
+        }
     }
 }

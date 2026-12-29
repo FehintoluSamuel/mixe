@@ -86,5 +86,5 @@
 ## Remaining Notes
 
 - Full Google OIDC login cannot be exercised until `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are configured; invalid-code handling is covered.
-- Local `.env` sets `BREVO_CHECK_CERT_REVOCATION=false` because strict revocation checking fails on this network; `.env.example`, CI and production defaults use `true`.
+- Email delivery uses Brevo's HTTP API (`https://api.brevo.com/v3/smtp/email`, `api-key: BREVO_API_KEY`), avoiding SMTP port blocks on hosting platforms.
 - The per-email attempt limiter is process-local memory; use a shared store if the API is scaled to multiple instances.
