@@ -183,6 +183,7 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [contentHeight, setContentHeight] = useState(0);
   const scale = Math.min(viewportWidth / DESKTOP_DESIGN_WIDTH, 1);
+  const isDesktop = viewportWidth >= 1024;
   const two = phase === 2;
   const [authModal, setAuthModal] = useState<AuthMode | null>(null);
   const [displayName, setDisplayName] = useState("");
@@ -305,7 +306,7 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
     <div className="w-full overflow-x-clip bg-[#F8F7F5]">
       <div className="mx-auto overflow-x-clip" style={{ width: `${DESKTOP_DESIGN_WIDTH * scale}px`, height: contentHeight ? `${contentHeight * scale}px` : undefined }}>
         <div ref={contentRef} className="w-[1280px] min-w-[1280px] origin-top-left" style={{ transform: `scale(${scale})` }}>
-      {mounted && createPortal(
+      {mounted && isDesktop && createPortal(
       <div className="ux-fade fixed left-1/2 top-0 z-50 h-[106px] w-[1280px] origin-top bg-white" style={{ left: "50%", transform: `translateX(-50%) scale(${scale})`, animationDelay: "45ms" }}>
         <div className="absolute left-[54px] top-[29px] inline-flex w-max flex-col items-start p-0">
           <LogoMark />
