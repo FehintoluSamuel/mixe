@@ -182,8 +182,8 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
   const viewportWidth = useViewportWidth(DESKTOP_DESIGN_WIDTH);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [contentHeight, setContentHeight] = useState(0);
-  const scale = Math.min(viewportWidth / DESKTOP_DESIGN_WIDTH, 1);
-  const isDesktop = viewportWidth >= 1024;
+  const scale = viewportWidth / DESKTOP_DESIGN_WIDTH;
+  const isDesktop = viewportWidth >= 768;
   const two = phase === 2;
   const [authModal, setAuthModal] = useState<AuthMode | null>(null);
   const [displayName, setDisplayName] = useState("");
@@ -1241,7 +1241,7 @@ function MobileLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers: 
   }, []);
 
   return (
-    <div className="w-full lg:hidden" style={{ background: "linear-gradient(180deg, #ffffff 86px, #F8F7F5 86px)" }}>
+    <div className="w-full md:hidden" style={{ background: "linear-gradient(180deg, #ffffff 86px, #F8F7F5 86px)" }}>
       <div className="mx-auto overflow-x-clip bg-[#F8F7F5]" style={{ width: `${MOBILE_DESIGN_WIDTH * mobileScale}px`, height: contentHeight ? `${contentHeight * mobileScale}px` : undefined }}>
         <div ref={contentRef} className="bg-[#F8F7F5] origin-top-left" style={{ width: `${MOBILE_DESIGN_WIDTH}px`, transform: `scale(${mobileScale})` }}>
       <div className="ux-fade fixed left-1/2 top-0 z-50 h-[86px] w-[390px] origin-top bg-white" style={{ left: "50%", transform: `translateX(-50%) scale(${mobileScale})`, animationDelay: "45ms" }}>
@@ -1741,7 +1741,7 @@ export default function LandingPage() {
 
   return (
     <main className="w-full overflow-x-hidden bg-[#F8F7F5] text-[#1A1A1A]">
-      <div className="hidden w-full bg-[#F8F7F5] lg:block">
+      <div className="hidden w-full bg-[#F8F7F5] md:block">
         <DesktopLanding phase={phase} pauseHandlers={pauseHandlers} />
       </div>
       <MobileLanding phase={phase} pauseHandlers={pauseHandlers} />
