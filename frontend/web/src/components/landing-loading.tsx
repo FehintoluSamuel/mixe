@@ -39,7 +39,7 @@ function PulseLogo({ wrapperClassName = "" }: { wrapperClassName?: string }) {
 function DesktopSkeleton() {
   const scale = useViewportWidth(DESKTOP_DESIGN_WIDTH) / DESKTOP_DESIGN_WIDTH;
   return (
-    <div className="hidden w-full md:block">
+    <div className="hidden w-full min-[700px]:block">
       <div className="mx-auto w-[1280px] min-w-[1280px] origin-top-left bg-white" style={{ zoom: scale }}>
         <div className="fixed left-1/2 top-0 z-50 h-[106px] w-[1280px] origin-top -translate-x-1/2 bg-white" style={{ zoom: scale }}>
           <div className="absolute left-[54px] top-[29px]">
@@ -85,7 +85,7 @@ function DesktopSkeleton() {
 function MobileSkeleton() {
   const scale = useViewportWidth() / MOBILE_DESIGN_WIDTH;
   return (
-    <div className="w-full bg-white md:hidden">
+    <div className="w-full bg-white min-[700px]:hidden">
       <div className="mx-auto bg-white" style={{ width: `${MOBILE_DESIGN_WIDTH}px`, zoom: scale }}>
         <div className="fixed left-1/2 top-0 z-50 h-[86px] w-[390px] origin-top -translate-x-1/2 bg-white" style={{ zoom: scale }}>
           <div className="absolute left-[28px] top-[27px] flex w-[334px] items-center justify-between">

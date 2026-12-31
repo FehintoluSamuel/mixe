@@ -183,7 +183,7 @@ function DesktopLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers:
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [contentHeight, setContentHeight] = useState(0);
   const scale = viewportWidth / DESKTOP_DESIGN_WIDTH;
-  const isDesktop = viewportWidth >= 768;
+  const isDesktop = viewportWidth >= 700;
   const two = phase === 2;
   const [authModal, setAuthModal] = useState<AuthMode | null>(null);
   const [displayName, setDisplayName] = useState("");
@@ -1197,6 +1197,7 @@ function MobileLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers: 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [contentHeight, setContentHeight] = useState(0);
+  const [mounted, setMounted] = useState(false);
   const mobileScale = Math.max(0.2, viewportWidth / MOBILE_DESIGN_WIDTH);
   const steps = [
     { img: "/assets/images/landing-page/how-it-works-read-your-tone.jpg", n: "01", t: "Read your tone", d: "Choose from skin shades, or upload a selfie and tap your cheek to let Mixe sample your skin." },
@@ -1222,6 +1223,8 @@ function MobileLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers: 
     };
   }, [menuOpen]);
 
+  useEffect(() => { queueMicrotask(() => setMounted(true)); }, []);
+
   useEffect(() => {
     queueMicrotask(() => setMenuOpen(false));
   }, [viewportWidth]);
@@ -1241,9 +1244,10 @@ function MobileLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers: 
   }, []);
 
   return (
-    <div className="w-full md:hidden" style={{ background: "linear-gradient(180deg, #ffffff 86px, #F8F7F5 86px)" }}>
+    <div className="w-full min-[700px]:hidden" style={{ background: "linear-gradient(180deg, #ffffff 86px, #F8F7F5 86px)" }}>
       <div className="mx-auto overflow-x-clip bg-[#F8F7F5]" style={{ width: `${MOBILE_DESIGN_WIDTH * mobileScale}px`, height: contentHeight ? `${contentHeight * mobileScale}px` : undefined }}>
         <div ref={contentRef} className="bg-[#F8F7F5] origin-top-left" style={{ width: `${MOBILE_DESIGN_WIDTH}px`, transform: `scale(${mobileScale})` }}>
+      {mounted && viewportWidth < 700 && createPortal(
       <div className="ux-fade fixed left-1/2 top-0 z-50 h-[86px] w-[390px] origin-top bg-white" style={{ left: "50%", transform: `translateX(-50%) scale(${mobileScale})`, animationDelay: "45ms" }}>
         <div className="absolute left-[28px] top-[27px] flex h-max w-[334px] flex-row items-center justify-between gap-[220px] p-0">
           <div className="h-[25.732px] w-[82px] origin-top-left scale-[0.738]">
@@ -1298,7 +1302,9 @@ function MobileLanding({ phase, pauseHandlers }: { phase: 1 | 2; pauseHandlers: 
             </div>
           </div>
         )}
-      </div>
+      </div>,
+      document.body
+      )}
       <div className="h-[86px] w-[390px] bg-white" />
       <MobileHero phase={phase} pauseHandlers={pauseHandlers} />
 
@@ -1741,7 +1747,7 @@ export default function LandingPage() {
 
   return (
     <main className="w-full overflow-x-hidden bg-[#F8F7F5] text-[#1A1A1A]">
-      <div className="hidden w-full bg-[#F8F7F5] md:block">
+      <div className="hidden w-full bg-[#F8F7F5] min-[700px]:block">
         <DesktopLanding phase={phase} pauseHandlers={pauseHandlers} />
       </div>
       <MobileLanding phase={phase} pauseHandlers={pauseHandlers} />
