@@ -25,7 +25,7 @@ public static class EmailTemplates
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-radius:14px;">
         <tr><td><img src="{{ASSET_BASE_URL}}/verify-hero.png" alt="Verify your email" width="339" style="display:block;width:100%;max-width:339px;height:auto;border-radius:14px;border:0;"></td></tr></table>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="25" style="height:25px;font-size:0;line-height:0;">&nbsp;</td></tr></table>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#2B2C31" style="background-color:#2B2C31;border-radius:14px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000" style="background-color:#000000;border-radius:14px;">
         <tr><td align="center" valign="middle" height="97" style="height:97px;">
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
         <tr><td align="center" style="width:190px;font-family:'Courier New',Courier,monospace;font-size:8px;line-height:12px;letter-spacing:2px;text-transform:uppercase;color:#FFFFFF;padding-bottom:17px;">Your verification code</td></tr>
@@ -60,7 +60,7 @@ public static class EmailTemplates
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-radius:14px;">
         <tr><td><img src="{{ASSET_BASE_URL}}/reset-hero.png" alt="Reset your password" width="339" style="display:block;width:100%;max-width:339px;height:auto;border-radius:14px;border:0;"></td></tr></table>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="25" style="height:25px;font-size:0;line-height:0;">&nbsp;</td></tr></table>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#2B2C31" style="background-color:#2B2C31;border-radius:14px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000" style="background-color:#000000;border-radius:14px;">
         <tr><td align="center" valign="middle" height="97" style="height:97px;">
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-radius:10px;">
         <tr><td align="center" style="border-radius:10px;"><a href="{{RESET_URL}}" style="display:inline-block;padding:14px 32px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;font-weight:bold;color:#000000;text-decoration:none;border-radius:10px;">Reset password</a></td></tr>
