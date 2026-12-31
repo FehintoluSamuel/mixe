@@ -17,6 +17,23 @@ type AuthSession = {
   user?: AuthUser;
 };
 
+const FORGOT_COOLDOWN_SECONDS = 60;
+const FORGOT_KEY_PREFIX = "mixe:forgot:resendUntil:";
+
+function forgotKey(email: string) {
+  return `${FORGOT_KEY_PREFIX}${email.trim().toLowerCase()}`;
+}
+
+function remainingForgotSeconds(email: string) {
+  if (typeof window === "undefined") return 0;
+  try {
+    const until = Number(window.localStorage.getItem(forgotKey(email)) ?? "0");
+    return Math.max(0, Math.ceil((until - Date.now()) / 1000));
+  } catch {
+    return 0;
+  }
+}
+
 function toUser(data: unknown): AuthUser | null {
   if (!data || typeof data !== "object") return null;
   const v = data as Record<string, unknown>;
@@ -44,6 +61,17 @@ export default function AuthPage() {
   const [exchangingCode, setExchangingCode] = useState(false);
   const [notice, setNotice] = useState<AuthNotice | null>(null);
   const [session, setSession] = useState<AuthSession | null>(null);
+  const [forgotSeconds, setForgotSeconds] = useState(0);
+
+  useEffect(() => {
+    if (!isValidEmail(email)) return;
+    const sync = () => setForgotSeconds(remainingForgotSeconds(email));
+    const timeout = window.setTimeout(sync, 0);
+    const id = window.setInterval(sync, 1000);
+    return () => { window.clearTimeout(timeout); window.clearInterval(id); };
+  }, [email]);
+
+  const activeForgotSeconds = isValidEmail(email) ? forgotSeconds : 0;
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -157,10 +185,14 @@ export default function AuthPage() {
       setNotice(null);
       return;
     }
+    if (activeForgotSeconds > 0) return;
     setFieldErrors({});
     await run("Sending reset link…", async () => {
       const result = await postJson("/api/v1/auth/forgot-password", { email: email.trim() });
       if (result.ok) {
+        const until = new Date().getTime() + FORGOT_COOLDOWN_SECONDS * 1000;
+        try { window.localStorage.setItem(forgotKey(email), String(until)); } catch {}
+        setForgotSeconds(FORGOT_COOLDOWN_SECONDS);
         setNotice({ tone: "success", title: "Reset link sent", detail: "Check your email for the password reset link." });
       } else {
         const serverFieldErrors = extractFieldErrors(result.data);
@@ -332,7 +364,7 @@ export default function AuthPage() {
                           <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="h-[14px] w-[14px] cursor-pointer accent-[#2B2C31] sm:h-[16px] sm:w-[16px]" />
                           <span>Remember me</span>
                         </label>
-                        <button type="button" onClick={handleForgotPassword} className="cursor-pointer bg-transparent font-[family-name:var(--font-onest)] text-[11px] font-normal leading-[22px] text-[#76787C] underline transition-colors hover:text-[#17181B] sm:text-[12px] sm:leading-[30px]">Forgot password?</button>
+                        <button type="button" onClick={handleForgotPassword} disabled={busy || activeForgotSeconds > 0} className="cursor-pointer bg-transparent font-[family-name:var(--font-onest)] text-[11px] font-normal leading-[22px] text-[#76787C] underline transition-colors hover:text-[#17181B] disabled:cursor-not-allowed disabled:opacity-60 sm:text-[12px] sm:leading-[30px]">{activeForgotSeconds > 0 ? `Resend in ${String(Math.floor(activeForgotSeconds / 60)).padStart(2, "0")}:${String(activeForgotSeconds % 60).padStart(2, "0")}` : "Forgot password?"}</button>
                       </div>
                     </div>
                   </div>

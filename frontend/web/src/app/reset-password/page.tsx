@@ -1,17 +1,45 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { postJson } from "@/lib/api";
 import { LogoLoader, MixeLogo } from "@/components/auth-loading";
 import { AuthFeedback, FieldError } from "@/components/auth-feedback";
 import { extractFieldErrors, failureNotice, invalidEmailNotice, isValidEmail, networkFailureNotice, type AuthNotice, type FieldErrors } from "@/lib/auth-feedback";
 
+const COOLDOWN_SECONDS = 60;
+const KEY_PREFIX = "mixe:forgot:resendUntil:";
+
+function cooldownKey(email: string) {
+  return `${KEY_PREFIX}${email.trim().toLowerCase()}`;
+}
+
+function remainingSeconds(email: string) {
+  if (typeof window === "undefined") return 0;
+  try {
+    const until = Number(window.localStorage.getItem(cooldownKey(email)) ?? "0");
+    return Math.max(0, Math.ceil((until - Date.now()) / 1000));
+  } catch {
+    return 0;
+  }
+}
+
 export default function ResetPasswordPage() {
   const [email, setEmail] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [notice, setNotice] = useState<AuthNotice | null>(null);
   const [busy, setBusy] = useState(false);
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
+
+  useEffect(() => {
+    if (!isValidEmail(email)) return;
+    const sync = () => setCooldownSeconds(remainingSeconds(email));
+    const timeout = window.setTimeout(sync, 0);
+    const id = window.setInterval(sync, 1000);
+    return () => { window.clearTimeout(timeout); window.clearInterval(id); };
+  }, [email]);
+
+  const activeCooldownSeconds = isValidEmail(email) ? cooldownSeconds : 0;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -20,6 +48,7 @@ export default function ResetPasswordPage() {
       setNotice(null);
       return;
     }
+    if (activeCooldownSeconds > 0) return;
     setFieldErrors({});
 
     setBusy(true);
@@ -27,6 +56,9 @@ export default function ResetPasswordPage() {
     try {
       const result = await postJson("/api/v1/auth/forgot-password", { email: email.trim() });
       if (result.ok) {
+        const until = new Date().getTime() + COOLDOWN_SECONDS * 1000;
+        try { window.localStorage.setItem(cooldownKey(email), String(until)); } catch {}
+        setCooldownSeconds(COOLDOWN_SECONDS);
         setNotice({ tone: "success", title: "Reset link sent", detail: "Check your email for the password reset link." });
       } else {
         const serverFieldErrors = extractFieldErrors(result.data);
@@ -134,10 +166,10 @@ export default function ResetPasswordPage() {
 
                   <button
                     type="submit"
-                    disabled={busy}
+                    disabled={busy || activeCooldownSeconds > 0}
                     className="ux-press group mt-[16px] flex h-[58px] w-full items-center justify-between rounded-[8px] bg-black px-[14px] font-[family-name:var(--font-onest)] text-[13px] font-semibold leading-[22px] tracking-[0] text-white transition-colors hover:bg-[#17181B] hover:shadow-[0_6px_18px_rgba(0,0,0,0.12)] disabled:cursor-not-allowed disabled:bg-black disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 hover:-translate-y-px sm:mt-[22px] sm:h-[80px] sm:rounded-[10px] sm:px-[20px] sm:text-[16px] sm:leading-[30px]"
                   >
-                    <span key={busy ? "busy" : "idle"} className="ux-fade">{busy ? "Please wait..." : "Send reset link"}</span>
+                    <span key={busy ? "busy" : activeCooldownSeconds > 0 ? "cooldown" : "idle"} className="ux-fade">{busy ? "Please wait..." : activeCooldownSeconds > 0 ? `Resend in ${String(Math.floor(activeCooldownSeconds / 60)).padStart(2, "0")}:${String(activeCooldownSeconds % 60).padStart(2, "0")}` : "Send reset link"}</span>
                     <img src="/assets/icons/auth/arrow-right.svg" alt="" className="h-[24px] w-[24px] shrink-0 transition-transform duration-200 group-hover:translate-x-[3px] sm:h-[32px] sm:w-[32px]" />
                   </button>
                 </form>

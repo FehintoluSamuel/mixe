@@ -8,6 +8,22 @@ import { AuthFeedback, FieldError } from "@/components/auth-feedback";
 import { extractFieldErrors, failureNotice, invalidEmailNotice, isValidEmail, networkFailureNotice, type AuthNotice, type FieldErrors, type FieldName } from "@/lib/auth-feedback";
 
 const CODE_LENGTH = 6;
+const RESEND_COOLDOWN_SECONDS = 60;
+const RESEND_KEY_PREFIX = "mixe:verify:resendUntil:";
+
+function resendKey(email: string) {
+  return `${RESEND_KEY_PREFIX}${email.trim().toLowerCase()}`;
+}
+
+function remainingResendSeconds(email: string) {
+  if (typeof window === "undefined") return 0;
+  try {
+    const until = Number(window.localStorage.getItem(resendKey(email)) ?? "0");
+    return Math.max(0, Math.ceil((until - Date.now()) / 1000));
+  } catch {
+    return 0;
+  }
+}
 
 export default function VerifyEmailPage() {
   const [email, setEmail] = useState("");
@@ -85,6 +101,19 @@ export default function VerifyEmailPage() {
 
     return () => window.clearTimeout(timer);
   }, [resendSeconds]);
+
+  useEffect(() => {
+    if (!isValidEmail(email)) return;
+    const sync = () => setResendSeconds(remainingResendSeconds(email));
+    const timeout = window.setTimeout(sync, 0);
+    const id = window.setInterval(sync, 1000);
+    return () => {
+      window.clearTimeout(timeout);
+      window.clearInterval(id);
+    };
+  }, [email]);
+
+  const activeResendSeconds = isValidEmail(email) ? resendSeconds : 0;
 
   useEffect(() => {
     if (emailFromLink && !linkMode) {
@@ -184,7 +213,7 @@ export default function VerifyEmailPage() {
       setNotice(null);
       return;
     }
-    if (busy || resendSeconds > 0) {
+    if (busy || activeResendSeconds > 0) {
       return;
     }
 
@@ -193,9 +222,11 @@ export default function VerifyEmailPage() {
     try {
       const result = await postJson("/api/v1/auth/resend-verification", { email: email.trim() });
       if (result.ok) {
+        const until = new Date().getTime() + RESEND_COOLDOWN_SECONDS * 1000;
+        try { window.localStorage.setItem(resendKey(email), String(until)); } catch {}
+        setResendSeconds(RESEND_COOLDOWN_SECONDS);
         setNotice({ tone: "success", title: "New code sent", detail: "Check your inbox for the verification code." });
         setFieldErrors({});
-        setResendSeconds(60);
         setCode(Array(CODE_LENGTH).fill(""));
         focusIndex(0);
       } else {
@@ -210,8 +241,8 @@ export default function VerifyEmailPage() {
     }
   }
 
-  const resendLabel = resendSeconds > 0
-    ? `Resend code in ${String(Math.floor(resendSeconds / 60)).padStart(2, "0")}:${String(resendSeconds % 60).padStart(2, "0")}`
+  const resendLabel = activeResendSeconds > 0
+    ? `Resend code in ${String(Math.floor(activeResendSeconds / 60)).padStart(2, "0")}:${String(activeResendSeconds % 60).padStart(2, "0")}`
     : "Resend code";
 
   return (
@@ -343,7 +374,7 @@ export default function VerifyEmailPage() {
                 <button
                   type="button"
                   onClick={handleResend}
-                  disabled={busy || linkMode || ok === true || !email.trim() || resendSeconds > 0}
+                  disabled={busy || linkMode || ok === true || !email.trim() || activeResendSeconds > 0}
                   className="ux-press shrink-0 text-right font-[family-name:var(--font-onest)] text-[12px] font-normal leading-[20px] tracking-[0] text-[#17181B] underline decoration-[#C8CACC] underline-offset-4 transition-colors hover:decoration-[#17181B] disabled:cursor-not-allowed disabled:text-[#8A8D91] disabled:no-underline disabled:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B2C31] focus-visible:ring-offset-2 sm:text-[14px] sm:leading-[24px]"
                 >
                   {resendSeconds > 0 ? (
