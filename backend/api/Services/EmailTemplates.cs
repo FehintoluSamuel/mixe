@@ -73,6 +73,7 @@ public static class EmailTemplates
         <tr><td align="center" valign="middle" height="146" style="height:146px;">
         <a href="{{RESET_URL}}" style="display:inline-block;border-radius:15px;"><img src="{{ASSET_BASE_URL}}/reset-button.png" alt="Reset password" width="257" height="72" style="display:block;width:257px;height:72px;border:0;border-radius:15px;"></a>
         </td></tr></table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" valign="middle" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#ADADAD;padding:0 30px;"><div class="gmail-blend-screen"><div class="gmail-blend-difference">Button not showing? <a href="{{RESET_URL}}" style="color:#FFFFFF;text-decoration:underline;">Reset your password</a></div></div></td></tr></table>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="26" style="height:26px;font-size:0;line-height:0;">&nbsp;</td></tr></table>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
         <tr><td align="center" valign="middle" height="146" style="height:146px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:23px;color:#ADADAD;padding:0 30px;"><div class="gmail-blend-screen"><div class="gmail-blend-difference">This link expires in <strong style="font-weight:600;color:#FFFFFF;">{{RESET_TTL}} minutes</strong><br>If you did not request a password reset, please ignore</div></div></td></tr>
