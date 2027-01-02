@@ -72,7 +72,12 @@ public sealed class EmailOutboxWorker : BackgroundService
         {
             try
             {
-                await sender.SendAsync(item.Recipient, item.Subject, item.Body, cancellationToken);
+                await sender.SendAsync(
+                    item.Recipient,
+                    item.Subject,
+                    item.Body,
+                    EmailTemplates.ToPlainText(item.Body),
+                    cancellationToken);
 
                 item.Status = EmailOutboxStatus.Sent;
                 item.SentAtUtc = DateTimeOffset.UtcNow;

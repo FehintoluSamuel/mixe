@@ -17,6 +17,7 @@ public interface IAppEmailSender
         string recipient,
         string subject,
         string htmlBody,
+        string? textBody = null,
         CancellationToken cancellationToken = default);
 }
 
@@ -47,6 +48,7 @@ public sealed class BrevoEmailSender : IAppEmailSender
         string recipient,
         string subject,
         string htmlBody,
+        string? textBody = null,
         CancellationToken cancellationToken = default)
     {
         var options = _options.Value;
@@ -62,7 +64,8 @@ public sealed class BrevoEmailSender : IAppEmailSender
             sender = new { name = options.FromName, email = options.From },
             to = new[] { new { email = recipient } },
             subject,
-            htmlContent = htmlBody
+            htmlContent = htmlBody,
+            textContent = string.IsNullOrWhiteSpace(textBody) ? null : textBody
         };
 
         using var request = new HttpRequestMessage(HttpMethod.Post, options.ApiUrl)

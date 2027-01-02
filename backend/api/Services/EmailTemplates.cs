@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 
 namespace Mixe.Api.Services;
 
@@ -97,4 +98,37 @@ public static class EmailTemplates
             .Replace("{{ASSET_BASE_URL}}", WebUtility.HtmlEncode(assetBaseUrl.TrimEnd('/')))
             .Replace("{{RESET_URL}}", WebUtility.HtmlEncode(resetUrl))
             .Replace("{{RESET_TTL}}", WebUtility.HtmlEncode(ttlMinutes.ToString()));
+
+    public static string ToPlainText(string htmlBody)
+    {
+        var withoutHidden = Regex.Replace(
+            htmlBody,
+            @"<(style|script|head)\b[^>]*>.*?</\1>",
+            string.Empty,
+            RegexOptions.IgnoreCase | RegexOptions.Singleline);
+
+        var withLinks = Regex.Replace(
+            withoutHidden,
+            @"<a\b[^>]*href=""([^""]+)""[^>]*>(.*?)</a>",
+            match =>
+            {
+                var label = WebUtility.HtmlDecode(Regex.Replace(match.Groups[2].Value, @"<[^>]+>", string.Empty)).Trim();
+                var href = WebUtility.HtmlDecode(match.Groups[1].Value);
+                return string.IsNullOrWhiteSpace(label) ? href : $"{label} ({href})";
+            },
+            RegexOptions.IgnoreCase | RegexOptions.Singleline);
+
+        var withBreaks = Regex.Replace(
+            withLinks,
+            @"<\s*br\s*/?>|</(?:p|div|tr|td|table|h[1-6])>",
+            "\n",
+            RegexOptions.IgnoreCase);
+
+        var text = WebUtility.HtmlDecode(Regex.Replace(withBreaks, @"<[^>]+>", string.Empty));
+        var lines = text.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Select(line => Regex.Replace(line, @"[ \t]+", " ").Trim())
+            .Where(line => line.Length > 0);
+
+        return string.Join("\n", lines) + "\n";
+    }
 }
